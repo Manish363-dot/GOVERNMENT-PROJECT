@@ -427,10 +427,10 @@ export const BillingManagementPage: React.FC = () => {
         )}
 
         {/* Top Navy Header Banner (#0B1B36 theme) */}
-        <div className="rounded-xl bg-[#0B1B36] p-5 sm:p-6 text-white shadow-sm border border-slate-800">
+        <div className="rounded-xl bg-[#0B1B36] p-4 sm:p-6 text-white shadow-sm border border-slate-800">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="space-y-1">
-              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
+              <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight">
                 {isHi ? 'किराया प्रबंधन एवं मासिक डेटा' : 'Rent Management & Monthly Data'}
               </h1>
             </div>
@@ -438,44 +438,44 @@ export const BillingManagementPage: React.FC = () => {
 
           {/* Executive Summary KPI Strip */}
           {overview && (
-            <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              <div className="rounded-lg bg-white/10 border border-white/15 px-4 py-3">
-                <p className="text-[11px] font-bold uppercase text-slate-300">
+            <div className="mt-4 sm:mt-5 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 sm:gap-3">
+              <div className="min-w-0 rounded-lg bg-white/10 border border-white/15 px-3 sm:px-4 py-3">
+                <p className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-300 truncate">
                   {isHi ? 'कुल किरायेदार' : 'Total Tenants'}
                 </p>
-                <p className="mt-1 text-xl sm:text-2xl font-black text-white">
+                <p className="mt-1 text-lg sm:text-2xl font-black text-white truncate">
                   {filteredSummary.totalTenants}
                 </p>
               </div>
-              <div className="rounded-lg bg-white/10 border border-white/15 px-4 py-3">
-                <p className="text-[11px] font-bold uppercase text-slate-300">
+              <div className="min-w-0 rounded-lg bg-white/10 border border-white/15 px-3 sm:px-4 py-3">
+                <p className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-300 truncate">
                   {isHi ? 'कुल देय किराया' : 'Total Rent'}
                 </p>
-                <p className="mt-1 text-xl sm:text-2xl font-black text-white">
+                <p className="mt-1 text-lg sm:text-2xl font-black text-white truncate" title={formatINR(filteredSummary.totalRent)}>
                   {formatINR(filteredSummary.totalRent)}
                 </p>
               </div>
-              <div className="rounded-lg bg-white/10 border border-white/15 px-4 py-3">
-                <p className="text-[11px] font-bold uppercase text-slate-300">
+              <div className="min-w-0 rounded-lg bg-white/10 border border-white/15 px-3 sm:px-4 py-3">
+                <p className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-300 truncate">
                   {isHi ? 'कुल प्राप्त राशि' : 'Total Paid'}
                 </p>
-                <p className="mt-1 text-xl sm:text-2xl font-black text-white">
+                <p className="mt-1 text-lg sm:text-2xl font-black text-white truncate" title={formatINR(filteredSummary.totalPaid)}>
                   {formatINR(filteredSummary.totalPaid)}
                 </p>
               </div>
-              <div className="rounded-lg bg-white/10 border border-white/15 px-4 py-3">
-                <p className="text-[11px] font-bold uppercase text-slate-300">
+              <div className="min-w-0 rounded-lg bg-white/10 border border-white/15 px-3 sm:px-4 py-3">
+                <p className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-300 truncate">
                   {isHi ? 'कुल बकाया राशि' : 'Outstanding Dues'}
                 </p>
-                <p className="mt-1 text-xl sm:text-2xl font-black text-white">
+                <p className="mt-1 text-lg sm:text-2xl font-black text-white truncate" title={formatINR(filteredSummary.totalOutstanding)}>
                   {formatINR(filteredSummary.totalOutstanding)}
                 </p>
               </div>
-              <div className="col-span-2 sm:col-span-1 rounded-lg bg-white/10 border border-white/15 px-4 py-3">
-                <p className="text-[11px] font-bold uppercase text-slate-300">
+              <div className="col-span-2 sm:col-span-1 min-w-0 rounded-lg bg-white/10 border border-white/15 px-3 sm:px-4 py-3">
+                <p className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-300 truncate">
                   {isHi ? 'अतिदेय खाते' : 'Overdue Accounts'}
                 </p>
-                <p className="mt-1 text-xl sm:text-2xl font-black text-white">
+                <p className="mt-1 text-lg sm:text-2xl font-black text-white truncate">
                   {filteredSummary.overdueTenantsCount}
                 </p>
               </div>
@@ -484,8 +484,8 @@ export const BillingManagementPage: React.FC = () => {
         </div>
 
         {/* Search & Status Filter Bar */}
-        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="relative flex-1 min-w-[260px]">
+        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+          <div className="relative flex-1 w-full min-w-0">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -553,19 +553,19 @@ export const BillingManagementPage: React.FC = () => {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="rounded-2xl bg-white border border-slate-200 p-6 animate-pulse space-y-4"
+                className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 animate-pulse space-y-4"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-slate-200" />
+                    <div className="w-12 h-12 rounded-xl bg-slate-200 shrink-0" />
                     <div className="space-y-2">
-                      <div className="h-4 w-48 bg-slate-200 rounded" />
-                      <div className="h-3 w-32 bg-slate-100 rounded" />
+                      <div className="h-4 w-32 sm:w-48 bg-slate-200 rounded" />
+                      <div className="h-3 w-24 sm:w-32 bg-slate-100 rounded" />
                     </div>
                   </div>
-                  <div className="h-9 w-36 bg-slate-200 rounded-xl" />
+                  <div className="h-9 w-24 sm:w-36 bg-slate-200 rounded-xl" />
                 </div>
-                <div className="grid grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[1, 2, 3, 4].map((j) => (
                     <div key={j} className="h-16 bg-slate-100 rounded-xl" />
                   ))}
@@ -602,24 +602,24 @@ export const BillingManagementPage: React.FC = () => {
                   className="rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden"
                 >
                   {/* Top Card Band */}
-                  <div className="border-b border-slate-200 bg-white p-5">
-                    <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                  <div className="border-b border-slate-200 bg-white p-4 sm:p-5">
+                    <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4">
                       {/* Tenant Identity & Shop Details */}
-                      <div className="flex items-start gap-4">
+                      <div className="flex items-start gap-3 sm:gap-4 min-w-0">
                         {tenant.profilePhotoUrl ? (
                           <img
                             src={tenant.profilePhotoUrl}
                             alt={tenant.fullName}
-                            className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0"
+                            className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover border border-slate-200 shrink-0"
                           />
                         ) : (
-                          <div className="w-12 h-12 rounded-xl bg-[#0B1B36] text-white flex items-center justify-center text-lg font-black shrink-0">
+                          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#0B1B36] text-white flex items-center justify-center text-lg font-black shrink-0">
                             {(tenant.fullName || 'T').charAt(0).toUpperCase()}
                           </div>
                         )}
 
                         <div className="space-y-1 min-w-0">
-                          <h2 className="text-lg font-black text-[#0B1B36]">
+                          <h2 className="text-base sm:text-lg font-black text-[#0B1B36] break-words">
                             {toAsciiDigits(tenant.fullName)}
                           </h2>
 
@@ -633,7 +633,7 @@ export const BillingManagementPage: React.FC = () => {
                       </div>
 
                       {/* Card Actions */}
-                      <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0 w-full sm:w-auto">
                         {canCollectRent && tenant.shop && (
                           <button
                             type="button"
@@ -642,7 +642,7 @@ export const BillingManagementPage: React.FC = () => {
                                 state: { tenant },
                               })
                             }
-                            className="inline-flex items-center gap-2 rounded-xl bg-[#0B1B36] hover:bg-[#142D57] text-white px-4 py-2.5 text-[16px] font-extrabold shadow-md shadow-slate-900/15 transition cursor-pointer"
+                            className="flex-1 sm:flex-initial justify-center inline-flex items-center gap-2 rounded-xl bg-[#0B1B36] hover:bg-[#142D57] text-white px-4 py-2.5 text-sm sm:text-[16px] font-extrabold shadow-md shadow-slate-900/15 transition cursor-pointer"
                           >
                             {isHi ? 'किराया जमा करें' : 'Collect Rent'}
                           </button>
@@ -655,7 +655,7 @@ export const BillingManagementPage: React.FC = () => {
                               [tenant.tenantId]: !isExpanded,
                             }))
                           }
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2.5 text-[16px] font-bold text-slate-700 transition cursor-pointer"
+                          className="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2.5 text-sm sm:text-[16px] font-bold text-slate-700 transition cursor-pointer"
                         >
                           {isExpanded ? (
                             <>
@@ -673,31 +673,31 @@ export const BillingManagementPage: React.FC = () => {
                     </div>
 
                     {/* Financial Summary Strip */}
-                    <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5">
-                        <p className="text-[11px] font-bold uppercase text-slate-500">
+                    <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                      <div className="min-w-0 rounded-lg bg-slate-50 border border-slate-200 px-3 sm:px-3.5 py-2.5">
+                        <p className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 truncate">
                           {isHi ? 'कुल किराया' : 'Total Rent'}
                         </p>
-                        <p className="mt-0.5 text-base font-black text-slate-900">
+                        <p className="mt-0.5 text-sm sm:text-base font-black text-slate-900 truncate">
                           {formatINR(tenant.summary.totalRent)}
                         </p>
                       </div>
 
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5">
-                        <p className="text-[11px] font-bold uppercase text-slate-500">
+                      <div className="min-w-0 rounded-lg bg-slate-50 border border-slate-200 px-3 sm:px-3.5 py-2.5">
+                        <p className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 truncate">
                           {isHi ? 'कुल जमा' : 'Total Paid'}
                         </p>
-                        <p className="mt-0.5 text-base font-black text-slate-900">
+                        <p className="mt-0.5 text-sm sm:text-base font-black text-slate-900 truncate">
                           {formatINR(tenant.summary.totalPaid)}
                         </p>
                       </div>
 
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5">
-                        <p className="text-[11px] font-bold uppercase text-slate-500">
+                      <div className="min-w-0 rounded-lg bg-slate-50 border border-slate-200 px-3 sm:px-3.5 py-2.5">
+                        <p className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 truncate">
                           {isHi ? 'बकाया राशि' : 'Outstanding'}
                         </p>
                         <p
-                          className={`mt-0.5 text-base font-black ${
+                          className={`mt-0.5 text-sm sm:text-base font-black truncate ${
                             tenant.summary.outstandingAmount > 0
                               ? 'text-red-700'
                               : 'text-slate-900'
@@ -707,12 +707,12 @@ export const BillingManagementPage: React.FC = () => {
                         </p>
                       </div>
 
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5">
-                        <p className="text-[11px] font-bold uppercase text-slate-500">
+                      <div className="min-w-0 rounded-lg bg-slate-50 border border-slate-200 px-3 sm:px-3.5 py-2.5">
+                        <p className="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500 truncate">
                           {isHi ? 'अतिदेय माह' : 'Overdue Months'}
                         </p>
                         <p
-                          className={`mt-0.5 text-base font-black ${
+                          className={`mt-0.5 text-sm sm:text-base font-black truncate ${
                             tenant.summary.overdueMonthsCount > 0
                               ? 'text-red-700'
                               : 'text-slate-900'
@@ -726,10 +726,10 @@ export const BillingManagementPage: React.FC = () => {
 
                   {/* Expanded Year-Wise Ledger & Payment History Section */}
                   {isExpanded && (
-                    <div className="p-5 bg-white space-y-4">
+                    <div className="p-4 sm:p-5 bg-white space-y-4">
                       {/* Sub-navigation Tabs + Year Dropdown */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <button
                             type="button"
                             onClick={() =>
@@ -832,7 +832,7 @@ export const BillingManagementPage: React.FC = () => {
                             }
 
                             return (
-                              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
+                              <div className="grid grid-cols-2 min-[480px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-6 xl:grid-cols-8 gap-2">
                                 {visibleYearMonths.map(({ meta, rec }) => {
                                   const isPaid = rec.status === 'PAID';
                                   const isOverdue = rec.status === 'OVERDUE';
@@ -872,10 +872,10 @@ export const BillingManagementPage: React.FC = () => {
                                   return (
                                     <div
                                       key={rec.billingMonth}
-                                      className={`rounded-lg border p-2.5 flex flex-col justify-between gap-1.5 ${cardTheme}`}
+                                      className={`min-w-0 rounded-lg border p-2.5 flex flex-col justify-between gap-1.5 ${cardTheme}`}
                                     >
                                       <div>
-                                        <div className="flex items-center justify-between gap-1">
+                                        <div className="flex flex-wrap items-center justify-between gap-1">
                                           <span className="text-[11px] font-bold text-[#0B1B36] leading-tight">
                                             {isHi ? meta.hi : meta.short} {String(activeYear).slice(-2)}
                                           </span>
@@ -945,28 +945,28 @@ export const BillingManagementPage: React.FC = () => {
                         </div>
                       ) : (
                         <div className="overflow-x-auto rounded-xl border border-slate-200">
-                          <table className="w-full text-left text-xs">
+                          <table className="w-full min-w-[680px] text-left text-xs">
                             <thead className="bg-[#0B1B36] text-white">
                               <tr>
-                                <th className="px-4 py-3 font-bold uppercase tracking-wider">
+                                <th className="px-4 py-3 font-bold uppercase tracking-wider whitespace-nowrap">
                                   {isHi ? 'रसीद संख्या' : 'Receipt No.'}
                                 </th>
-                                <th className="px-4 py-3 font-bold uppercase tracking-wider">
+                                <th className="px-4 py-3 font-bold uppercase tracking-wider whitespace-nowrap">
                                   {isHi ? 'दिनांक' : 'Date'}
                                 </th>
-                                <th className="px-4 py-3 font-bold uppercase tracking-wider">
+                                <th className="px-4 py-3 font-bold uppercase tracking-wider whitespace-nowrap">
                                   {isHi ? 'भुगतान माह' : 'Months Paid'}
                                 </th>
-                                <th className="px-4 py-3 font-bold uppercase tracking-wider">
+                                <th className="px-4 py-3 font-bold uppercase tracking-wider whitespace-nowrap">
                                   {isHi ? 'भुगतान माध्यम' : 'Payment Mode'}
                                 </th>
-                                <th className="px-4 py-3 font-bold uppercase tracking-wider">
+                                <th className="px-4 py-3 font-bold uppercase tracking-wider whitespace-nowrap">
                                   {isHi ? 'संग्रहकर्ता' : 'Collector'}
                                 </th>
-                                <th className="px-4 py-3 font-bold uppercase tracking-wider text-right">
+                                <th className="px-4 py-3 font-bold uppercase tracking-wider text-right whitespace-nowrap">
                                   {isHi ? 'राशि' : 'Amount'}
                                 </th>
-                                <th className="px-4 py-3 font-bold uppercase tracking-wider text-center">
+                                <th className="px-4 py-3 font-bold uppercase tracking-wider text-center whitespace-nowrap">
                                   {isHi ? 'पीडीएफ रसीद' : 'PDF Receipt'}
                                 </th>
                               </tr>
@@ -974,7 +974,7 @@ export const BillingManagementPage: React.FC = () => {
                             <tbody className="divide-y divide-slate-100 bg-white">
                               {tenant.paymentHistory.map((item) => (
                                 <tr key={item.paymentId} className="hover:bg-slate-50 transition">
-                                  <td className="px-4 py-3 font-extrabold text-[#0B1B36] font-mono">
+                                  <td className="px-4 py-3 font-extrabold text-[#0B1B36] font-mono whitespace-nowrap">
                                     #{item.receiptNumber}
                                   </td>
                                   <td className="px-4 py-3 font-semibold text-slate-700 whitespace-nowrap">
@@ -986,7 +986,7 @@ export const BillingManagementPage: React.FC = () => {
                                         item.paidMonths.map((pm) => (
                                           <span
                                             key={pm}
-                                            className="rounded bg-slate-100 border border-slate-200 text-slate-800 px-2 py-0.5 text-[11px] font-semibold"
+                                            className="rounded bg-slate-100 border border-slate-200 text-slate-800 px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap"
                                           >
                                             {formatMonthLabel(pm, isHi)}
                                           </span>
@@ -996,18 +996,18 @@ export const BillingManagementPage: React.FC = () => {
                                       )}
                                     </div>
                                   </td>
-                                  <td className="px-4 py-3">
+                                  <td className="px-4 py-3 whitespace-nowrap">
                                     <span className="inline-flex items-center rounded bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
                                       {formatPaymentMethodLabel(item.paymentMethod, isHi)}
                                     </span>
                                   </td>
-                                  <td className="px-4 py-3 font-semibold text-slate-600">
+                                  <td className="px-4 py-3 font-semibold text-slate-600 whitespace-nowrap">
                                     {item.collectorName || (isHi ? 'प्रशासक' : 'Admin')}
                                   </td>
                                   <td className="px-4 py-3 text-right font-black text-slate-900 text-sm whitespace-nowrap">
                                     {formatINR(item.amountPaid)}
                                   </td>
-                                  <td className="px-4 py-3 text-center">
+                                  <td className="px-4 py-3 text-center whitespace-nowrap">
                                     <button
                                       type="button"
                                       onClick={() => openReceiptFromHistory(tenant, item)}
@@ -1033,21 +1033,21 @@ export const BillingManagementPage: React.FC = () => {
 
       {/* Generate Monthly Bills Modal */}
       {showGenModal && (
-        <div className="fixed inset-0 z-[70] flex items-start justify-center bg-slate-950/80 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[calc(100vh-2rem)] overflow-y-auto">
-            <div className="bg-[#0B1B36] px-6 py-4 text-white flex items-center justify-between">
-              <h3 className="text-base font-black">
+        <div className="fixed inset-0 z-[70] flex items-start justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+          <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
+            <div className="bg-[#0B1B36] px-4 sm:px-6 py-4 text-white flex items-center justify-between gap-3">
+              <h3 className="text-sm sm:text-base font-black">
                 {isHi ? 'मासिक बिल जनरेट करें' : 'Generate Monthly Bills'}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowGenModal(false)}
-                className="text-slate-300 hover:text-white cursor-pointer"
+                className="text-slate-300 hover:text-white cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-6 space-y-4">
+            <div className="p-4 sm:p-6 space-y-4">
               <p className="text-xs font-medium text-slate-600 leading-relaxed">
                 {isHi
                   ? 'आवंटित किरायेदारों के लिए चयनित माह का अलग मासिक बिल बनाएं। पहले से बने बिल दोबारा नहीं बनेंगे।'
@@ -1061,14 +1061,14 @@ export const BillingManagementPage: React.FC = () => {
                   type="month"
                   value={genMonth}
                   onChange={(e) => setGenMonth(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:border-[#0B1B36] focus:outline-none"
+                  className="w-full min-w-0 max-w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:border-[#0B1B36] focus:outline-none"
                 />
               </div>
-              <div className="flex justify-end gap-2.5 pt-2">
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowGenModal(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="w-full sm:w-auto text-center rounded-xl border border-slate-200 px-4 py-2.5 sm:py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
                 >
                   {isHi ? 'रद्द करें' : 'Cancel'}
                 </button>
@@ -1076,7 +1076,7 @@ export const BillingManagementPage: React.FC = () => {
                   type="button"
                   disabled={generating}
                   onClick={handleGenerateBills}
-                  className="rounded-xl bg-[#0B1B36] hover:bg-[#142D57] text-white px-5 py-2 text-xs font-extrabold cursor-pointer disabled:opacity-60"
+                  className="w-full sm:w-auto text-center rounded-xl bg-[#0B1B36] hover:bg-[#142D57] text-white px-5 py-2.5 sm:py-2 text-xs font-extrabold cursor-pointer disabled:opacity-60"
                 >
                   {generating
                     ? isHi

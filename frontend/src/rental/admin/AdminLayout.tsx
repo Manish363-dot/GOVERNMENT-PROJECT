@@ -58,7 +58,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   });
 
   const handleToggleSidebar = () => {
-    if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
       setDesktopSidebarOpen((prev) => {
         const next = !prev;
         try {
@@ -119,7 +119,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   if (!isAdmin) {
     return (
       <div className="min-h-screen bg-[#071329] flex flex-col items-center justify-center p-4">
-        <div className="bg-[#0b1c38] border border-amber-500/30 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl">
+        <div className="bg-[#0b1c38] border border-amber-500/30 rounded-3xl p-5 sm:p-8 max-w-md w-full text-center shadow-2xl">
           <div className="w-16 h-16 bg-red-950/60 text-red-400 border border-red-500/40 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Shield className="w-8 h-8 text-amber-400" />
           </div>
@@ -131,7 +131,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               ? 'यह प्रशासनिक कक्ष केवल ज़िला पंचायत अल्मोड़ा के अधिकृत अधिकारियों हेतु आरक्षित है। कृपया लॉगिन करें।'
               : 'This administrative workspace is strictly reserved for authorized officers of Zila Panchayat Almora.'}
           </p>
-          <div className="w-7 h-7 border-3 border-amber-400 border-t-transparent rounded-full animate-spin mx-auto" />
+          <div className="w-7 h-7 border-[3px] border-amber-400 border-t-transparent rounded-full animate-spin mx-auto" />
         </div>
       </div>
     );
@@ -202,35 +202,32 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       {/* ───────────────────────────────────────────────────────────────────────
           2. BELOW HEADER: SIDEBAR (LEFT) + MAIN WORKSPACE (RIGHT)
       ──────────────────────────────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col md:flex-row min-w-0 relative">
-        {/* MOBILE SIDEBAR BACKDROP */}
+      <div className="flex-1 flex flex-col lg:flex-row min-w-0 relative">
+        {/* MOBILE / TABLET SIDEBAR BACKDROP */}
         {sidebarOpen && (
           <div
-            className="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm md:hidden"
+            className="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm lg:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
 
         {/* ───────────────────────────────────────────────────────────────────────
-            STICKY ADMINISTRATIVE SIDEBAR (Fixed in place / Non-scrolling)
-            1. Logo + ZILA PANCHAYAT ALMORA ADMIN'S PORTAL
-            2. Directly: ADMINISTRATION MODULES
-            3. Bottom: Admin Name, Mobile Number (No Avatar/Image) + Logout Button
+            STICKY ADMINISTRATIVE SIDEBAR (Drawer on <lg, Sticky on >=lg)
         ──────────────────────────────────────────────────────────────────────── */}
         <aside
-          className={`fixed md:sticky top-0 md:top-[38px] left-0 z-40 md:z-20 h-screen md:h-[calc(100vh-38px)] bg-[#0b1b36] text-slate-200 border-slate-800 flex flex-col justify-between transition-all duration-300 ease-in-out shadow-xl shrink-0 overflow-hidden ${
+          className={`fixed lg:sticky top-0 lg:top-[38px] left-0 z-50 lg:z-20 h-[100dvh] lg:h-[calc(100dvh-38px)] max-w-[85vw] bg-[#0b1b36] text-slate-200 border-slate-800 flex flex-col justify-between transition-all duration-300 ease-in-out shadow-xl shrink-0 overflow-hidden ${
             sidebarOpen ? 'translate-x-0 w-64 border-r' : '-translate-x-full w-64 border-r'
           } ${
             desktopSidebarOpen
-              ? 'md:translate-x-0 md:w-64 md:border-r md:opacity-100'
-              : 'md:-translate-x-full md:w-0 md:border-r-0 md:opacity-0 md:pointer-events-none'
+              ? 'lg:translate-x-0 lg:w-64 lg:border-r lg:opacity-100'
+              : 'lg:-translate-x-full lg:w-0 lg:border-r-0 lg:opacity-0 lg:pointer-events-none'
           }`}
         >
           {/* Top Header & Navigation Links */}
-          <div className="flex flex-col min-h-0">
+          <div className="flex flex-col flex-1 min-h-0">
             {/* 1. Official Crest + Zila Panchayat Almora ADMIN'S PORTAL */}
-            <div className="p-4 border-b border-slate-800/90 bg-[#071326] flex items-center justify-between">
-              <div className="flex items-center gap-3">
+            <div className="p-4 border-b border-slate-800/90 bg-[#071326] flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
                 <img
                   src="/logo2.png"
                   alt="Zila Panchayat Almora Crest"
@@ -242,11 +239,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                     }
                   }}
                 />
-                <div className="leading-tight">
-                  <div className="text-[12px] font-black tracking-wide text-white uppercase font-poppins">
+                <div className="leading-tight min-w-0">
+                  <div className="text-[12px] font-black tracking-wide text-white uppercase font-poppins truncate">
                     {isHi ? 'जिला पंचायत अल्मोड़ा' : 'ZILA PANCHAYAT ALMORA'}
                   </div>
-                  <div className="text-[11px] font-extrabold text-amber-400 tracking-wider uppercase mt-0.5">
+                  <div className="text-[11px] font-extrabold text-amber-400 tracking-wider uppercase mt-0.5 truncate">
                     {isHi ? 'प्रशासनिक पोर्टल' : "ADMIN'S PORTAL"}
                   </div>
                 </div>
@@ -259,21 +256,21 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                   setSidebarOpen(false);
                   handleCollapseDesktop();
                 }}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer shrink-0"
                 title={isHi ? 'साइडबार बंद करें' : 'Collapse Sidebar'}
               >
-                <X className="w-5 h-5 md:hidden" />
-                <PanelLeftClose className="w-4 h-4 hidden md:block text-amber-400" />
+                <X className="w-5 h-5 lg:hidden" />
+                <PanelLeftClose className="w-4 h-4 hidden lg:block text-amber-400" />
               </button>
             </div>
 
             {/* 2. Directly: ADMINISTRATION MODULES */}
-            <div className="px-4 pt-4 pb-2 text-[11px] font-black tracking-wider text-slate-400 uppercase">
+            <div className="px-4 pt-4 pb-2 text-[11px] font-black tracking-wider text-slate-400 uppercase shrink-0">
               {isHi ? 'प्रशासनिक अनुभाग' : 'ADMINISTRATION MODULES'}
             </div>
 
             {/* Navigation Links */}
-            <nav className="px-3 space-y-1 overflow-y-auto max-h-[calc(100vh-250px)] scrollbar-thin scrollbar-thumb-slate-800">
+            <nav className="px-3 pb-2 space-y-1 flex-1 min-h-0 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-800">
               {navItems.map((item) => {
                 const isActive =
                   location.pathname === item.to || location.pathname.startsWith(item.to + '/');
@@ -375,7 +372,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         ──────────────────────────────────────────────────────────────────────── */}
         <div className="flex-1 flex flex-col min-w-0 relative">
           {/* Main Content Area */}
-          <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
+          <main className="flex-1 p-3 sm:p-5 lg:p-6 xl:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6 min-w-0">
             {children}
           </main>
         </div>

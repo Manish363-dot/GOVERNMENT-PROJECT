@@ -334,14 +334,14 @@ export const CollectMultiRentPage: React.FC = () => {
           </div>
         ) : issuedReceipt ? (
           <div className="space-y-4">
-            <div className="p-4 bg-emerald-50 border border-emerald-300 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 text-emerald-900">
+            <div className="p-3.5 sm:p-4 bg-emerald-50 border border-emerald-300 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 text-emerald-900 min-w-0">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                <div>
-                  <p className="text-sm font-black">
+                <div className="min-w-0">
+                  <p className="text-sm font-black break-words">
                     किराया सफलतापूर्वक जमा हो गया! रसीद संख्या: #{issuedReceipt.receiptNumber}
                   </p>
-                  <p className="text-xs font-semibold text-emerald-700">
+                  <p className="text-xs font-semibold text-emerald-700 break-words">
                     जमा राशि: {formatINR(issuedReceipt.amount)} • माह: {issuedReceipt.billingMonth}
                   </p>
                 </div>
@@ -349,7 +349,7 @@ export const CollectMultiRentPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/rental/admin/billing')}
-                className="px-4 py-2 bg-[#0B3B60] hover:bg-[#072942] text-white rounded-lg text-xs font-bold cursor-pointer shrink-0"
+                className="w-full sm:w-auto text-center px-4 py-2 bg-[#0B3B60] hover:bg-[#072942] text-white rounded-lg text-xs font-bold cursor-pointer shrink-0"
               >
                 किराया प्रबंधन सूची देखें
               </button>
@@ -377,10 +377,10 @@ export const CollectMultiRentPage: React.FC = () => {
           /* Official Government Demand & Collection Challan Document (Pure Hindi + 1, 2, 3 numerals) */
           <div className="bg-white border border-slate-300 rounded-xl shadow-sm overflow-hidden text-slate-900">
             {/* 1. Official Government Header */}
-            <div className="bg-[#0B3B60] text-white p-6">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 bg-white rounded-lg p-1 flex items-center justify-center shadow-xs shrink-0">
+            <div className="bg-[#0B3B60] text-white p-4 sm:p-6">
+              <div className="flex items-center justify-between gap-3 sm:gap-4">
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                  <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white rounded-lg p-1 flex items-center justify-center shadow-xs shrink-0">
                     <img
                       src="/assets/logo1.webp"
                       alt="उत्तराखण्ड शासन प्रतीक"
@@ -390,14 +390,14 @@ export const CollectMultiRentPage: React.FC = () => {
                       }}
                     />
                   </div>
-                  <div>
-                    <div className="text-[11px] font-bold uppercase text-amber-300">
+                  <div className="min-w-0">
+                    <div className="text-[10px] sm:text-[11px] font-bold uppercase text-amber-300">
                       उत्तराखण्ड शासन • पंचायती राज विभाग
                     </div>
                     <h2 className="text-base sm:text-xl font-extrabold text-white">
                       कार्यालय जिला पंचायत अल्मोड़ा
                     </h2>
-                    <p className="text-xs text-slate-200 font-medium">
+                    <p className="text-[11px] sm:text-xs text-slate-200 font-medium">
                       वाणिज्यिक परिसंपत्ति एवं किराया वसूली प्रकोष्ठ
                     </p>
                   </div>
@@ -424,16 +424,16 @@ export const CollectMultiRentPage: React.FC = () => {
             </div>
 
             {/* 2. Metadata Strip */}
-            <div className="bg-slate-100 border-b border-slate-300 px-6 py-3 flex items-center justify-between flex-wrap gap-3 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="text-slate-600 font-semibold">किरायेदार कोड:</span>
-                <strong className="font-mono text-slate-900 bg-white px-2.5 py-0.5 rounded border border-slate-300 font-bold">
+            <div className="bg-slate-100 border-b border-slate-300 px-4 sm:px-6 py-3 flex items-center justify-between flex-wrap gap-2.5 sm:gap-3 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-slate-600 font-semibold shrink-0">किरायेदार कोड:</span>
+                <strong className="font-mono text-slate-900 bg-white px-2.5 py-0.5 rounded border border-slate-300 font-bold break-all">
                   {tenant.tenantCode}
                 </strong>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-slate-600 font-semibold">दुकान संख्या:</span>
-                <strong className="font-mono text-slate-900 bg-white px-2.5 py-0.5 rounded border border-slate-300 font-bold">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-slate-600 font-semibold shrink-0">दुकान संख्या:</span>
+                <strong className="font-mono text-slate-900 bg-white px-2.5 py-0.5 rounded border border-slate-300 font-bold break-all">
                   {tenant.shop.shopCode}
                 </strong>
               </div>
@@ -443,7 +443,7 @@ export const CollectMultiRentPage: React.FC = () => {
               </div>
             </div>
 
-            <form onSubmit={handleConfirmSubmit} className="p-6 space-y-6">
+            <form onSubmit={handleConfirmSubmit} className="p-4 sm:p-6 space-y-5 sm:space-y-6">
               {error && (
                 <div className="p-3.5 bg-red-50 border-l-4 border-red-600 rounded-r-lg text-red-900 text-xs font-bold flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -453,43 +453,43 @@ export const CollectMultiRentPage: React.FC = () => {
 
               {/* भाग 1: किरायेदार एवं आवंटित संपत्ति विवरण */}
               <div className="border border-slate-300 rounded-lg overflow-hidden shadow-2xs">
-                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-300 text-xs font-bold text-slate-800">
+                <div className="bg-slate-50 px-3.5 sm:px-4 py-2.5 border-b border-slate-300 text-xs font-bold text-slate-800">
                   1. किरायेदार एवं आवंटित संपत्ति विवरण
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-300 text-xs bg-white">
-                  <div className="p-4 space-y-2.5">
-                    <div className="flex justify-between items-center gap-2">
-                      <span className="text-slate-500">किरायेदार का नाम:</span>
-                      <strong className="text-slate-950 font-bold text-sm">{tenant.fullName}</strong>
+                <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-300 text-xs bg-white">
+                  <div className="p-3.5 sm:p-4 space-y-2.5">
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-500 shrink-0">किरायेदार का नाम:</span>
+                      <strong className="text-slate-950 font-bold text-sm min-w-0 break-words text-right">{tenant.fullName}</strong>
                     </div>
-                    <div className="flex justify-between items-center gap-2">
-                      <span className="text-slate-500">मोबाइल नंबर:</span>
-                      <span className="font-mono text-slate-900 font-semibold">{tenant.mobile}</span>
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-500 shrink-0">मोबाइल नंबर:</span>
+                      <span className="font-mono text-slate-900 font-semibold text-right">{tenant.mobile}</span>
                     </div>
-                    <div className="flex justify-between items-center gap-2">
-                      <span className="text-slate-500">आवंटन दिनांक:</span>
-                      <span className="font-mono text-slate-800 font-semibold">
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-500 shrink-0">आवंटन दिनांक:</span>
+                      <span className="font-mono text-slate-800 font-semibold text-right">
                         {formatDateNumeric(tenant.shop.allotmentDate)}
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-4 space-y-2.5">
-                    <div className="flex justify-between items-center gap-2">
-                      <span className="text-slate-500">आवंटित दुकान:</span>
-                      <strong className="text-indigo-950 font-bold text-right">
+                  <div className="p-3.5 sm:p-4 space-y-2.5">
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-500 shrink-0">आवंटित दुकान:</span>
+                      <strong className="text-indigo-950 font-bold min-w-0 break-words text-right">
                         {tenant.shop.shopName} ({tenant.shop.shopCode})
                       </strong>
                     </div>
-                    <div className="flex justify-between items-center gap-2">
-                      <span className="text-slate-500">बाजार / पता:</span>
-                      <span className="text-slate-900 font-semibold text-right">
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-500 shrink-0">बाजार / पता:</span>
+                      <span className="text-slate-900 font-semibold min-w-0 break-words text-right">
                         {tenant.shop.address || tenant.shop.location}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center gap-2">
-                      <span className="text-slate-500">मासिक किराया:</span>
-                      <strong className="font-mono text-slate-950 font-black text-sm">
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-500 shrink-0">मासिक किराया:</span>
+                      <strong className="font-mono text-slate-950 font-black text-sm text-right">
                         {formatINR(tenant.shop.monthlyRent)} / माह (+ 18% GST)
                       </strong>
                     </div>
@@ -560,15 +560,15 @@ export const CollectMultiRentPage: React.FC = () => {
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-xs text-left border-collapse">
+                    <table className="w-full min-w-[540px] text-xs text-left border-collapse">
                       <thead>
                         <tr className="bg-slate-100 border-b border-slate-300 text-slate-700">
-                          <th className="px-3.5 py-2.5 w-12 text-center font-bold">चुनें</th>
-                          <th className="px-3.5 py-2.5 font-bold">बिलिंग माह</th>
-                          <th className="px-3.5 py-2.5 font-bold">स्थिति</th>
-                          <th className="px-3.5 py-2.5 font-bold text-right">मासिक किराया</th>
-                          <th className="px-3.5 py-2.5 font-bold text-right">18% GST</th>
-                          <th className="px-3.5 py-2.5 font-bold text-right">कुल देय राशि</th>
+                          <th className="px-3.5 py-2.5 w-12 text-center font-bold whitespace-nowrap">चुनें</th>
+                          <th className="px-3.5 py-2.5 font-bold whitespace-nowrap">बिलिंग माह</th>
+                          <th className="px-3.5 py-2.5 font-bold whitespace-nowrap">स्थिति</th>
+                          <th className="px-3.5 py-2.5 font-bold text-right whitespace-nowrap">मासिक किराया</th>
+                          <th className="px-3.5 py-2.5 font-bold text-right whitespace-nowrap">18% GST</th>
+                          <th className="px-3.5 py-2.5 font-bold text-right whitespace-nowrap">कुल देय राशि</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-200 bg-white">
@@ -588,7 +588,7 @@ export const CollectMultiRentPage: React.FC = () => {
                                   : 'hover:bg-slate-50 cursor-pointer'
                               }`}
                             >
-                              <td className="px-3.5 py-2.5 text-center">
+                              <td className="px-3.5 py-2.5 text-center whitespace-nowrap">
                                 <input
                                   type="checkbox"
                                   disabled={row.isUpcoming}
@@ -599,13 +599,13 @@ export const CollectMultiRentPage: React.FC = () => {
                                 />
                               </td>
                               <td
-                                className={`px-3.5 py-2.5 font-bold ${
+                                className={`px-3.5 py-2.5 font-bold whitespace-nowrap ${
                                   row.isUpcoming ? 'text-slate-400' : 'text-slate-900'
                                 }`}
                               >
                                 {formatHindiMonthLabel(row.billingMonth)}
                               </td>
-                              <td className="px-3.5 py-2.5">
+                              <td className="px-3.5 py-2.5 whitespace-nowrap">
                                 {row.isUpcoming ? (
                                   <span className="inline-block rounded px-2 py-0.5 text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">
                                     आगामी (चयन योग्य नहीं)
@@ -621,21 +621,21 @@ export const CollectMultiRentPage: React.FC = () => {
                                 )}
                               </td>
                               <td
-                                className={`px-3.5 py-2.5 text-right font-mono font-semibold ${
+                                className={`px-3.5 py-2.5 text-right font-mono font-semibold whitespace-nowrap ${
                                   row.isUpcoming ? 'text-slate-400' : 'text-slate-700'
                                 }`}
                               >
                                 {formatINR(row.baseRent)}
                               </td>
                               <td
-                                className={`px-3.5 py-2.5 text-right font-mono font-semibold ${
+                                className={`px-3.5 py-2.5 text-right font-mono font-semibold whitespace-nowrap ${
                                   row.isUpcoming ? 'text-slate-400' : 'text-slate-700'
                                 }`}
                               >
                                 {formatINR(row.gstAmount)}
                               </td>
                               <td
-                                className={`px-3.5 py-2.5 text-right font-mono font-bold ${
+                                className={`px-3.5 py-2.5 text-right font-mono font-bold whitespace-nowrap ${
                                   row.isUpcoming ? 'text-slate-400' : 'text-slate-950'
                                 }`}
                               >
@@ -647,16 +647,16 @@ export const CollectMultiRentPage: React.FC = () => {
                       </tbody>
                       <tfoot className="bg-slate-100 border-t-2 border-slate-300">
                         <tr>
-                          <td colSpan={3} className="px-3.5 py-3 font-extrabold text-slate-900 text-right">
+                          <td colSpan={3} className="px-3.5 py-3 font-extrabold text-slate-900 text-right whitespace-nowrap">
                             चयनित माह ({selectedMonths.length}) • कुल देय:
                           </td>
-                          <td className="px-3.5 py-3 text-right font-mono font-bold text-slate-800">
+                          <td className="px-3.5 py-3 text-right font-mono font-bold text-slate-800 whitespace-nowrap">
                             {formatINR(selectedTotals.base)}
                           </td>
-                          <td className="px-3.5 py-3 text-right font-mono font-bold text-slate-800">
+                          <td className="px-3.5 py-3 text-right font-mono font-bold text-slate-800 whitespace-nowrap">
                             {formatINR(selectedTotals.gst)}
                           </td>
-                          <td className="px-3.5 py-3 text-right font-mono font-black text-base text-[#0B3B60]">
+                          <td className="px-3.5 py-3 text-right font-mono font-black text-base text-[#0B3B60] whitespace-nowrap">
                             {formatINR(selectedTotalPayable)}
                           </td>
                         </tr>
@@ -667,7 +667,7 @@ export const CollectMultiRentPage: React.FC = () => {
               </div>
 
               {/* भाग 3: भुगतान विवरण (केवल भुगतान का माध्यम — कोई विवरण या ट्रांजैक्शन आईडी नहीं) */}
-              <div className="border border-slate-300 rounded-lg p-4 bg-slate-50/70 space-y-3 shadow-2xs">
+              <div className="border border-slate-300 rounded-lg p-3.5 sm:p-4 bg-slate-50/70 space-y-3 shadow-2xs">
                 <div className="text-xs font-bold text-slate-800 border-b border-slate-300 pb-2">
                   3. भुगतान विवरण
                 </div>
@@ -691,26 +691,24 @@ export const CollectMultiRentPage: React.FC = () => {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200">  
-                <div className="flex items-center justify-end gap-3">
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={() => navigate('/rental/admin/billing')}
-                    className="px-5 py-2.5 border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-bold transition cursor-pointer"
-                  >
-                    रद्द करें
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={submitting || selectedMonths.length === 0}
-                    className="px-6 py-2.5 bg-[#0B3B60] hover:bg-[#072942] text-white rounded-lg text-xs font-extrabold transition shadow-sm disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
-                  >
-                    {submitting
-                      ? 'वसूली दर्ज हो रही है...'
-                      : 'वसूली दर्ज करें एवं रसीद बनाएं'}
-                  </button>
-                </div>
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-2 border-t border-slate-200">
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => navigate('/rental/admin/billing')}
+                  className="w-full sm:w-auto text-center px-5 py-2.5 border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-bold transition cursor-pointer"
+                >
+                  रद्द करें
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting || selectedMonths.length === 0}
+                  className="w-full sm:w-auto text-center px-6 py-2.5 bg-[#0B3B60] hover:bg-[#072942] text-white rounded-lg text-xs font-extrabold transition shadow-sm disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  {submitting
+                    ? 'वसूली दर्ज हो रही है...'
+                    : 'वसूली दर्ज करें एवं रसीद बनाएं'}
+                </button>
               </div>
             </form>
           </div>

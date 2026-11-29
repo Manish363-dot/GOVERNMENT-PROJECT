@@ -93,7 +93,7 @@ const ShopPhotoSlider: React.FC<{
               e.stopPropagation();
               setIdx((prev) => (prev - 1 + count) % count);
             }}
-            className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-sm flex items-center justify-center transition cursor-pointer"
+            className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-sm flex items-center justify-center transition cursor-pointer"
             aria-label="Previous photo"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -104,7 +104,7 @@ const ShopPhotoSlider: React.FC<{
               e.stopPropagation();
               setIdx((prev) => (prev + 1) % count);
             }}
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-sm flex items-center justify-center transition cursor-pointer"
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-white/90 hover:bg-white text-slate-800 shadow-sm flex items-center justify-center transition cursor-pointer"
             aria-label="Next photo"
           >
             <ChevronRight className="w-4 h-4" />
@@ -193,7 +193,7 @@ export const AvailableShopsPage: React.FC = () => {
   }, [shops, searchTerm, typeFilter]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white w-full overflow-x-hidden font-sans">
+    <div className="min-h-screen flex flex-col bg-white w-full overflow-x-clip font-sans">
       <RentalNavbar />
 
       <main className="flex-1 w-full bg-white">
@@ -278,9 +278,9 @@ export const AvailableShopsPage: React.FC = () => {
                     ? 'दुकान संख्या, नाम या स्थान से खोजें...'
                     : 'Search by shop code, name or location...'
                 }
-                className="w-full pl-10 pr-20 py-2.5 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B3B60] focus:outline-none"
+                className="w-full pl-10 pr-20 py-2.5 bg-white border border-slate-300 rounded-lg text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0B3B60] focus:outline-none"
               />
-              <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+              <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
                 <button
                   type="button"
                   onClick={handleTransliterateSearch}
@@ -298,7 +298,7 @@ export const AvailableShopsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSearchTerm('')}
-                    className="text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer"
+                    className="text-slate-400 hover:text-slate-700 p-1.5 cursor-pointer"
                     title={isHi ? 'साफ़ करें' : 'Clear'}
                   >
                     <X className="w-4 h-4" />
@@ -310,7 +310,7 @@ export const AvailableShopsPage: React.FC = () => {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="w-full sm:w-56 bg-white border border-slate-300 text-slate-800 text-sm font-medium rounded-lg px-3.5 py-2.5 focus:border-[#0B3B60] focus:outline-none"
+              className="w-full sm:w-56 bg-white border border-slate-300 text-slate-800 text-base sm:text-sm font-medium rounded-lg px-3.5 py-2.5 focus:border-[#0B3B60] focus:outline-none"
             >
               <option value="ALL">{isHi ? 'सभी श्रेणियां' : 'All Categories'}</option>
               <option value="COMMERCIAL_SHOP">{isHi ? TYPE_LABELS_HI.COMMERCIAL_SHOP : TYPE_LABELS_EN.COMMERCIAL_SHOP}</option>
@@ -363,10 +363,10 @@ export const AvailableShopsPage: React.FC = () => {
                   return (
                     <article
                       key={shop.id}
-                      className="py-6 sm:py-8 flex flex-col md:flex-row gap-5 md:gap-8 items-start"
+                      className="py-6 sm:py-8 flex flex-col md:flex-row gap-5 md:gap-6 lg:gap-8 items-start"
                     >
                       {/* Shop Photo */}
-                      <div className="w-full md:w-[320px] lg:w-[360px] shrink-0">
+                      <div className="w-full md:w-[270px] lg:w-[360px] shrink-0">
                         <ShopPhotoSlider
                           photos={shop.photoUrls || []}
                           shopName={shop.propertyName}
@@ -396,8 +396,8 @@ export const AvailableShopsPage: React.FC = () => {
                           </span>
                         </div>
 
-                        {/* Clean Responsive Key-Value Spec Bar (Stacked rows on Phone, 3 Columns on Desktop) */}
-                        <dl className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-6">
+                        {/* Clean Responsive Key-Value Spec Bar (Stacked on Phone, 2-col on Tablet, 3-col on Desktop) */}
+                        <dl className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 lg:gap-6">
                           <div className="flex items-baseline justify-between gap-3 sm:block">
                             <dt className="text-xs font-medium text-slate-500">
                               {isHi ? 'मासिक किराया' : 'Monthly Rent'}
@@ -453,7 +453,7 @@ export const AvailableShopsPage: React.FC = () => {
       {/* Clean Photo Lightbox Only */}
       {lightbox && lightbox.shop.photoUrls && lightbox.shop.photoUrls.length > 0 && (
         <div
-          className="fixed inset-0 z-[70] bg-slate-950/85 backdrop-blur-xs flex items-start justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-[70] bg-slate-950/85 backdrop-blur-sm flex items-start justify-center p-2.5 sm:p-4 overflow-y-auto"
           onClick={() => setLightbox(null)}
         >
           <div
@@ -467,14 +467,14 @@ export const AvailableShopsPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLightbox(null)}
-                className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer shrink-0"
+                className="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer shrink-0"
                 aria-label="Close photo"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="relative h-[60vh] sm:h-[70vh] bg-black flex items-center justify-center">
+            <div className="relative h-[55dvh] sm:h-[70dvh] bg-black flex items-center justify-center">
               <img
                 src={lightbox.shop.photoUrls[lightbox.photoIdx] || lightbox.shop.photoUrls[0]}
                 alt={lightbox.shop.propertyName}

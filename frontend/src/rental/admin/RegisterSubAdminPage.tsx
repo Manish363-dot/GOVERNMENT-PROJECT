@@ -209,25 +209,25 @@ export const RegisterSubAdminPage: React.FC = () => {
             </div>
 
             <div className="bg-slate-50 rounded-xl p-4 sm:p-5 border border-slate-200 space-y-3 max-w-md mx-auto text-xs">
-              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
-                <span className="text-slate-500 font-medium">{isHi ? 'अधिकारी का नाम' : 'Full Name'}:</span>
-                <span className="font-bold text-slate-900 text-right">{successData.fullName}</span>
+              <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-200">
+                <span className="text-slate-500 font-medium shrink-0">{isHi ? 'अधिकारी का नाम' : 'Full Name'}:</span>
+                <span className="font-bold text-slate-900 text-right min-w-0 break-words">{successData.fullName}</span>
               </div>
               <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
-                <span className="text-slate-500 font-medium">
+                <span className="text-slate-500 font-medium shrink-0">
                   {isHi ? 'मोबाइल नंबर' : 'Mobile'}:
                 </span>
                 <span className="font-semibold text-slate-900 tabular-nums">{successData.mobile}</span>
               </div>
               {successData.email && (
-                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
-                  <span className="text-slate-500 font-medium">{isHi ? 'ईमेल' : 'Email'}:</span>
-                  <span className="text-slate-700 break-all text-right">{successData.email}</span>
+                <div className="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-200">
+                  <span className="text-slate-500 font-medium shrink-0">{isHi ? 'ईमेल' : 'Email'}:</span>
+                  <span className="text-slate-700 break-all text-right min-w-0">{successData.email}</span>
                 </div>
               )}
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-500 font-medium">{isHi ? 'पासवर्ड' : 'Password'}:</span>
-                <span className="font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200 tabular-nums">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-slate-500 font-medium shrink-0">{isHi ? 'पासवर्ड' : 'Password'}:</span>
+                <span className="font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200 tabular-nums break-all text-right">
                   {successData.initialPassword}
                 </span>
               </div>
@@ -379,7 +379,7 @@ export const RegisterSubAdminPage: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-2">
                   {isHi ? 'प्रशासनिक अधिकार' : 'Administrative Permissions'}
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                   {[
                     {
                       key: 'manage_tenants',
@@ -401,7 +401,7 @@ export const RegisterSubAdminPage: React.FC = () => {
                     return (
                       <label
                         key={perm.key}
-                        className={`px-3.5 py-2.5 rounded-xl border text-xs cursor-pointer transition flex items-center gap-2.5 select-none ${
+                        className={`px-3.5 py-2.5 rounded-xl border text-xs cursor-pointer transition flex items-center gap-2.5 select-none min-w-0 ${
                           active
                             ? 'bg-slate-900/5 border-[#0B3B60] text-slate-900 font-semibold'
                             : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'

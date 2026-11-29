@@ -517,28 +517,28 @@ export const OfficialRentLedgerDocument: React.FC<{
         }
       `}</style>
       {/* Toolbar (No Print) */}
-      <div className="no-print bg-[#0B1B36] px-5 py-3 text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
-        <span className="text-xs font-bold">
+      <div className="no-print bg-[#0B1B36] px-3.5 sm:px-5 py-2.5 sm:py-3 text-white flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+        <span className="text-xs font-bold min-w-0 break-words">
           आधिकारिक खाता बही विवरण — {data.tenantName} ({resolvedShopNo})
         </span>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 w-full sm:w-auto">
           <button
             type="button"
             disabled={downloading}
             onClick={handleDownloadPdf}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 text-xs font-bold transition cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-3 sm:px-3.5 py-1.5 text-xs font-bold transition cursor-pointer disabled:opacity-60 whitespace-nowrap"
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5 shrink-0" />
             {downloading ? 'डाउनलोड हो रहा है...' : 'PDF डाउनलोड'}
           </button>
 
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white px-3.5 py-1.5 text-xs font-bold transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white px-3 sm:px-3.5 py-1.5 text-xs font-bold transition cursor-pointer whitespace-nowrap"
           >
-            <Printer className="w-3.5 h-3.5" />
+            <Printer className="w-3.5 h-3.5 shrink-0" />
             प्रिंट
           </button>
 
@@ -559,30 +559,30 @@ export const OfficialRentLedgerDocument: React.FC<{
       <div
         ref={printScrollRef}
         id="official-rent-ledger-print"
-        className="pt-7 px-6 pb-6 sm:pt-8 sm:px-8 sm:pb-8 bg-white text-black flex-1 overflow-y-auto"
+        className="pt-4 px-3.5 pb-5 sm:pt-8 sm:px-8 sm:pb-8 print:p-0 bg-white text-black flex-1 overflow-y-auto"
       >
         {/* Header with Both Logos */}
-        <div className="flex items-center justify-between gap-4 pb-3">
+        <div className="flex items-center justify-between gap-2 sm:gap-4 print:gap-4 pb-3">
           <img
             src="/assets/logo1.webp"
             alt="उत्तराखण्ड शासन"
-            className="w-14 h-14 object-contain shrink-0"
+            className="w-10 h-10 sm:w-14 sm:h-14 print:w-14 print:h-14 object-contain shrink-0"
             onError={(e) => {
               (e.target as HTMLElement).style.display = 'none';
             }}
           />
-          <div className="text-center leading-snug">
-            <p className="text-xs font-bold">उत्तराखण्ड शासन • पंचायती राज विभाग</p>
-            <h2 className="text-xl sm:text-2xl font-black">कार्यालय जिला पंचायत अल्मोड़ा</h2>
-            <p className="text-xs font-semibold">वाणिज्यिक परिसंपत्ति एवं किराया प्रबंधन प्रकोष्ठ</p>
-            <p className="text-sm font-bold mt-0.5">
+          <div className="text-center leading-snug min-w-0">
+            <p className="text-[11px] sm:text-xs print:text-xs font-bold">उत्तराखण्ड शासन • पंचायती राज विभाग</p>
+            <h2 className="text-base min-[400px]:text-lg sm:text-2xl print:text-2xl font-black">कार्यालय जिला पंचायत अल्मोड़ा</h2>
+            <p className="text-[11px] sm:text-xs print:text-xs font-semibold">वाणिज्यिक परिसंपत्ति एवं किराया प्रबंधन प्रकोष्ठ</p>
+            <p className="text-xs sm:text-sm print:text-sm font-bold mt-0.5">
               वाणिज्यिक संपत्ति किराया खाता बही एवं मांग विवरण पत्र
             </p>
           </div>
           <img
             src="/assets/logo2.webp"
             alt="पंचायती राज"
-            className="w-14 h-14 object-contain shrink-0"
+            className="w-10 h-10 sm:w-14 sm:h-14 print:w-14 print:h-14 object-contain shrink-0"
             onError={(e) => {
               (e.target as HTMLElement).style.display = 'none';
             }}
@@ -603,7 +603,7 @@ export const OfficialRentLedgerDocument: React.FC<{
             1. आवंटी / किरायेदार एवं आवंटित दुकान का विवरण:
           </p>
           <div className="overflow-x-auto">
-            <table className="w-full border border-black border-collapse text-xs">
+            <table className="w-full min-w-[520px] print:min-w-0 border border-black border-collapse text-xs">
               <tbody>
                 <tr className="border-b border-black">
                   <td className="border-r border-black px-3 py-2 font-bold w-[23%]">
@@ -650,7 +650,7 @@ export const OfficialRentLedgerDocument: React.FC<{
             2. माहवार किराया मांग एवं जमा खाता बही विवरण:
           </p>
           <div className="overflow-x-auto">
-            <table className="w-full border border-black border-collapse text-xs">
+            <table className="w-full min-w-[760px] print:min-w-0 border border-black border-collapse text-xs">
               <thead>
                 <tr className="border-b-2 border-black">
                   <th className="border-r border-black px-2 py-2 text-center font-bold">क्र.</th>
@@ -739,7 +739,7 @@ export const OfficialRentLedgerDocument: React.FC<{
         </div>
 
         {/* Signatures */}
-        <div className="mt-10 grid grid-cols-3 gap-4 text-center text-xs">
+        <div className="mt-8 sm:mt-10 grid grid-cols-3 gap-2 sm:gap-4 print:gap-4 text-center text-[10px] min-[400px]:text-[11px] sm:text-xs print:text-xs">
           <div>
             <p className="text-slate-600">हस्ताक्षर</p>
             <p className="font-bold mt-4">मांग एवं वसूली लिपिक</p>

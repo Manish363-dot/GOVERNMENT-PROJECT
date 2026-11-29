@@ -143,7 +143,7 @@ export const RentLedgerPage: React.FC = () => {
     >
       <div className="space-y-5 pb-10">
         {/* Simple Navy Header */}
-        <div className="rounded-xl bg-[#0B1B36] p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-slate-800 shadow-sm">
+        <div className="rounded-xl bg-[#0B1B36] p-4 sm:p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-slate-800 shadow-sm">
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold">
               {isHi ? 'किराया खाता बही' : 'Rent Ledger'}
@@ -206,16 +206,16 @@ export const RentLedgerPage: React.FC = () => {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="rounded-xl bg-white border border-slate-200 p-4 animate-pulse flex items-center justify-between"
+                className="rounded-xl bg-white border border-slate-200 p-4 animate-pulse flex flex-wrap items-center justify-between gap-3"
               >
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-lg bg-slate-200" />
-                  <div className="space-y-2">
-                    <div className="h-4 w-40 bg-slate-200 rounded" />
-                    <div className="h-3 w-28 bg-slate-100 rounded" />
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="w-11 h-11 rounded-lg bg-slate-200 shrink-0" />
+                  <div className="space-y-2 min-w-0 flex-1">
+                    <div className="h-4 w-32 sm:w-40 bg-slate-200 rounded" />
+                    <div className="h-3 w-24 sm:w-28 bg-slate-100 rounded" />
                   </div>
                 </div>
-                <div className="h-9 w-28 bg-slate-200 rounded-lg" />
+                <div className="h-9 w-24 sm:w-28 bg-slate-200 rounded-lg shrink-0" />
               </div>
             ))}
           </div>
@@ -249,26 +249,26 @@ export const RentLedgerPage: React.FC = () => {
                     </h2>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs text-slate-600 mt-0.5">
                       <span className="inline-flex items-center gap-1">
-                        <Phone className="w-3.5 h-3.5 text-slate-400" />
+                        <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         {tenant.mobile}
                       </span>
                       {tenant.shop && (
-                        <span className="inline-flex items-center gap-1 font-medium text-slate-700">
-                          <Store className="w-3.5 h-3.5 text-slate-400" />
-                          {toAsciiDigits(tenant.shop.shopName)} ({toAsciiDigits(tenant.shop.shopCode)})
+                        <span className="inline-flex items-center gap-1 font-medium text-slate-700 min-w-0 break-words">
+                          <Store className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span>{toAsciiDigits(tenant.shop.shopName)} ({toAsciiDigits(tenant.shop.shopCode)})</span>
                         </span>
                       )}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => setSelectedTenant(tenant)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1B36] hover:bg-[#142D57] text-white px-4 py-2 text-xs font-bold transition cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0B1B36] hover:bg-[#142D57] text-white px-4 py-2 text-xs font-bold transition cursor-pointer"
                   >
-                    {isHi ? 'View Ledger' : 'View Ledger'}
+                    {isHi ? 'खाता बही देखें' : 'View Ledger'}
                   </button>
                 </div>
               </div>
@@ -279,8 +279,8 @@ export const RentLedgerPage: React.FC = () => {
 
       {/* Official Ledger Preview & Download Modal */}
       {selectedTenant && (
-        <div className="fixed inset-0 z-[70] flex items-start justify-center bg-slate-950/80 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
-          <div className="w-full max-w-4xl my-auto">
+        <div className="fixed inset-0 z-[70] flex items-start justify-center bg-slate-950/80 backdrop-blur-sm p-2 sm:p-6 overflow-y-auto">
+          <div className="w-full max-w-4xl my-auto min-w-0">
             <OfficialRentLedgerDocument
               data={toOfficialLedgerData(selectedTenant)}
               onClose={handleCloseLedger}

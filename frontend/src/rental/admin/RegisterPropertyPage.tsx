@@ -254,8 +254,8 @@ export const RegisterPropertyPage = () => {
           onSubmit={handleSubmit}
           className="bg-white rounded-2xl border border-slate-300 shadow-xs overflow-hidden"
         >
-          <div className="px-6 py-4 border-b border-slate-200 bg-[#0B3B60] text-white flex items-center justify-between">
-            <span className="text-sm font-extrabold uppercase tracking-wider">
+          <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 bg-[#0B3B60] text-white flex flex-wrap items-center justify-between gap-1.5">
+            <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider">
               {isHi ? "संपत्ति / दुकान विवरण" : "Property / Shop Details"}
             </span>
             <span className="text-[11px] font-semibold text-slate-200">
@@ -263,7 +263,7 @@ export const RegisterPropertyPage = () => {
             </span>
           </div>
 
-          <div className="px-6 py-6 space-y-5">
+          <div className="px-4 sm:px-6 py-5 sm:py-6 space-y-5">
             {/* 1. Shop Name */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
@@ -296,8 +296,8 @@ export const RegisterPropertyPage = () => {
             </div>
 
             {/* 2. Shop Code & Property Type */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+              <div className="min-w-0">
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   {isHi ? "दुकान कोड" : "Shop Code"}
                 </label>
@@ -311,7 +311,7 @@ export const RegisterPropertyPage = () => {
                 />
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   {isHi ? "संपत्ति का प्रकार" : "Property Type"}
                 </label>
@@ -430,7 +430,7 @@ export const RegisterPropertyPage = () => {
                 className="hidden"
               />
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
                 {selectedPhotos.map((item, idx) => (
                   <div
                     key={idx}
@@ -476,17 +476,17 @@ export const RegisterPropertyPage = () => {
             </div>
           </div>
 
-          <div className="px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="px-4 sm:px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <NavLink
               to="/rental/admin/properties"
-              className="text-sm text-slate-600 hover:text-slate-900 font-semibold transition"
+              className="text-sm text-center text-slate-600 hover:text-slate-900 font-semibold transition py-2 sm:py-0"
             >
               {isHi ? "← रद्द करें" : "← Cancel"}
             </NavLink>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 px-7 py-2.5 rounded-xl bg-[#0B3B60] hover:bg-slate-900 text-white font-bold text-sm transition disabled:opacity-60 disabled:cursor-not-allowed shadow-xs cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-2.5 rounded-xl bg-[#0B3B60] hover:bg-slate-900 text-white font-bold text-sm transition disabled:opacity-60 disabled:cursor-not-allowed shadow-xs cursor-pointer"
             >
               {submitting
                 ? isHi

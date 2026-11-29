@@ -45,18 +45,18 @@ export const AboutSection: React.FC = React.memo(() => {
   }, []);
 
   return (
-    <section id="about" className="py-14 sm:py-20 bg-gradient-to-b from-white via-slate-50/70 to-blue-50/30 border-b border-slate-200 scroll-mt-20">
+    <section id="about" className="py-10 sm:py-20 bg-gradient-to-b from-white via-slate-50/70 to-blue-50/30 border-b border-slate-200 scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header & Introduction */}
         <div className="pt-2 sm:pt-4">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight font-poppins">
+          <h2 className="text-xl min-[375px]:text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug font-poppins">
             {isHi ? 'वाणिज्यिक परिसंपत्ति एवं किराया प्रबंधन - परिचय' : 'About - Commercial Asset & Rental Management'}
           </h2>
-          <div className="h-1 w-20 bg-emerald-400 rounded-full mt-3 mb-6" />
+          <div className="h-1 w-20 bg-emerald-400 rounded-full mt-3 mb-5 sm:mb-6" />
 
           {/* Introductory Overview Card */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8 text-slate-700 text-sm sm:text-base leading-relaxed space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 min-[380px]:p-5 sm:p-8 text-slate-700 text-sm sm:text-base leading-relaxed space-y-4">
             {isHi ? (
               <>
                 <p>
@@ -106,32 +106,32 @@ export const AboutSection: React.FC = React.memo(() => {
           </div>
         </div>
 
-        {/* 4 Key Metric Cards (No Icons, Live Real-Time Registered Shops & Tenants) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-8 sm:mt-10">
-          <div className="bg-white border border-slate-200/90 p-5 sm:p-6 rounded-2xl shadow-xs hover:shadow-md transition-shadow">
-            <h4 className="text-2xl sm:text-3xl font-black text-[#0b1b36]">{stats.blocks}</h4>
-            <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-1.5">
+        {/* 4 Key Metric Cards (2x2 on Mobile, 4-col on Desktop) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mt-6 sm:mt-10">
+          <div className="bg-white border border-slate-200/90 p-4 sm:p-6 rounded-2xl shadow-xs hover:shadow-md transition-shadow min-w-0">
+            <h4 className="text-xl sm:text-3xl font-black text-[#0b1b36]">{stats.blocks}</h4>
+            <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-1 sm:mt-1.5 leading-snug">
               {isHi ? 'विकास खंड' : 'Development Blocks'}
             </p>
           </div>
 
-          <div className="bg-white border border-slate-200/90 p-5 sm:p-6 rounded-2xl shadow-xs hover:shadow-md transition-shadow">
-            <h4 className="text-2xl sm:text-3xl font-black text-amber-600">{stats.digitalReceipts}</h4>
-            <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-1.5">
+          <div className="bg-white border border-slate-200/90 p-4 sm:p-6 rounded-2xl shadow-xs hover:shadow-md transition-shadow min-w-0">
+            <h4 className="text-xl sm:text-3xl font-black text-amber-600">{stats.digitalReceipts}</h4>
+            <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-1 sm:mt-1.5 leading-snug">
               {isHi ? 'डिजिटल रसीद एवं ई-लेजर' : 'Digital Receipts & Ledger'}
             </p>
           </div>
 
-          <div className="bg-white border border-slate-200/90 p-5 sm:p-6 rounded-2xl shadow-xs hover:shadow-md transition-shadow">
-            <h4 className="text-2xl sm:text-3xl font-black text-emerald-700">{stats.totalShops}</h4>
-            <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-1.5">
+          <div className="bg-white border border-slate-200/90 p-4 sm:p-6 rounded-2xl shadow-xs hover:shadow-md transition-shadow min-w-0">
+            <h4 className="text-xl sm:text-3xl font-black text-emerald-700">{stats.totalShops}</h4>
+            <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-1 sm:mt-1.5 leading-snug">
               {isHi ? 'पंजीकृत दुकानें एवं परिसर' : 'Registered Commercial Shops'}
             </p>
           </div>
 
-          <div className="bg-white border border-slate-200/90 p-5 sm:p-6 rounded-2xl shadow-xs hover:shadow-md transition-shadow">
-            <h4 className="text-2xl sm:text-3xl font-black text-blue-700">{stats.totalTenants}</h4>
-            <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-1.5">
+          <div className="bg-white border border-slate-200/90 p-4 sm:p-6 rounded-2xl shadow-xs hover:shadow-md transition-shadow min-w-0">
+            <h4 className="text-xl sm:text-3xl font-black text-blue-700">{stats.totalTenants}</h4>
+            <p className="text-xs sm:text-sm text-slate-600 font-semibold mt-1 sm:mt-1.5 leading-snug">
               {isHi ? 'पंजीकृत व्यावसायिक किरायेदार' : 'Registered Commercial Tenants'}
             </p>
           </div>

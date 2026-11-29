@@ -30,18 +30,18 @@ export const RentalNavbar: React.FC = () => {
           <div className="flex items-center justify-between h-14 sm:h-20 gap-2">
             
             {/* Brand Logo & Title on Left (Matches Safai & Main Portal) */}
-            <div className="flex items-center justify-start shrink-0 mr-2 xl:mr-3 2xl:mr-6">
-              <Link to="/rental" className="flex items-center gap-2 sm:gap-3 group">
+            <div className="flex items-center justify-start min-w-0 flex-1 xl:flex-initial xl:shrink-0 mr-1 sm:mr-2 xl:mr-3 2xl:mr-6">
+              <Link to="/rental" className="flex items-center gap-2 sm:gap-3 group min-w-0">
                 <img
                   src={PANCHAYATI_RAJ_LOGO_URL}
                   alt="Zila Panchayat Logo"
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).src = '/assets/logos/logo2.png';
                   }}
-                  className="w-11 h-11 sm:w-14 sm:h-14 object-contain rounded-lg shadow-xs shrink-0"
+                  className="w-9 h-9 min-[375px]:w-11 min-[375px]:h-11 sm:w-14 sm:h-14 object-contain rounded-lg shadow-xs shrink-0"
                 />
-                <div className="flex flex-col justify-center">
-                  <span className="font-poppins font-bold text-navy-900 text-[13px] sm:text-base xl:text-lg 2xl:text-xl tracking-tight leading-none mb-[2px] sm:mb-0 whitespace-nowrap">
+                <div className="flex flex-col justify-center min-w-0">
+                  <span className="font-poppins font-bold text-navy-900 text-[11.5px] min-[375px]:text-[13px] sm:text-base xl:text-base 2xl:text-xl tracking-tight leading-tight sm:leading-none mb-[2px] sm:mb-0 sm:whitespace-nowrap">
                     {isHi ? 'वाणिज्यिक परिसंपत्ति एवं किराया प्रकोष्ठ' : 'Commercial Asset & Rental Cell'}
                   </span>
                 </div>
@@ -49,49 +49,49 @@ export const RentalNavbar: React.FC = () => {
             </div>
 
             {/* Desktop Navigation Links (Exact SWM Navbar fonts, weights and sizes) */}
-            <nav className="hidden xl:flex items-center justify-end gap-1 2xl:gap-2 shrink-0 ml-auto mr-3 xl:mr-4 2xl:mr-6">
+            <nav className="hidden xl:flex items-center justify-end gap-0.5 2xl:gap-2 shrink-0 ml-auto mr-2 xl:mr-3 2xl:mr-6">
               {/* Back to Main Zila Panchayat Portal */}
               <Link
                 to="/"
-                className="px-2.5 py-1.5 text-xs sm:text-sm font-bold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200/80 rounded-lg transition-colors whitespace-nowrap inline-flex items-center gap-1.5 shadow-2xs mr-1"
+                className="px-2 2xl:px-2.5 py-1.5 text-xs xl:text-[13px] 2xl:text-sm font-bold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200/80 rounded-lg transition-colors whitespace-nowrap inline-flex items-center gap-1.5 shadow-2xs mr-1"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
                 <span>{isHi ? 'मुख्य पोर्टल' : 'Main Portal'}</span>
               </Link>
               <Link
                 to="/rental"
-                className="px-2.5 2xl:px-3 py-2 text-sm font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
+                className="px-2 2xl:px-3 py-2 text-[13px] 2xl:text-sm font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
               >
                 <span>{isHi ? 'मुख्य पृष्ठ' : 'Home'}</span>
               </Link>
               <Link
                 to="/rental/check-status"
-                className="px-2.5 2xl:px-3 py-2 text-sm font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
+                className="px-2 2xl:px-3 py-2 text-[13px] 2xl:text-sm font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
               >
                 <span>{isHi ? 'किराया स्थिति' : 'Check Rent Status'}</span>
               </Link>
               <Link
                 to="/rental/available-shops"
-                className="px-2.5 2xl:px-3 py-2 text-sm font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
+                className="px-2 2xl:px-3 py-2 text-[13px] 2xl:text-sm font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
               >
                 <span>{isHi ? 'उपलब्ध दुकानें' : 'Available Shops'}</span>
               </Link>
-              <a
-                href="#notices"
-                className="px-2.5 2xl:px-3 py-2 text-sm font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
+              <Link
+                to="/rental#notices"
+                className="px-2 2xl:px-3 py-2 text-[13px] 2xl:text-sm font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
               >
                 <span>{isHi ? 'सूचनाएं' : 'Notices'}</span>
-              </a>
+              </Link>
               <Link
                 to="/contact"
-                className="px-2.5 2xl:px-3 py-2 text-sm font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
+                className="px-2 2xl:px-3 py-2 text-[13px] 2xl:text-sm font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
               >
                 <span>{isHi ? 'संपर्क' : 'Contact Us'}</span>
               </Link>
             </nav>
 
             {/* Desktop Action Buttons: Exactly matching SWM Navbar Button design */}
-            <div className="hidden md:flex items-center justify-end gap-2.5 shrink-0 md:ml-auto xl:ml-0 whitespace-nowrap">
+            <div className="hidden md:flex items-center justify-end gap-2 shrink-0 md:ml-auto xl:ml-0 whitespace-nowrap">
               {isAdmin ? (
                 <>
                   <Button
@@ -131,7 +131,7 @@ export const RentalNavbar: React.FC = () => {
             {/* Mobile/Tablet Menu Button */}
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="xl:hidden p-2 rounded-md text-navy-900 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="xl:hidden p-2 min-w-[44px] min-h-[44px] flex items-center justify-center shrink-0 rounded-md text-navy-900 hover:bg-slate-100 transition-colors cursor-pointer"
               aria-label="Toggle menu"
             >
               {mobileOpen ? (
@@ -149,39 +149,47 @@ export const RentalNavbar: React.FC = () => {
 
         {/* Mobile Navigation Drawer */}
         {mobileOpen && (
-          <div className="xl:hidden bg-slate-50 border-t border-slate-200 px-4 pb-4 pt-2 space-y-1">
+          <div className="xl:hidden bg-slate-50 border-t border-slate-200 px-4 pb-4 pt-2.5 space-y-1">
+            <Link
+              to="/"
+              onClick={() => setMobileOpen(false)}
+              className="flex items-center gap-2 px-3 py-2.5 text-sm font-bold text-blue-900 bg-blue-50/80 hover:bg-blue-100 border border-blue-200/80 rounded-md mb-1"
+            >
+              <ArrowLeft className="w-4 h-4 shrink-0" />
+              <span>{isHi ? 'मुख्य पोर्टल पर वापस जाएं' : 'Back to Main Portal'}</span>
+            </Link>
             <Link
               to="/rental"
               onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2 text-sm font-bold text-slate-700 hover:text-navy-900 hover:bg-slate-200 rounded-md"
+              className="block px-3 py-2.5 text-sm font-bold text-slate-700 hover:text-navy-900 hover:bg-slate-200 rounded-md"
             >
               {isHi ? 'मुख्य पृष्ठ' : 'Home'}
             </Link>
             <Link
               to="/rental/check-status"
               onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2 text-sm font-bold text-slate-700 hover:text-navy-900 hover:bg-slate-200 rounded-md"
+              className="block px-3 py-2.5 text-sm font-bold text-slate-700 hover:text-navy-900 hover:bg-slate-200 rounded-md"
             >
               {isHi ? 'किराया स्थिति' : 'Check Rent Status'}
             </Link>
             <Link
               to="/rental/available-shops"
               onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2 text-sm font-bold text-slate-700 hover:text-navy-900 hover:bg-slate-200 rounded-md"
+              className="block px-3 py-2.5 text-sm font-bold text-slate-700 hover:text-navy-900 hover:bg-slate-200 rounded-md"
             >
               {isHi ? 'उपलब्ध दुकानें' : 'Available Shops'}
             </Link>
-            <a
-              href="#notices"
+            <Link
+              to="/rental#notices"
               onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2 text-sm font-bold text-slate-700 hover:text-navy-900 hover:bg-slate-200 rounded-md"
+              className="block px-3 py-2.5 text-sm font-bold text-slate-700 hover:text-navy-900 hover:bg-slate-200 rounded-md"
             >
               {isHi ? 'सूचनाएं' : 'Notices'}
-            </a>
+            </Link>
             <Link
               to="/contact"
               onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2 text-sm font-bold text-slate-700 hover:text-navy-900 hover:bg-slate-200 rounded-md"
+              className="block px-3 py-2.5 text-sm font-bold text-slate-700 hover:text-navy-900 hover:bg-slate-200 rounded-md"
             >
               {isHi ? 'संपर्क' : 'Contact Us'}
             </Link>

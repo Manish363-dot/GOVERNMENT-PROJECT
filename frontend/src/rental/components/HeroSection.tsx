@@ -24,23 +24,16 @@ export const HeroSimple: React.FC = React.memo(() => {
         className="absolute right-0 inset-y-0 h-full w-full sm:w-auto sm:min-w-[65%] object-cover object-right select-none pointer-events-none"
       />
 
-      {/* Smooth left white fog feathering seamlessly over the image seam (matches SWM Hero) */}
+      {/* Smooth left white fog feathering seamlessly over the image seam (Responsive across phone/tablet/desktop) */}
       <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(to right, #ffffff 0%, #ffffff 37%, rgba(255,255,255,0.95) 44%, rgba(255,255,255,0.65) 52%, rgba(255,255,255,0.18) 59%, transparent 66%)',
-        }}
+        className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_right,rgba(255,255,255,0.96)_0%,rgba(255,255,255,0.93)_62%,rgba(255,255,255,0.76)_100%)] sm:bg-[linear-gradient(to_right,#ffffff_0%,#ffffff_54%,rgba(255,255,255,0.92)_68%,rgba(255,255,255,0.55)_84%,rgba(255,255,255,0.2)_100%)] lg:bg-[linear-gradient(to_right,#ffffff_0%,#ffffff_37%,rgba(255,255,255,0.95)_44%,rgba(255,255,255,0.65)_52%,rgba(255,255,255,0.18)_59%,transparent_66%)]"
       />
 
       {/* Left-aligned Heading & Action Buttons (Matches SWM Portal Hero) */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 sm:py-10 md:py-12 lg:px-14">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-7 sm:px-8 sm:py-10 md:py-12 lg:px-14">
         <div className="flex flex-col max-w-[640px] lg:max-w-[700px]">
           <h1
-            className="mb-6 font-extrabold leading-[1.18] tracking-tight text-[#0b2447]"
-            style={{
-              fontSize: 'clamp(1.7rem, 3.1vw, 2.5rem)',
-            }}
+            className="mb-5 sm:mb-6 font-extrabold leading-[1.2] sm:leading-[1.18] tracking-tight text-[#0b2447] text-[1.35rem] min-[375px]:text-[1.5rem] sm:text-[clamp(1.7rem,3.1vw,2.5rem)]"
           >
             {isHi ? (
               <>
@@ -55,13 +48,13 @@ export const HeroSimple: React.FC = React.memo(() => {
             )}
           </h1>
 
-          <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center w-full max-w-[580px]">
+          <div className="flex flex-col items-stretch gap-2.5 sm:gap-3 sm:flex-row sm:items-center w-full max-w-[580px]">
             <Link
               to="/rental/check-status"
-              className="group relative flex flex-1 items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-xl border border-emerald-400/50 bg-gradient-to-r from-emerald-600/90 via-emerald-700/90 to-teal-700/90 px-5 py-3.5 text-sm font-bold text-white shadow-xl shadow-emerald-700/20 ring-1 ring-white/30 transition-all duration-300 hover:from-emerald-600 hover:via-emerald-700 hover:to-teal-700 hover:shadow-2xl active:scale-[0.99] cursor-pointer"
+              className="group relative flex flex-1 items-center justify-center gap-2 sm:gap-2.5 overflow-hidden whitespace-nowrap rounded-xl border border-emerald-400/50 bg-gradient-to-r from-emerald-600/90 via-emerald-700/90 to-teal-700/90 px-3.5 min-[380px]:px-4 lg:px-5 py-3 sm:py-3.5 text-xs min-[375px]:text-[13px] sm:text-xs md:text-sm font-bold text-white shadow-xl shadow-emerald-700/20 ring-1 ring-white/30 transition-all duration-300 hover:from-emerald-600 hover:via-emerald-700 hover:to-teal-700 hover:shadow-2xl active:scale-[0.99] cursor-pointer"
             >
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/25 via-white/5 to-transparent" />
-              <span className="relative z-10 tracking-wide shrink-0">
+              <span className="relative z-10 tracking-normal lg:tracking-wide shrink-0">
                 {isHi ? 'किराया स्थिति जांचें' : 'Check Rent Status'}
               </span>
               <ArrowRight className="relative z-10 h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
@@ -69,10 +62,10 @@ export const HeroSimple: React.FC = React.memo(() => {
 
             <Link
               to="/safai-portal"
-              className="group relative flex flex-1 items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-xl border border-blue-400/40 bg-gradient-to-r from-blue-700/95 via-blue-800/95 to-[#0b1b36]/95 px-5 py-3.5 text-sm font-bold text-white shadow-xl shadow-blue-900/25 ring-1 ring-white/30 transition-all duration-300 hover:from-blue-600 hover:via-blue-700 hover:to-blue-900 hover:shadow-2xl active:scale-[0.99] cursor-pointer"
+              className="group relative flex flex-1 items-center justify-center gap-2 sm:gap-2.5 overflow-hidden whitespace-nowrap rounded-xl border border-blue-400/40 bg-gradient-to-r from-blue-700/95 via-blue-800/95 to-[#0b1b36]/95 px-3.5 min-[380px]:px-4 lg:px-5 py-3 sm:py-3.5 text-xs min-[375px]:text-[13px] sm:text-xs md:text-sm font-bold text-white shadow-xl shadow-blue-900/25 ring-1 ring-white/30 transition-all duration-300 hover:from-blue-600 hover:via-blue-700 hover:to-blue-900 hover:shadow-2xl active:scale-[0.99] cursor-pointer"
             >
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/25 via-white/5 to-transparent" />
-              <span className="relative z-10 tracking-wide shrink-0">
+              <span className="relative z-10 tracking-normal lg:tracking-wide shrink-0">
                 {isHi ? 'ठोस अपशिष्ट प्रबंधन प्रकोष्ठ' : 'Solid Waste Management Cell'}
               </span>
               <ArrowRight className="relative z-10 h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />

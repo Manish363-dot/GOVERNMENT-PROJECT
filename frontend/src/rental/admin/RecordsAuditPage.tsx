@@ -698,54 +698,54 @@ export const RecordsAuditPage: React.FC = () => {
       {/* ───────────────────────────────────────────────────────────────────────
           PERIOD SUMMARY METRIC CARDS
       ──────────────────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
+        <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm min-w-0">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking">
+            <span className="text-[10.5px] sm:text-xs font-bold text-slate-500 uppercase tracking-wide leading-tight">
               {isHi ? 'चयनित अवधि की कुल वसूली' : 'Total Revenue Collected'}
             </span>
           </div>
-          <div className="mt-2">
-            <div className="text-2xl font-black text-emerald-700 tracking-tight">
+          <div className="mt-1.5 sm:mt-2">
+            <div className="text-lg sm:text-2xl font-black text-emerald-700 tracking-tight truncate">
               {loading ? '...' : formatCurrency(totalAmount)}
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
+        <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm min-w-0">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase">
+            <span className="text-[10.5px] sm:text-xs font-bold text-slate-500 uppercase tracking-wide leading-tight">
               {isHi ? 'कुल भुगतान संख्या' : 'Total Transactions'}
             </span>
           </div>
-          <div className="mt-2">
-            <div className="text-2xl font-black text-slate-900 tracking-tight">
+          <div className="mt-1.5 sm:mt-2">
+            <div className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight truncate">
               {loading ? '...' : totalCount}
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
+        <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm min-w-0">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase">
+            <span className="text-[10.5px] sm:text-xs font-bold text-slate-500 uppercase tracking-wide leading-tight">
               {isHi ? 'ऑनलाइन गेटवे भुगतान' : 'Online Payments'}
             </span>
           </div>
-          <div className="mt-2">
-            <div className="text-2xl font-black text-purple-700 tracking-tight">
+          <div className="mt-1.5 sm:mt-2">
+            <div className="text-lg sm:text-2xl font-black text-purple-700 tracking-tight truncate">
               {loading ? '...' : onlineCount}
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
+        <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm min-w-0">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase">
+            <span className="text-[10.5px] sm:text-xs font-bold text-slate-500 uppercase tracking-wide leading-tight">
               {isHi ? 'कार्यालय काउंटर वसूली' : 'Counter Cash / DD'}
             </span>
           </div>
-          <div className="mt-2">
-            <div className="text-2xl font-black text-amber-700 tracking-tight">
+          <div className="mt-1.5 sm:mt-2">
+            <div className="text-lg sm:text-2xl font-black text-amber-700 tracking-tight truncate">
               {loading ? '...' : counterCount}
             </div>
           </div>
@@ -815,13 +815,13 @@ export const RecordsAuditPage: React.FC = () => {
             </div>
 
             {/* Specific Date Picker */}
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl border border-slate-300 bg-slate-50">
-              <Calendar className="w-3.5 h-3.5 text-slate-500" />
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl border border-slate-300 bg-slate-50 max-w-full min-w-0">
+              <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <input
                 type="date"
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
-                className="bg-transparent text-xs text-slate-800 outline-none cursor-pointer font-mono"
+                className="bg-transparent text-xs text-slate-800 outline-none cursor-pointer font-mono min-w-0 max-w-full"
               />
               {dateFilter && (
                 <button
@@ -847,31 +847,31 @@ export const RecordsAuditPage: React.FC = () => {
           </div>
 
           {/* Right: Export & Print Statement Buttons */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={exportToCSV}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm cursor-pointer"
+              className="flex-1 sm:flex-initial justify-center whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm cursor-pointer"
               title={isHi ? 'सीएसवी डाउनलोड करें' : 'Download Excel / CSV'}
             >
-              <FileSpreadsheet className="w-4 h-4" />
+              <FileSpreadsheet className="w-4 h-4 shrink-0" />
               <span>{isHi ? 'सीएसवी डाउनलोड' : 'Download CSV'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsStatementOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0b1b36] hover:bg-slate-800 text-amber-400 text-xs font-bold transition shadow-sm cursor-pointer"
+              className="flex-1 sm:flex-initial justify-center whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0b1b36] hover:bg-slate-800 text-amber-400 text-xs font-bold transition shadow-sm cursor-pointer"
             >
-              <Printer className="w-4 h-4" />
+              <Printer className="w-4 h-4 shrink-0" />
               <span>{isHi ? 'विवरण प्रिंट करें' : 'Print Statement'}</span>
             </button>
           </div>
         </div>
 
         {/* Tenant Search Bar */}
-        <form onSubmit={handleSearchSubmit} className="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2 border-t border-slate-100">
-          <div className="relative flex-1 min-w-[200px]">
+        <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-slate-100">
+          <div className="relative flex-1 w-full min-w-0">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -898,105 +898,156 @@ export const RecordsAuditPage: React.FC = () => {
               )}
             </button>
           </div>
-          <button
-            type="submit"
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition cursor-pointer"
-          >
-            {isHi ? 'खोजें' : 'Search'}
-          </button>
-          {searchTerm && (
+          <div className="flex items-center gap-2 shrink-0">
             <button
-              type="button"
-              onClick={() => {
-                setSearchTerm('');
-                fetchRecords(false, '');
-              }}
-              className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-medium cursor-pointer"
+              type="submit"
+              className="flex-1 sm:flex-initial px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition cursor-pointer"
             >
-              {isHi ? 'रीसेट' : 'Reset'}
+              {isHi ? 'खोजें' : 'Search'}
             </button>
-          )}
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm('');
+                  fetchRecords(false, '');
+                }}
+                className="flex-1 sm:flex-initial px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-medium cursor-pointer"
+              >
+                {isHi ? 'रीसेट' : 'Reset'}
+              </button>
+            )}
+          </div>
         </form>
       </div>
 
       {/* ───────────────────────────────────────────────────────────────────────
-          AUDIT LEDGER TABLE
+          AUDIT LEDGER (MOBILE CARDS + DESKTOP TABLE)
       ──────────────────────────────────────────────────────────────────────── */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          {records.length > 0 ? (
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-bold uppercase text-[15px]">
-                  <th className="py-3.5 px-4">{isHi ? 'दिनांक एवं समय' : 'Date & Time'}</th>
-                  <th className="py-3.5 px-4">{isHi ? 'रसीद संख्या' : 'Receipt Number'}</th>
-                  <th className="py-3.5 px-4">{isHi ? 'किरायेदार' : 'Tenant Name'}</th>
-                  <th className="py-3.5 px-4">{isHi ? 'दुकान व बाजार' : 'Shop & Location'}</th>
-                  <th className="py-3.5 px-4">{isHi ? 'बिल माह' : 'Period'}</th>
-                  <th className="py-3.5 px-4">{isHi ? 'राशि (₹)' : 'Amount (₹)'}</th>
-                  <th className="py-3.5 px-4">{isHi ? 'भुगतान विधि' : 'Mode'}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {records.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50/80 transition">
-                    <td className="py-3 px-4 whitespace-nowrap text-slate-600 font-mono text-[11px]">
+        {records.length > 0 ? (
+          <>
+            {/* Mobile Cards (<md) */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {records.map((r) => (
+                <div key={r.id} className="p-4 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="font-mono font-bold text-xs text-blue-700">
+                        #{r.receiptNumber}
+                      </span>
+                      <div className="font-bold text-sm text-slate-900 mt-0.5 break-words">
+                        {r.tenantName}
+                      </div>
+                      <div className="text-[11px] font-mono text-slate-500">
+                        {r.tenantMobile}
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="font-black text-emerald-700 text-sm font-mono">
+                        {formatCurrency(r.amount)}
+                      </div>
+                      <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                        {r.paymentMethod}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
+                    <span className="min-w-0 break-words">
+                      <strong className="text-slate-800">{r.shopNumber}</strong>
+                      {r.location ? ` • ${r.location}` : ''}
+                    </span>
+                    <span className="font-mono text-[11px] text-slate-500">
                       {new Date(r.date).toLocaleDateString('en-IN', {
                         day: '2-digit',
                         month: 'short',
                         year: 'numeric',
                       })}
-                      <div className="text-[10px] text-slate-400">
-                        {new Date(r.date).toLocaleTimeString('en-IN', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 font-mono font-bold text-blue-700">
-                      {r.receiptNumber}
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="font-bold text-slate-900">{r.tenantName}</div>
-                      <div className="text-[10px] text-slate-500 font-mono">
-                        {r.tenantMobile} • {r.tenantCode}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 text-slate-700">
-                      <div className="font-semibold">{r.shopNumber}</div>
-                      <div className="text-[10px] text-slate-500">{r.location}</div>
-                    </td>
-                    <td className="py-3 px-4 font-mono text-slate-600 font-semibold">
-                      {r.billingMonth}
-                    </td>
-                    <td className="py-3 px-4 font-black text-emerald-700 text-sm">
-                      {formatCurrency(r.amount)}
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                        {r.paymentMethod}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <div className="p-12 text-center text-slate-400 space-y-3">
-              <Receipt className="w-12 h-12 mx-auto text-slate-300" />
-              <div className="text-base font-bold text-slate-700">
-                {isHi
-                  ? 'इस अवधि में कोई ऑडिट रिकॉर्ड नहीं मिला।'
-                  : 'No audit records match the selected filters.'}
-              </div>
-              <p className="text-xs text-slate-400 max-w-md mx-auto">
-                {isHi
-                  ? 'कृपया फ़िल्टर में माह, वर्ष या किरायेदार का नाम बदलकर पुनः प्रयास करें।'
-                  : 'Try selecting a different month, year, or clearing the search keyword.'}
-              </p>
+                    </span>
+                  </div>
+                  <div className="text-[11px] font-mono text-slate-600 bg-slate-50 px-2.5 py-1 rounded border border-slate-100 break-words">
+                    {isHi ? 'माह: ' : 'Period: '}
+                    <span className="font-semibold text-slate-800">{r.billingMonth}</span>
+                  </div>
+                </div>
+              ))}
             </div>
-          )}
-        </div>
+
+            {/* Desktop Table (>=md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-bold uppercase text-xs sm:text-sm">
+                    <th className="py-3.5 px-4 whitespace-nowrap">{isHi ? 'दिनांक एवं समय' : 'Date & Time'}</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">{isHi ? 'रसीद संख्या' : 'Receipt Number'}</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">{isHi ? 'किरायेदार' : 'Tenant Name'}</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">{isHi ? 'दुकान व बाजार' : 'Shop & Location'}</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">{isHi ? 'बिल माह' : 'Period'}</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">{isHi ? 'राशि (₹)' : 'Amount (₹)'}</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">{isHi ? 'भुगतान विधि' : 'Mode'}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {records.map((r) => (
+                    <tr key={r.id} className="hover:bg-slate-50/80 transition">
+                      <td className="py-3 px-4 whitespace-nowrap text-slate-600 font-mono text-[11px]">
+                        {new Date(r.date).toLocaleDateString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                        <div className="text-[10px] text-slate-400">
+                          {new Date(r.date).toLocaleTimeString('en-IN', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 font-mono font-bold text-blue-700 whitespace-nowrap">
+                        {r.receiptNumber}
+                      </td>
+                      <td className="py-3 px-4 min-w-[140px]">
+                        <div className="font-bold text-slate-900">{r.tenantName}</div>
+                        <div className="text-[10px] text-slate-500 font-mono">
+                          {r.tenantMobile} • {r.tenantCode}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-slate-700 min-w-[140px]">
+                        <div className="font-semibold">{r.shopNumber}</div>
+                        <div className="text-[10px] text-slate-500">{r.location}</div>
+                      </td>
+                      <td className="py-3 px-4 font-mono text-slate-600 font-semibold max-w-[180px] break-words">
+                        {r.billingMonth}
+                      </td>
+                      <td className="py-3 px-4 font-black text-emerald-700 text-sm whitespace-nowrap">
+                        {formatCurrency(r.amount)}
+                      </td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                          {r.paymentMethod}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ) : (
+          <div className="p-12 text-center text-slate-400 space-y-3">
+            <Receipt className="w-12 h-12 mx-auto text-slate-300" />
+            <div className="text-base font-bold text-slate-700">
+              {isHi
+                ? 'इस अवधि में कोई ऑडिट रिकॉर्ड नहीं मिला।'
+                : 'No audit records match the selected filters.'}
+            </div>
+            <p className="text-xs text-slate-400 max-w-md mx-auto">
+              {isHi
+                ? 'कृपया फ़िल्टर में माह, वर्ष या किरायेदार का नाम बदलकर पुनः प्रयास करें।'
+                : 'Try selecting a different month, year, or clearing the search keyword.'}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* ───────────────────────────────────────────────────────────────────────
@@ -1077,42 +1128,42 @@ export const RecordsAuditPage: React.FC = () => {
               }
             `}</style>
 
-            <div className="audit-print-modal-shell bg-white rounded-xl shadow-2xl border border-slate-300 overflow-hidden text-black flex flex-col w-full max-w-5xl my-auto max-h-[calc(100vh-3rem)]">
+            <div className="audit-print-modal-shell bg-white rounded-xl shadow-2xl border border-slate-300 overflow-hidden text-black flex flex-col w-full max-w-5xl my-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100vh-3rem)]">
               {/* Top Action Bar (Hidden when printing) */}
-              <div className="no-print bg-[#0B1B36] px-5 py-3 text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="no-print bg-[#0B1B36] px-3.5 sm:px-5 py-2.5 sm:py-3 text-white flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shrink-0">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="text-xs sm:text-sm font-bold truncate">
                     शासकीय वित्तीय ऑडिट विवरण पत्र — {getHindiPeriodLabel()}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
                   <button
                     type="button"
                     disabled={downloadingPdf}
                     onClick={handleDownloadStatementPdf}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 text-xs font-bold transition cursor-pointer disabled:opacity-60"
+                    className="flex-1 sm:flex-initial justify-center whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 sm:px-3.5 py-1.5 text-xs font-bold transition cursor-pointer disabled:opacity-60"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-3.5 h-3.5 shrink-0" />
                     <span>{downloadingPdf ? 'डाउनलोड हो रहा है...' : 'पीडीएफ डाउनलोड'}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 px-3.5 py-1.5 text-xs font-bold transition cursor-pointer"
+                    className="flex-1 sm:flex-initial justify-center whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 px-2.5 sm:px-3.5 py-1.5 text-xs font-bold transition cursor-pointer"
                   >
-                    <Printer className="w-3.5 h-3.5" />
+                    <Printer className="w-3.5 h-3.5 shrink-0" />
                     <span>प्रिंट करें</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setIsStatementOpen(false)}
-                    className="rounded-lg px-2.5 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer"
+                    className="rounded-lg px-2.5 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center justify-center gap-1 transition cursor-pointer whitespace-nowrap"
                     title="बंद करें"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-4 h-4 shrink-0" />
                     <span>बंद करें</span>
                   </button>
                 </div>
@@ -1121,33 +1172,33 @@ export const RecordsAuditPage: React.FC = () => {
               {/* Printable Official Paper Statement (100% Pure Hindi, No Ref/Txn ID Column) */}
               <div
                 id="official-audit-statement-print"
-                className="pt-7 px-6 pb-8 sm:pt-8 sm:px-8 bg-white text-black flex-1 overflow-y-auto"
+                className="pt-5 px-3.5 pb-6 sm:pt-8 sm:px-8 sm:pb-8 bg-white text-black flex-1 overflow-y-auto"
                 style={{
                   fontFamily: "'Noto Sans Devanagari', 'Segoe UI', Arial, sans-serif",
                 }}
               >
                 {/* 1. Official Government Header with Left & Right Logos */}
-                <div className="flex items-center justify-between gap-4 pb-3">
+                <div className="flex items-center justify-between gap-2 sm:gap-4 pb-3">
                   <img
                     src="/assets/logo1.webp"
                     alt="उत्तराखण्ड शासन"
-                    className="w-14 h-14 object-contain shrink-0"
+                    className="w-10 h-10 sm:w-14 sm:h-14 print:w-14 print:h-14 object-contain shrink-0"
                     onError={(e) => {
                       (e.target as HTMLElement).style.display = 'none';
                     }}
                   />
 
-                  <div className="text-center leading-snug">
-                    <p className="text-xs font-bold text-black">
+                  <div className="text-center leading-snug min-w-0">
+                    <p className="text-[11px] sm:text-xs print:text-xs font-bold text-black">
                       उत्तराखण्ड शासन • पंचायती राज विभाग
                     </p>
-                    <h2 className="text-xl sm:text-2xl font-black text-black tracking-tight">
+                    <h2 className="text-base min-[400px]:text-lg sm:text-2xl print:text-2xl font-black text-black tracking-tight">
                       कार्यालय जिला पंचायत अल्मोड़ा
                     </h2>
-                    <p className="text-xs font-semibold text-black">
+                    <p className="text-[11px] sm:text-xs print:text-xs font-semibold text-black">
                       वाणिज्यिक परिसंपत्ति एवं किराया प्रबंधन प्रकोष्ठ
                     </p>
-                    <p className="text-sm font-bold text-black mt-0.5">
+                    <p className="text-xs sm:text-sm print:text-sm font-bold text-black mt-0.5">
                       वित्तीय किराया वसूली एवं ऑडिट लेजर विवरण पत्र
                     </p>
                   </div>
@@ -1155,7 +1206,7 @@ export const RecordsAuditPage: React.FC = () => {
                   <img
                     src="/assets/logo2.webp"
                     alt="पंचायती राज"
-                    className="w-14 h-14 object-contain shrink-0"
+                    className="w-10 h-10 sm:w-14 sm:h-14 print:w-14 print:h-14 object-contain shrink-0"
                     onError={(e) => {
                       (e.target as HTMLElement).style.display = 'none';
                     }}
@@ -1173,44 +1224,46 @@ export const RecordsAuditPage: React.FC = () => {
                   <p className="text-xs sm:text-sm font-bold text-black mb-2">
                     1. चयनित अवधि का किराया वसूली सारांश:
                   </p>
-                  <table className="w-full border border-black border-collapse text-xs text-black">
-                    <tbody>
-                      <tr>
-                        <td className="border-r border-black px-3 py-2.5 w-1/4">
-                          <div className="text-[11px] font-semibold text-slate-700">
-                            कुल वसूली राशि
-                          </div>
-                          <div className="text-sm sm:text-base font-black text-black mt-0.5">
-                            {formatCurrency(statementTotalSum)}/-
-                          </div>
-                        </td>
-                        <td className="border-r border-black px-3 py-2.5 w-1/4">
-                          <div className="text-[11px] font-semibold text-slate-700">
-                            कुल प्रमाणित रसीदें
-                          </div>
-                          <div className="text-sm sm:text-base font-black text-black mt-0.5">
-                            {records.length}
-                          </div>
-                        </td>
-                        <td className="border-r border-black px-3 py-2.5 w-1/4">
-                          <div className="text-[11px] font-semibold text-slate-700">
-                            ऑनलाइन भुगतान
-                          </div>
-                          <div className="text-sm sm:text-base font-black text-black mt-0.5">
-                            {onlineCount} ({formatCurrency(onlineSum)})
-                          </div>
-                        </td>
-                        <td className="px-3 py-2.5 w-1/4">
-                          <div className="text-[11px] font-semibold text-slate-700">
-                            काउंटर नकद / चेक / डीडी
-                          </div>
-                          <div className="text-sm sm:text-base font-black text-black mt-0.5">
-                            {counterCount} ({formatCurrency(counterSum)})
-                          </div>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+                  <div className="overflow-x-auto print:overflow-visible">
+                    <table className="w-full min-w-[520px] print:min-w-0 border border-black border-collapse text-xs text-black">
+                      <tbody>
+                        <tr>
+                          <td className="border-r border-black px-3 py-2.5 w-1/4">
+                            <div className="text-[11px] font-semibold text-slate-700">
+                              कुल वसूली राशि
+                            </div>
+                            <div className="text-sm sm:text-base font-black text-black mt-0.5">
+                              {formatCurrency(statementTotalSum)}/-
+                            </div>
+                          </td>
+                          <td className="border-r border-black px-3 py-2.5 w-1/4">
+                            <div className="text-[11px] font-semibold text-slate-700">
+                              कुल प्रमाणित रसीदें
+                            </div>
+                            <div className="text-sm sm:text-base font-black text-black mt-0.5">
+                              {records.length}
+                            </div>
+                          </td>
+                          <td className="border-r border-black px-3 py-2.5 w-1/4">
+                            <div className="text-[11px] font-semibold text-slate-700">
+                              ऑनलाइन भुगतान
+                            </div>
+                            <div className="text-sm sm:text-base font-black text-black mt-0.5">
+                              {onlineCount} ({formatCurrency(onlineSum)})
+                            </div>
+                          </td>
+                          <td className="px-3 py-2.5 w-1/4">
+                            <div className="text-[11px] font-semibold text-slate-700">
+                              काउंटर नकद / चेक / डीडी
+                            </div>
+                            <div className="text-sm sm:text-base font-black text-black mt-0.5">
+                              {counterCount} ({formatCurrency(counterSum)})
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
 
                 {/* 4. Detailed Audit Records Table (8 Columns — No Ref/Txn ID) */}
@@ -1218,8 +1271,8 @@ export const RecordsAuditPage: React.FC = () => {
                   <p className="text-xs sm:text-sm font-bold text-black mb-2">
                     2. रसीदवार किराया वसूली एवं ऑडिट लेजर विवरण:
                   </p>
-                  <div className="overflow-x-auto">
-                    <table className="w-full border border-black border-collapse text-xs text-black">
+                  <div className="overflow-x-auto print:overflow-visible">
+                    <table className="w-full min-w-[680px] print:min-w-0 border border-black border-collapse text-xs text-black">
                       <thead>
                         <tr className="border-b-2 border-black bg-slate-50">
                           <th className="border-r border-black px-2 py-2 text-center font-bold w-[42px]">
@@ -1319,7 +1372,7 @@ export const RecordsAuditPage: React.FC = () => {
                 </div>
 
                 {/* 5. Official Signatories (Pure Hindi) */}
-                <div className="mt-12 grid grid-cols-3 gap-4 text-center text-xs text-black">
+                <div className="mt-8 sm:mt-12 grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-5 sm:gap-4 text-center text-xs text-black">
                   <div>
                     <p className="text-slate-700">हस्ताक्षर</p>
                     <p className="font-bold mt-5">मांग एवं वसूली लिपिक</p>

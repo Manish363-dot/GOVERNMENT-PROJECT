@@ -702,15 +702,38 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-950/80 p-3 sm:p-5 backdrop-blur-xs"
+      className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-950/80 p-2.5 sm:p-5 backdrop-blur-sm"
       onClick={onClose}
     >
+      <style>{`
+        @media print {
+          body * {
+            visibility: hidden !important;
+          }
+          #official-form20-print,
+          #official-form20-print * {
+            visibility: visible !important;
+          }
+          #official-form20-print {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 8mm !important;
+            background: #ffffff !important;
+          }
+          .no-print {
+            display: none !important;
+          }
+        }
+      `}</style>
       <div
-        className="bg-white rounded-2xl max-w-5xl w-full shadow-2xl border border-slate-300 overflow-hidden my-auto"
+        className="bg-white rounded-2xl max-w-5xl w-full shadow-2xl border border-slate-300 overflow-hidden print:overflow-visible print:shadow-none print:border-0 my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Top Toolbar (Hidden in Print) */}
-        <div className="no-print px-4 py-3 sm:px-6 sm:py-4 bg-[#0B3B60] text-white flex flex-wrap items-center justify-between gap-3">
+        <div className="no-print px-3.5 py-3 sm:px-6 sm:py-4 bg-[#0B3B60] text-white flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           <div>
             <h3 className="text-sm sm:text-base font-extrabold">
               {isHi
@@ -719,14 +742,14 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
             </h3>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <button
               type="button"
               onClick={handleDownloadPdf}
               disabled={downloadingPdf}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer disabled:opacity-60 whitespace-nowrap"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3.5 h-3.5 shrink-0" />
               <span>
                 {downloadingPdf
                   ? isHi
@@ -741,16 +764,16 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer whitespace-nowrap"
             >
-              <Printer className="w-3.5 h-3.5" />
+              <Printer className="w-3.5 h-3.5 shrink-0" />
               <span>{isHi ? 'प्रिंट' : 'Print'}</span>
             </button>
 
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer"
+              className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer shrink-0"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
@@ -758,7 +781,7 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
           </div>
         </div>
 
-        <div className="p-4 sm:p-6 space-y-5 max-h-[calc(100vh-8rem)] overflow-y-auto">
+        <div className="p-3 sm:p-6 space-y-4 sm:space-y-5 max-h-[calc(100dvh-5.5rem)] sm:max-h-[calc(100vh-8rem)] overflow-y-auto print:max-h-none print:overflow-visible">
           {/* Minimal Tenant Selector Bar (Hidden in Print) */}
           <div className="no-print bg-slate-50 border border-slate-200 rounded-xl p-3.5 sm:p-4">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
@@ -828,7 +851,7 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
               </div>
 
               {/* Auto 4-digit Serial Badge */}
-              <div className="md:col-span-3 flex items-center justify-end gap-2">
+              <div className="md:col-span-3 flex items-center justify-between md:justify-end gap-2">
                 {loadingTenantDues && (
                   <RefreshCw className="w-4 h-4 animate-spin text-[#0B3B60]" />
                 )}
@@ -843,11 +866,11 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
           {/* ── PRINTABLE OFFICIAL PRAPATRA - 20 SHEET PREVIEW ── */}
           <div
             id="official-form20-print"
-            className="bg-white border-2 border-slate-900 p-5 sm:p-8 text-slate-900 text-xs sm:text-[13px] leading-relaxed"
+            className="bg-white border-2 border-slate-900 p-3.5 min-[400px]:p-5 sm:p-8 print:p-8 text-slate-900 text-xs sm:text-[13px] leading-relaxed"
           >
             {/* Header Top Bar */}
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 text-[11px] sm:text-xs font-semibold">
-              <div className="space-y-0.5">
+              <div className="space-y-0.5 break-words">
                 <div>पैन नं. – {toAsciiDigits(panNo)}</div>
                 <div>जी. एस. टी. नं. – {toAsciiDigits(gstNo)}</div>
                 <div>जी.एस.टी. आई.डी.बी.आई बैंक खाता सं. – {toAsciiDigits(bankAccountNo)}</div>
@@ -858,22 +881,22 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
             </div>
 
             {/* Form Title with Left Uttarakhand Logo & Right Panchayati Raj Logo */}
-            <div className="mt-4 flex items-center justify-between gap-3">
+            <div className="mt-4 flex items-center justify-between gap-2 sm:gap-3 print:gap-3">
               <img
                 src="/assets/logo1.webp"
                 alt="उत्तराखंड शासन राजचिह्न"
-                className="w-12 h-12 sm:w-16 sm:h-16 object-contain shrink-0"
+                className="w-9 h-9 min-[400px]:w-12 min-[400px]:h-12 sm:w-16 sm:h-16 print:w-16 print:h-16 object-contain shrink-0"
               />
-              <div className="text-center space-y-0.5 flex-1">
-                <h2 className="text-sm sm:text-lg font-extrabold text-slate-900 leading-snug">
+              <div className="text-center space-y-0.5 flex-1 min-w-0">
+                <h2 className="text-xs min-[400px]:text-sm sm:text-lg print:text-lg font-extrabold text-slate-900 leading-snug">
                   जिला पंचायत/क्षेत्र पंचायत - प्रपत्र संख्या - 20
                 </h2>
-                <p className="text-xs sm:text-sm font-bold text-slate-900">(नियम 96 (1) देखिये)</p>
+                <p className="text-[11px] sm:text-sm print:text-sm font-bold text-slate-900">(नियम 96 (1) देखिये)</p>
               </div>
               <img
                 src="/assets/logo2.webp"
                 alt="पंचायती राज प्रतीक"
-                className="w-12 h-12 sm:w-16 sm:h-16 object-contain shrink-0"
+                className="w-9 h-9 min-[400px]:w-12 min-[400px]:h-12 sm:w-16 sm:h-16 print:w-16 print:h-16 object-contain shrink-0"
               />
             </div>
 
@@ -910,21 +933,21 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
             {/* Addressee */}
             <div className="space-y-1.5 mb-4">
               <div className="font-semibold">सेवा में,</div>
-              <div className="pl-4 sm:pl-6 flex flex-wrap gap-1.5">
+              <div className="pl-2 sm:pl-6 print:pl-6 flex flex-wrap gap-1.5">
                 <span>(नाम) श्री / श्रीमती</span>
-                <strong className="border-b border-dotted border-slate-700 flex-1 min-w-[180px]">
+                <strong className="border-b border-dotted border-slate-700 flex-1 min-w-[120px] sm:min-w-[180px] break-words">
                   {recipientName || ' '}
                 </strong>
               </div>
-              <div className="pl-4 sm:pl-6 flex flex-wrap gap-1.5">
+              <div className="pl-2 sm:pl-6 print:pl-6 flex flex-wrap gap-1.5">
                 <span>पता</span>
-                <strong className="border-b border-dotted border-slate-700 flex-1 min-w-[200px]">
+                <strong className="border-b border-dotted border-slate-700 flex-1 min-w-[120px] sm:min-w-[200px] break-words">
                   {recipientAddress || ' '}
                 </strong>
               </div>
-              <div className="pl-4 sm:pl-6 flex flex-wrap gap-1.5">
+              <div className="pl-2 sm:pl-6 print:pl-6 flex flex-wrap gap-1.5">
                 <span>जिला</span>
-                <strong className="border-b border-dotted border-slate-700 min-w-[140px]">
+                <strong className="border-b border-dotted border-slate-700 min-w-[110px] sm:min-w-[140px]">
                   {districtName}
                 </strong>
               </div>
@@ -932,7 +955,7 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
 
             {/* Demand Table */}
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse border border-slate-900 text-xs sm:text-[13px]">
+              <table className="w-full min-w-[520px] print:min-w-0 border-collapse border border-slate-900 text-xs sm:text-[13px]">
                 <thead>
                   <tr className="bg-slate-50 font-bold text-center">
                     <th rowSpan={2} className="border border-slate-900 px-2 py-2 w-14">
@@ -1010,7 +1033,10 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
               </div>
 
               <div className="sm:text-right space-y-1">
-                <div>हस्ताक्षर ............................................</div>
+                <div className="flex items-baseline sm:justify-end gap-1.5">
+                  <span>हस्ताक्षर</span>
+                  <span className="inline-block border-b border-dotted border-slate-900 w-32 sm:w-44 print:w-44" />
+                </div>
                 <div className="font-bold">पदनाम: {designation}</div>
               </div>
             </div>

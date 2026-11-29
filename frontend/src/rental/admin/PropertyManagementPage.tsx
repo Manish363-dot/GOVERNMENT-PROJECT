@@ -458,7 +458,7 @@ export const PropertyManagementPage: React.FC = () => {
         )}
 
         {/* Top Summary Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
           <div className="bg-white p-3.5 sm:p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between min-w-0">
             <div className="min-w-0">
               <p className="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase truncate">
@@ -693,7 +693,7 @@ export const PropertyManagementPage: React.FC = () => {
                   {inspectorProp ? (
                     <>
                       {/* Detail Header */}
-                      <div className="px-5 py-4 bg-gradient-to-r from-[#0B3B60] to-[#134d7a] text-white flex items-start justify-between gap-3">
+                      <div className="px-4 sm:px-5 py-4 bg-gradient-to-r from-[#0B3B60] to-[#134d7a] text-white flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
                           <button
                             type="button"
@@ -749,9 +749,9 @@ export const PropertyManagementPage: React.FC = () => {
                       </div>
 
                       {/* Detail Content Body */}
-                      <div className="p-5 sm:p-6 space-y-5 flex-1">
+                      <div className="p-4 sm:p-6 space-y-5 flex-1">
                         {/* Key Metrics Row */}
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
                           <div className="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100">
                             <span className="text-[11px] font-bold uppercase text-indigo-700 block">
                               {isHi ? 'वर्तमान मासिक किराया' : 'Monthly Rent'}
@@ -837,13 +837,13 @@ export const PropertyManagementPage: React.FC = () => {
                           </div>
 
                           {inspectorProp.photoUrls && inspectorProp.photoUrls.length > 0 ? (
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
                               {inspectorProp.photoUrls.map((url, idx) => (
                                 <button
                                   key={idx}
                                   type="button"
                                   onClick={() => handleOpenPhotoModal(inspectorProp)}
-                                  className="h-32 rounded-xl overflow-hidden border border-slate-200 hover:border-indigo-400 shadow-2xs transition cursor-pointer"
+                                  className="h-28 sm:h-32 rounded-xl overflow-hidden border border-slate-200 hover:border-indigo-400 shadow-2xs transition cursor-pointer"
                                 >
                                   <img src={url} alt="" className="w-full h-full object-cover" />
                                 </button>
@@ -862,7 +862,7 @@ export const PropertyManagementPage: React.FC = () => {
                       </div>
 
                       {/* Bottom Primary Action Bar */}
-                      <div className="px-5 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
+                      <div className="px-4 sm:px-5 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <button
                             type="button"
@@ -875,6 +875,14 @@ export const PropertyManagementPage: React.FC = () => {
                           </button>
                           <button
                             type="button"
+                            onClick={() => handleOpenHistoryModal(inspectorProp)}
+                            className="sm:hidden inline-flex items-center gap-1 px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition cursor-pointer"
+                          >
+                            <History className="w-3.5 h-3.5 text-indigo-600" />
+                            <span>{isHi ? 'इतिहास' : 'History'}</span>
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => requestDeleteProperty(inspectorProp)}
                             className="sm:hidden inline-flex items-center gap-1 px-3 py-2 bg-white hover:bg-red-50 text-red-600 border border-red-200 rounded-xl text-xs font-bold transition cursor-pointer"
                           >
@@ -883,7 +891,7 @@ export const PropertyManagementPage: React.FC = () => {
                           </button>
                         </div>
 
-                        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
                           {inspectorProp.status === 'VACANT' ? (
                             <button
                               type="button"
@@ -904,7 +912,7 @@ export const PropertyManagementPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => requestVacateProperty(inspectorProp)}
-                                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold transition cursor-pointer"
+                                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold transition cursor-pointer"
                               >
                                 <span>{isHi ? 'खाली करें' : 'Vacate'}</span>
                               </button>
@@ -929,16 +937,16 @@ export const PropertyManagementPage: React.FC = () => {
 
         {/* Modal 1: Add Commercial Asset */}
         {isAddModalOpen && (
-          <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-950/80 p-4 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-auto max-h-[calc(100vh-2rem)] overflow-y-auto">
-              <div className="flex items-center justify-between border-b pb-3">
-                <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  <Building className="w-5 h-5 text-indigo-600" />
-                  {isHi ? 'नई व्यावसायिक संपत्ति पंजीकृत करें' : 'Register Commercial Property Asset'}
+          <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-950/80 p-3 sm:p-4 backdrop-blur-sm">
+            <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
+              <div className="flex items-center justify-between gap-2 border-b pb-3">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 min-w-0">
+                  <Building className="w-5 h-5 text-indigo-600 shrink-0" />
+                  <span className="truncate">{isHi ? 'नई व्यावसायिक संपत्ति पंजीकृत करें' : 'Register Commercial Property Asset'}</span>
                 </h3>
                 <button
                   onClick={() => setIsAddModalOpen(false)}
-                  className="text-slate-400 hover:text-slate-600 font-bold text-xl"
+                  className="text-slate-400 hover:text-slate-600 font-bold text-xl shrink-0"
                 >
                   ×
                 </button>
@@ -1045,18 +1053,18 @@ export const PropertyManagementPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-3 pt-3 border-t">
+                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-3 border-t">
                   <button
                     type="button"
                     onClick={() => setIsAddModalOpen(false)}
-                    className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg"
+                    className="w-full sm:w-auto text-center px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg"
                   >
                     {isHi ? 'रद्द करें' : 'Cancel'}
                   </button>
                   <button
                     type="submit"
                     disabled={submittingAdd}
-                    className="px-5 py-2 text-sm font-semibold bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg transition disabled:opacity-50"
+                    className="w-full sm:w-auto text-center px-5 py-2 text-sm font-semibold bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg transition disabled:opacity-50"
                   >
                     {submittingAdd
                       ? isHi
@@ -1074,29 +1082,29 @@ export const PropertyManagementPage: React.FC = () => {
 
         {/* Modal 2: Allot Property to Tenant */}
         {isAssignModalOpen && selectedProperty && (
-          <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-950/80 p-4 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-auto max-h-[calc(100vh-2rem)] overflow-y-auto">
-              <div className="flex items-center justify-between border-b pb-3">
-                <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  {isHi ? 'किरायेदार को दुकान आवंटित करें' : 'Allot Property to Tenant'}
+          <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-950/80 p-3 sm:p-4 backdrop-blur-sm">
+            <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
+              <div className="flex items-center justify-between gap-2 border-b pb-3">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 min-w-0">
+                  <span className="truncate">{isHi ? 'किरायेदार को दुकान आवंटित करें' : 'Allot Property to Tenant'}</span>
                 </h3>
                 <button
                   onClick={() => setIsAssignModalOpen(false)}
-                  className="text-slate-400 hover:text-slate-600 font-bold text-xl"
+                  className="text-slate-400 hover:text-slate-600 font-bold text-xl shrink-0"
                 >
                   ×
                 </button>
               </div>
 
               <div className="p-3 bg-slate-50 rounded-lg border text-sm">
-                <div className="font-bold text-slate-900">{selectedProperty.propertyName}</div>
-                <div className="text-xs text-slate-500 font-mono">
+                <div className="font-bold text-slate-900 break-words">{selectedProperty.propertyName}</div>
+                <div className="text-xs text-slate-500 font-mono break-words">
                   {selectedProperty.propertyNumber} • {selectedProperty.location}
                 </div>
               </div>
 
               <form onSubmit={handleAssignProperty} className="space-y-4">
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     {isHi ? 'सक्रिय पंजीकृत किरायेदार चुनें' : 'Select Registered Active Tenant'}
                   </label>
@@ -1110,7 +1118,7 @@ export const PropertyManagementPage: React.FC = () => {
                     <select
                       value={selectedTenantId}
                       onChange={(e) => setSelectedTenantId(e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
+                      className="w-full min-w-0 max-w-full truncate px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
                     >
                       {activeTenants.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -1121,8 +1129,8 @@ export const PropertyManagementPage: React.FC = () => {
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="min-w-0">
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
                       {isHi ? 'सहमत मासिक किराया (₹)' : 'Agreed Monthly Rent (₹)'}
                     </label>
@@ -1132,10 +1140,10 @@ export const PropertyManagementPage: React.FC = () => {
                       min="100"
                       value={assignRent}
                       onChange={(e) => setAssignRent(Number(e.target.value))}
-                      className="w-full px-3 py-2 border rounded-lg text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500"
+                      className="w-full min-w-0 px-3 py-2 border rounded-lg text-sm font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
                       {isHi ? 'पट्टा प्रारंभ तिथि' : 'Lease Start Date'}
                     </label>
@@ -1144,12 +1152,12 @@ export const PropertyManagementPage: React.FC = () => {
                       required
                       value={leaseStartDate}
                       onChange={(e) => setLeaseStartDate(e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
+                      className="w-full min-w-0 max-w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
                     />
                   </div>
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     {isHi ? 'पट्टा समाप्ति तिथि (वैकल्पिक)' : 'Lease End Date (Optional)'}
                   </label>
@@ -1157,22 +1165,22 @@ export const PropertyManagementPage: React.FC = () => {
                     type="date"
                     value={leaseEndDate}
                     onChange={(e) => setLeaseEndDate(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
+                    className="w-full min-w-0 max-w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
 
-                <div className="flex justify-end gap-3 pt-3 border-t">
+                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-3 border-t">
                   <button
                     type="button"
                     onClick={() => setIsAssignModalOpen(false)}
-                    className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg"
+                    className="w-full sm:w-auto text-center px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg"
                   >
                     {isHi ? 'रद्द करें' : 'Cancel'}
                   </button>
                   <button
                     type="submit"
                     disabled={submittingAssign || activeTenants.length === 0}
-                    className="px-5 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition disabled:opacity-50"
+                    className="w-full sm:w-auto text-center px-5 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition disabled:opacity-50"
                   >
                     {submittingAssign
                       ? isHi
@@ -1190,15 +1198,15 @@ export const PropertyManagementPage: React.FC = () => {
 
         {/* Modal 3: Revise Rent with Audit Trail */}
         {isRentModalOpen && selectedProperty && (
-          <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-950/80 p-4 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-auto max-h-[calc(100vh-2rem)] overflow-y-auto">
-              <div className="flex items-center justify-between border-b pb-3">
-                <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  {isHi ? 'मासिक किराया संशोधन' : 'Revise Monthly Rent'}
+          <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-950/80 p-3 sm:p-4 backdrop-blur-sm">
+            <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
+              <div className="flex items-center justify-between gap-2 border-b pb-3">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 min-w-0">
+                  <span className="truncate">{isHi ? 'मासिक किराया संशोधन' : 'Revise Monthly Rent'}</span>
                 </h3>
                 <button
                   onClick={() => setIsRentModalOpen(false)}
-                  className="text-slate-400 hover:text-slate-600 font-bold text-xl"
+                  className="text-slate-400 hover:text-slate-600 font-bold text-xl shrink-0"
                 >
                   ×
                 </button>
@@ -1216,8 +1224,8 @@ export const PropertyManagementPage: React.FC = () => {
               </div>
 
               <div className="p-3 bg-slate-50 rounded-lg border text-sm space-y-1">
-                <div className="font-bold text-slate-900">{selectedProperty.propertyName}</div>
-                <div className="text-xs text-slate-600">
+                <div className="font-bold text-slate-900 break-words">{selectedProperty.propertyName}</div>
+                <div className="text-xs text-slate-600 break-words">
                   {isHi ? 'वर्तमान किरायेदार' : 'Current Tenant'}:{' '}
                   <span className="font-semibold text-slate-900">
                     {selectedProperty.currentTenant?.fullName}
@@ -1232,8 +1240,8 @@ export const PropertyManagementPage: React.FC = () => {
               </div>
 
               <form onSubmit={handleReviseRent} className="space-y-4">
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="min-w-0">
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
                       {isHi ? 'नया संशोधित किराया (₹/माह)' : 'New Revised Rent (₹/mo)'}
                     </label>
@@ -1243,10 +1251,10 @@ export const PropertyManagementPage: React.FC = () => {
                       min="100"
                       value={newRentAmount}
                       onChange={(e) => setNewRentAmount(Number(e.target.value))}
-                      className="w-full px-3 py-2 border rounded-lg text-sm font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500"
+                      className="w-full min-w-0 px-3 py-2 border rounded-lg text-sm font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
                       {isHi ? 'प्रभावी तिथि *' : 'Effective Date *'}
                     </label>
@@ -1255,7 +1263,7 @@ export const PropertyManagementPage: React.FC = () => {
                       required
                       value={rentEffectiveDate}
                       onChange={(e) => setRentEffectiveDate(e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+                      className="w-full min-w-0 max-w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
                 </div>
@@ -1285,18 +1293,18 @@ export const PropertyManagementPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="flex justify-end gap-3 pt-3 border-t">
+                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-3 border-t">
                   <button
                     type="button"
                     onClick={() => setIsRentModalOpen(false)}
-                    className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg"
+                    className="w-full sm:w-auto text-center px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg"
                   >
                     {isHi ? 'रद्द करें' : 'Cancel'}
                   </button>
                   <button
                     type="submit"
                     disabled={submittingRent}
-                    className="px-5 py-2 text-sm font-semibold bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg transition disabled:opacity-50"
+                    className="w-full sm:w-auto text-center px-5 py-2 text-sm font-semibold bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg transition disabled:opacity-50"
                   >
                     {submittingRent
                       ? isHi
@@ -1314,29 +1322,29 @@ export const PropertyManagementPage: React.FC = () => {
 
         {/* Modal 4: Rent Change Audit History */}
         {isHistoryModalOpen && selectedProperty && (
-          <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-950/80 p-4 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 my-auto max-h-[calc(100vh-2rem)] overflow-y-auto">
-              <div className="flex items-center justify-between border-b pb-3">
-                <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  <History className="w-5 h-5 text-indigo-600" />
-                  {isHi ? 'किराया संशोधन लेखा परीक्षा इतिहास' : 'Rent Revision Audit History'}
+          <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-950/80 p-3 sm:p-4 backdrop-blur-sm">
+            <div className="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
+              <div className="flex items-center justify-between gap-2 border-b pb-3">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 min-w-0">
+                  <History className="w-5 h-5 text-indigo-600 shrink-0" />
+                  <span className="truncate">{isHi ? 'किराया संशोधन लेखा परीक्षा इतिहास' : 'Rent Revision Audit History'}</span>
                 </h3>
                 <button
                   onClick={() => setIsHistoryModalOpen(false)}
-                  className="text-slate-400 hover:text-slate-600 font-bold text-xl"
+                  className="text-slate-400 hover:text-slate-600 font-bold text-xl shrink-0"
                 >
                   ×
                 </button>
               </div>
 
-              <div className="p-3 bg-slate-50 rounded-lg border text-sm flex justify-between items-center">
-                <div>
-                  <div className="font-bold text-slate-900">{selectedProperty.propertyName}</div>
-                  <div className="text-xs text-slate-500">
+              <div className="p-3 bg-slate-50 rounded-lg border text-sm flex flex-wrap justify-between items-center gap-2">
+                <div className="min-w-0">
+                  <div className="font-bold text-slate-900 break-words">{selectedProperty.propertyName}</div>
+                  <div className="text-xs text-slate-500 break-words">
                     {selectedProperty.propertyNumber} • {selectedProperty.location}
                   </div>
                 </div>
-                <div className="text-right">
+                <div className="sm:text-right shrink-0">
                   <div className="text-xs text-slate-500">{isHi ? 'वर्तमान किराया' : 'Current Rent'}</div>
                   <div className="text-base font-bold text-indigo-700">
                     ₹{(selectedProperty.currentTenant?.activeRent || selectedProperty.baseMonthlyRent).toLocaleString('en-IN')}/mo
@@ -1365,7 +1373,7 @@ export const PropertyManagementPage: React.FC = () => {
                       key={item.id}
                       className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-2"
                     >
-                      <div className="flex justify-between items-center">
+                      <div className="flex flex-wrap justify-between items-center gap-1.5">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-slate-600 line-through">
                             ₹{item.previous_rent.toLocaleString('en-IN')}
@@ -1383,15 +1391,15 @@ export const PropertyManagementPage: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="text-slate-700 font-medium">
+                      <div className="text-slate-700 font-medium break-words">
                         <span className="text-slate-500">{isHi ? 'कारण' : 'Reason'}:</span> {item.reason}
                       </div>
 
-                      <div className="flex justify-between text-slate-400 text-[11px] pt-1 border-t border-slate-200">
-                        <span>
+                      <div className="flex flex-wrap justify-between gap-1 text-slate-400 text-[11px] pt-1 border-t border-slate-200">
+                        <span className="break-words">
                           {isHi ? 'किरायेदार' : 'Tenant'}: {item.user?.full_name || 'N/A'}
                         </span>
-                        <span>
+                        <span className="break-words">
                           {isHi ? 'स्वीकृत' : 'Approved'}: {item.approved_by || 'Admin'} •{' '}
                           {new Date(item.created_at).toLocaleDateString()}
                         </span>
@@ -1404,7 +1412,7 @@ export const PropertyManagementPage: React.FC = () => {
               <div className="flex justify-end pt-3 border-t">
                 <button
                   onClick={() => setIsHistoryModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg"
+                  className="w-full sm:w-auto text-center px-4 py-2 text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg"
                 >
                   {isHi ? 'बंद करें' : 'Close'}
                 </button>
@@ -1462,16 +1470,16 @@ export const PropertyManagementPage: React.FC = () => {
         {/* Manage Shop Photos Modal (1–3 Photos) */}
         {photoModalProp && (
           <div
-            className="fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-sm flex items-start justify-center overflow-y-auto p-4"
+            className="fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-sm flex items-start justify-center overflow-y-auto p-3 sm:p-4"
             onClick={() => !savingPhotos && setPhotoModalProp(null)}
           >
             <div
-              className="bg-white rounded-2xl border border-slate-300 shadow-2xl max-w-lg w-full max-h-[calc(100vh-2rem)] overflow-y-auto my-auto"
+              className="bg-white rounded-2xl border border-slate-300 shadow-2xl max-w-lg w-full max-h-[calc(100dvh-1.5rem)] overflow-y-auto my-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="px-5 py-4 bg-[#0B3B60] text-white flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-extrabold">
+              <div className="px-4 sm:px-5 py-4 bg-[#0B3B60] text-white flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <h3 className="text-xs sm:text-sm font-extrabold truncate">
                     {isHi
                       ? `दुकान फोटो प्रबंधन — ${photoModalProp.propertyNumber}`
                       : `Manage Shop Photos — ${photoModalProp.propertyNumber}`}
@@ -1480,18 +1488,18 @@ export const PropertyManagementPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => !savingPhotos && setPhotoModalProp(null)}
-                  className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer"
+                  className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="p-5 space-y-4">
+              <div className="p-4 sm:p-5 space-y-4">
                 <div className="flex items-center justify-between text-xs font-bold text-slate-700">
                   <span>{isHi ? 'चयनित फोटो:' : 'Selected Photos:'}</span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
                   {keptPhotoUrls.map((url, idx) => (
                     <div
                       key={`kept-${idx}`}
@@ -1548,12 +1556,12 @@ export const PropertyManagementPage: React.FC = () => {
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
+                <div className="pt-3 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
                   <button
                     type="button"
                     disabled={savingPhotos}
                     onClick={() => setPhotoModalProp(null)}
-                    className="px-4 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    className="w-full sm:w-auto text-center px-4 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
                   >
                     {isHi ? 'रद्द करें' : 'Cancel'}
                   </button>
@@ -1561,7 +1569,7 @@ export const PropertyManagementPage: React.FC = () => {
                     type="button"
                     disabled={savingPhotos}
                     onClick={handleSaveShopPhotos}
-                    className="px-5 py-2 rounded-lg bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+                    className="w-full sm:w-auto text-center px-5 py-2 rounded-lg bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
                   >
                     {savingPhotos
                       ? isHi

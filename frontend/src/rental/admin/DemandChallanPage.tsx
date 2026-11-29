@@ -649,24 +649,24 @@ export const DemandChallanPage: React.FC = () => {
 
       <div className="max-w-4xl mx-auto space-y-5 pb-16 font-sans">
         {/* ── TOP ACTION BAR (No Print) ────────────────────────── */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 no-print bg-white border border-slate-300 rounded-lg px-4 py-2.5 shadow-2xs">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 sm:gap-3 no-print bg-white border border-slate-300 rounded-lg px-3.5 sm:px-4 py-2.5 shadow-2xs">
           <button
             type="button"
             onClick={() => navigate('/rental/admin/billing')}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-950 bg-slate-50 border border-slate-300 px-3 py-1.5 rounded-md hover:bg-slate-100 transition cursor-pointer"
+            className="inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-950 bg-slate-50 border border-slate-300 px-3 py-1.5 rounded-md hover:bg-slate-100 transition cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
             <span>{isHi ? 'किराया प्रबंधन पर वापस लौटें' : 'Back to Rent Management'}</span>
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleDownload}
               disabled={downloading || !bill}
-              className="px-3.5 py-1.5 bg-white hover:bg-slate-50 disabled:opacity-60 text-slate-800 border border-slate-300 rounded-md text-xs font-bold transition shadow-2xs cursor-pointer inline-flex items-center gap-1.5"
+              className="flex-1 sm:flex-initial justify-center whitespace-nowrap px-3.5 py-1.5 bg-white hover:bg-slate-50 disabled:opacity-60 text-slate-800 border border-slate-300 rounded-md text-xs font-bold transition shadow-2xs cursor-pointer inline-flex items-center gap-1.5"
             >
-              <Download className="w-3.5 h-3.5 text-slate-700" />
+              <Download className="w-3.5 h-3.5 text-slate-700 shrink-0" />
               <span>
                 {downloading
                   ? isHi
@@ -682,9 +682,9 @@ export const DemandChallanPage: React.FC = () => {
               type="button"
               onClick={handlePrint}
               disabled={!bill}
-              className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white border border-slate-900 rounded-md text-xs font-bold transition shadow-2xs cursor-pointer inline-flex items-center gap-1.5"
+              className="flex-1 sm:flex-initial justify-center whitespace-nowrap px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white border border-slate-900 rounded-md text-xs font-bold transition shadow-2xs cursor-pointer inline-flex items-center gap-1.5"
             >
-              <Printer className="w-3.5 h-3.5" />
+              <Printer className="w-3.5 h-3.5 shrink-0" />
               <span>{isHi ? 'चालान प्रिंट करें' : 'Print Challan'}</span>
             </button>
 
@@ -692,9 +692,9 @@ export const DemandChallanPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate(`/rental/admin/collect-rent/${billId}`)}
-                className="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white border border-emerald-700 rounded-md text-xs font-bold transition shadow-2xs cursor-pointer inline-flex items-center gap-1.5"
+                className="flex-1 sm:flex-initial justify-center whitespace-nowrap px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white border border-emerald-700 rounded-md text-xs font-bold transition shadow-2xs cursor-pointer inline-flex items-center gap-1.5"
               >
-                <Banknote className="w-3.5 h-3.5" />
+                <Banknote className="w-3.5 h-3.5 shrink-0" />
                 <span>{isHi ? 'किराया जमा करें' : 'Collect Rent'}</span>
               </button>
             )}
@@ -717,7 +717,7 @@ export const DemandChallanPage: React.FC = () => {
         {/* ── LOADING SKELETON ─────────────────────────────────── */}
         {loading ? (
           <div className="py-24 text-center bg-white border border-slate-200 rounded-xl shadow-xs">
-            <div className="w-8 h-8 border-3 border-indigo-700 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <div className="w-8 h-8 border-[3px] border-indigo-700 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
             <p className="text-sm font-bold text-slate-700">
               {isHi ? 'शासकीय मांग चालान लोड हो रहा है...' : 'Loading official demand challan...'}
             </p>
@@ -738,7 +738,7 @@ export const DemandChallanPage: React.FC = () => {
           <>
             {/* ── MONTH SELECTOR & RECEIPT BAR (No Print) ── */}
             {tenantBills.length > 0 && (
-              <div className="no-print bg-white border border-slate-300 rounded-lg px-4 py-3 shadow-2xs">
+              <div className="no-print bg-white border border-slate-300 rounded-lg px-3.5 sm:px-4 py-3 shadow-2xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-slate-700 shrink-0" />
@@ -749,7 +749,7 @@ export const DemandChallanPage: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto flex-wrap">
                     <select
                       value={bill.id}
                       onChange={(e) => {
@@ -757,7 +757,7 @@ export const DemandChallanPage: React.FC = () => {
                           navigate(`/rental/admin/demand-challan/${e.target.value}`);
                         }
                       }}
-                      className="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-md text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-700 cursor-pointer"
+                      className="w-full sm:w-auto min-w-0 max-w-full truncate px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-md text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-700 cursor-pointer"
                     >
                       {tenantBills.map((tb) => {
                         const tbPaid = tb.balanceDue <= 0 || tb.status === 'PAID';
@@ -787,13 +787,13 @@ export const DemandChallanPage: React.FC = () => {
                         onClick={() =>
                           setSelectedReceiptForView(selectedReceiptForView ? null : receipts[0])
                         }
-                        className={`px-3.5 py-1.5 rounded-md text-xs font-bold border transition shadow-2xs cursor-pointer inline-flex items-center gap-1.5 ${
+                        className={`w-full sm:w-auto justify-center px-3.5 py-1.5 rounded-md text-xs font-bold border transition shadow-2xs cursor-pointer inline-flex items-center gap-1.5 ${
                           selectedReceiptForView
                             ? 'bg-slate-900 text-white border-slate-900'
                             : 'bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-700'
                         }`}
                       >
-                        <Eye className="w-3.5 h-3.5" />
+                        <Eye className="w-3.5 h-3.5 shrink-0" />
                         <span>
                           {selectedReceiptForView
                             ? isHi
@@ -816,9 +816,9 @@ export const DemandChallanPage: React.FC = () => {
                 id="monthly-statutory-receipt-section"
                 className="space-y-2.5 animate-in fade-in duration-300"
               >
-                <div className="max-w-2xl mx-auto no-print flex items-center justify-between px-1">
+                <div className="max-w-2xl mx-auto no-print flex flex-wrap items-center justify-between gap-2 px-1">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-                    <FileCheck2 className="w-4 h-4 text-emerald-700" />
+                    <FileCheck2 className="w-4 h-4 text-emerald-700 shrink-0" />
                     <span>
                       {isHi
                         ? `माह ${billingMonthDisplay} की जारी शासकीय किराया रसीद (प्रपत्र संख्या ५):`
@@ -826,7 +826,7 @@ export const DemandChallanPage: React.FC = () => {
                     </span>
                   </div>
                   {receipts.length > 1 && (
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       {receipts.map((r, i) => {
                         const rNo = r.receipt_number || r.receiptNumber;
                         const active =
@@ -850,7 +850,7 @@ export const DemandChallanPage: React.FC = () => {
                   )}
                 </div>
 
-                <div className="bg-white border border-slate-300 rounded-xl p-4 sm:p-6 shadow-xs">
+                <div className="bg-white border border-slate-300 rounded-xl p-2.5 sm:p-6 shadow-xs">
                   <OfficialStatutoryReceipt
                     data={{
                       receiptNumber:
@@ -897,11 +897,11 @@ export const DemandChallanPage: React.FC = () => {
               className="bg-white border border-slate-300 rounded-xl shadow-sm overflow-hidden text-slate-900"
             >
             {/* 1. Official Government Header (Exact match with CollectRentPage) */}
-            <div className="bg-[#0B3B60] text-white p-6 relative">
-              <div className="flex items-center justify-between gap-4">
+            <div className="bg-[#0B3B60] text-white p-4 sm:p-6 print:p-6 relative">
+              <div className="flex items-center justify-between gap-3 sm:gap-4">
                 {/* Left: Uttarakhand State Emblem */}
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 bg-white rounded-lg p-1 flex items-center justify-center shadow-xs shrink-0">
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                  <div className="w-11 h-11 sm:w-14 sm:h-14 print:w-14 print:h-14 bg-white rounded-lg p-1 flex items-center justify-center shadow-xs shrink-0">
                     <img
                       src="/assets/logo1.webp"
                       alt="Emblem of Uttarakhand"
@@ -912,14 +912,14 @@ export const DemandChallanPage: React.FC = () => {
                     />
                   </div>
 
-                  <div>
-                    <div className="text-[11px] font-bold uppercase tracking-widest text-amber-300">
+                  <div className="min-w-0">
+                    <div className="text-[10px] sm:text-[11px] print:text-[11px] font-bold uppercase tracking-widest text-amber-300">
                       {isHi ? 'उत्तराखण्ड शासन • पंचायती राज विभाग' : 'Govt. of Uttarakhand • Panchayati Raj'}
                     </div>
-                    <h2 className="text-base sm:text-xl font-extrabold tracking-wide text-white">
+                    <h2 className="text-base sm:text-xl print:text-xl font-extrabold tracking-wide text-white">
                       {isHi ? 'कार्यालय जिला पंचायत अल्मोड़ा' : 'Office of Zila Panchayat Almora'}
                     </h2>
-                    <p className="text-xs text-slate-200 font-medium">
+                    <p className="text-[11px] sm:text-xs print:text-xs text-slate-200 font-medium">
                       {isHi
                         ? 'वाणिज्यिक परिसंपत्ति एवं किराया वसूली प्रकोष्ठ'
                         : 'Commercial Asset & Rental Management Cell'}
@@ -928,7 +928,7 @@ export const DemandChallanPage: React.FC = () => {
                 </div>
 
                 {/* Right: Panchayati Raj Logo */}
-                <div className="hidden sm:flex items-center gap-3">
+                <div className="hidden sm:flex print:flex items-center gap-3">
                   <div className="w-14 h-14 bg-white rounded-lg p-1 flex items-center justify-center shadow-xs shrink-0">
                     <img
                       src="/assets/logo2.webp"
@@ -956,16 +956,16 @@ export const DemandChallanPage: React.FC = () => {
             </div>
 
             {/* 2. Metadata Strip */}
-            <div className="bg-slate-100 border-b border-slate-300 px-6 py-3 flex items-center justify-between flex-wrap gap-3 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="text-slate-600 font-semibold">{isHi ? 'मांग बिल संख्या:' : 'Bill No:'}</span>
-                <strong className="font-mono text-slate-900 bg-white px-2.5 py-0.5 rounded border border-slate-300 font-bold">
+            <div className="bg-slate-100 border-b border-slate-300 px-4 sm:px-6 print:px-6 py-3 flex items-center justify-between flex-wrap gap-2.5 sm:gap-3 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-slate-600 font-semibold shrink-0">{isHi ? 'मांग बिल संख्या:' : 'Bill No:'}</span>
+                <strong className="font-mono text-slate-900 bg-white px-2.5 py-0.5 rounded border border-slate-300 font-bold break-all">
                   {billNumber}
                 </strong>
               </div>
 
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-slate-600 font-semibold">{isHi ? 'बिल माह:' : 'Billing Month:'}</span>
+              <div className="flex items-center gap-2 flex-wrap min-w-0">
+                <span className="text-slate-600 font-semibold shrink-0">{isHi ? 'बिल माह:' : 'Billing Month:'}</span>
                 {tenantBills.length > 1 ? (
                   <select
                     value={bill.id}
@@ -974,7 +974,7 @@ export const DemandChallanPage: React.FC = () => {
                         navigate(`/rental/admin/demand-challan/${e.target.value}`);
                       }
                     }}
-                    className="font-mono text-slate-900 bg-white px-2.5 py-0.5 rounded border border-slate-300 font-bold text-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-slate-600"
+                    className="min-w-0 max-w-full font-mono text-slate-900 bg-white px-2.5 py-0.5 rounded border border-slate-300 font-bold text-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-slate-600"
                   >
                     {tenantBills.map((tb) => (
                       <option key={tb.id} value={tb.id}>
@@ -996,7 +996,7 @@ export const DemandChallanPage: React.FC = () => {
                     }
                     className="no-print inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white border border-slate-900 transition cursor-pointer"
                   >
-                    <Eye className="w-3 h-3" />
+                    <Eye className="w-3 h-3 shrink-0" />
                     <span>
                       {selectedReceiptForView
                         ? isHi
@@ -1033,52 +1033,52 @@ export const DemandChallanPage: React.FC = () => {
             </div>
 
             {/* 3. Document Body (Clean, Official, No Extra Colors/Icons) */}
-            <div className="p-6 sm:p-7 space-y-6">
+            <div className="p-4 sm:p-7 print:p-7 space-y-5 sm:space-y-6">
               {/* भाग १: किरायेदार एवं आवंटित संपत्ति विवरण */}
               <div className="border border-slate-300 rounded-lg overflow-hidden shadow-2xs">
-                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-300 text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center justify-between">
+                <div className="bg-slate-50 px-3.5 sm:px-4 py-2.5 border-b border-slate-300 text-xs font-bold uppercase tracking-wider text-slate-800 flex flex-wrap items-center justify-between gap-1">
                   <span>{isHi ? '१. किरायेदार एवं आवंटित संपत्ति विवरण' : '1. Tenant & Property Particulars'}</span>
                   <span className="text-[11px] font-mono text-slate-600 font-normal">
                     {isHi ? 'पहचान सं.:' : 'ID:'} {tenant?.user_id || tenant?.userCode || '—'}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 text-xs">
-                  <div className="p-4 space-y-2.5">
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-600">{isHi ? 'किरायेदार का नाम:' : 'Tenant Name:'}</span>
-                      <strong className="text-slate-900 text-sm font-bold">
+                <div className="grid grid-cols-1 lg:grid-cols-2 print:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x print:divide-y-0 print:divide-x divide-slate-200 text-xs">
+                  <div className="p-3.5 sm:p-4 print:p-4 space-y-2.5">
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-600 shrink-0">{isHi ? 'किरायेदार का नाम:' : 'Tenant Name:'}</span>
+                      <strong className="text-slate-900 text-sm font-bold min-w-0 break-words text-right">
                         {tenant?.full_name || tenant?.fullName || '—'}
                       </strong>
                     </div>
 
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-600">{isHi ? 'मोबाइल नंबर:' : 'Mobile Number:'}</span>
-                      <span className="font-mono font-bold text-slate-900">{tenant?.mobile || '—'}</span>
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-600 shrink-0">{isHi ? 'मोबाइल नंबर:' : 'Mobile Number:'}</span>
+                      <span className="font-mono font-bold text-slate-900 text-right">{tenant?.mobile || '—'}</span>
                     </div>
 
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-600">{isHi ? 'किरायेदार पहचान कोड:' : 'Tenant Code:'}</span>
-                      <span className="font-mono text-slate-800">{tenant?.user_id || tenant?.userCode || '—'}</span>
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-600 shrink-0">{isHi ? 'किरायेदार पहचान कोड:' : 'Tenant Code:'}</span>
+                      <span className="font-mono text-slate-800 min-w-0 break-all text-right">{tenant?.user_id || tenant?.userCode || '—'}</span>
                     </div>
                   </div>
 
-                  <div className="p-4 space-y-2.5">
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-600">{isHi ? 'आवंटित दुकान / संपत्ति सं.:' : 'Property / Shop No:'}</span>
-                      <strong className="text-slate-900 text-sm font-bold font-mono">
+                  <div className="p-3.5 sm:p-4 print:p-4 space-y-2.5">
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-600 shrink-0">{isHi ? 'आवंटित दुकान / संपत्ति सं.:' : 'Property / Shop No:'}</span>
+                      <strong className="text-slate-900 text-sm font-bold font-mono min-w-0 break-words text-right">
                         {property?.property_number || property?.propertyNumber || '—'}
                       </strong>
                     </div>
 
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-600">{isHi ? 'बाजार / स्थान:' : 'Market / Location:'}</span>
-                      <span className="font-medium text-slate-900">{property?.location || 'अल्मोड़ा'}</span>
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-600 shrink-0">{isHi ? 'बाजार / स्थान:' : 'Market / Location:'}</span>
+                      <span className="font-medium text-slate-900 min-w-0 break-words text-right">{property?.location || 'अल्मोड़ा'}</span>
                     </div>
 
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-600">{isHi ? 'अंतिम देय तिथि:' : 'Due Date:'}</span>
-                      <span className="font-mono text-slate-900 font-medium">{formattedDueDate}</span>
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-600 shrink-0">{isHi ? 'अंतिम देय तिथि:' : 'Due Date:'}</span>
+                      <span className="font-mono text-slate-900 font-medium text-right">{formattedDueDate}</span>
                     </div>
                   </div>
                 </div>
@@ -1086,40 +1086,40 @@ export const DemandChallanPage: React.FC = () => {
 
               {/* भाग २: मांग एवं अवशेष लेखा विवरण */}
               <div className="border border-slate-300 rounded-lg overflow-hidden shadow-2xs">
-                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-300 text-xs font-bold uppercase tracking-wider text-slate-800">
+                <div className="bg-slate-50 px-3.5 sm:px-4 py-2.5 border-b border-slate-300 text-xs font-bold uppercase tracking-wider text-slate-800">
                   {isHi ? '२. मांग एवं अवशेष लेखा विवरण' : '2. Demand & Balance Statement'}
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-xs">
+                  <table className="w-full min-w-[560px] print:min-w-0 text-xs">
                     <thead className="bg-slate-100/80 border-b border-slate-300 text-slate-700 font-bold">
                       <tr>
-                        <th className="py-2.5 px-4 text-left">{isHi ? 'मासिक किराया' : 'Monthly Rent'}</th>
-                        <th className="py-2.5 px-4 text-center">18% GST</th>
-                        <th className="py-2.5 px-4 text-center">{isHi ? 'पूर्व अवशेष बकाया' : 'Past Arrears'}</th>
-                        <th className="py-2.5 px-4 text-center">{isHi ? 'कुल मांग राशि' : 'Total Demanded'}</th>
-                        <th className="py-2.5 px-4 text-center">{isHi ? 'पूर्व जमा' : 'Amount Paid'}</th>
-                        <th className="py-2.5 px-4 text-right font-bold">{isHi ? 'वर्तमान अवशेष देय' : 'Current Outstanding'}</th>
+                        <th className="py-2.5 px-4 text-left whitespace-nowrap">{isHi ? 'मासिक किराया' : 'Monthly Rent'}</th>
+                        <th className="py-2.5 px-4 text-center whitespace-nowrap">18% GST</th>
+                        <th className="py-2.5 px-4 text-center whitespace-nowrap">{isHi ? 'पूर्व अवशेष बकाया' : 'Past Arrears'}</th>
+                        <th className="py-2.5 px-4 text-center whitespace-nowrap">{isHi ? 'कुल मांग राशि' : 'Total Demanded'}</th>
+                        <th className="py-2.5 px-4 text-center whitespace-nowrap">{isHi ? 'पूर्व जमा' : 'Amount Paid'}</th>
+                        <th className="py-2.5 px-4 text-right font-bold whitespace-nowrap">{isHi ? 'वर्तमान अवशेष देय' : 'Current Outstanding'}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
                       <tr>
-                        <td className="py-3 px-4 font-mono font-bold text-slate-900">
+                        <td className="py-3 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">
                           ₹{rentAmount.toLocaleString('en-IN')}
                         </td>
-                        <td className="py-3 px-4 text-center font-mono font-semibold text-slate-700">
+                        <td className="py-3 px-4 text-center font-mono font-semibold text-slate-700 whitespace-nowrap">
                           ₹{gstAmount.toLocaleString('en-IN')}
                         </td>
-                        <td className="py-3 px-4 text-center font-mono text-slate-700">
+                        <td className="py-3 px-4 text-center font-mono text-slate-700 whitespace-nowrap">
                           ₹{arrearsAmount.toLocaleString('en-IN')}
                         </td>
-                        <td className="py-3 px-4 text-center font-mono font-bold text-slate-900">
+                        <td className="py-3 px-4 text-center font-mono font-bold text-slate-900 whitespace-nowrap">
                           ₹{totalDue.toLocaleString('en-IN')}
                         </td>
-                        <td className="py-3 px-4 text-center font-mono text-slate-700">
+                        <td className="py-3 px-4 text-center font-mono text-slate-700 whitespace-nowrap">
                           ₹{amountPaid.toLocaleString('en-IN')}
                         </td>
-                        <td className="py-3 px-4 text-right">
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
                           <span
                             className={`font-mono font-bold text-sm px-2.5 py-0.5 rounded ${balanceDue > 0
                               ? 'bg-red-50 text-red-700 border border-red-200'
@@ -1137,40 +1137,40 @@ export const DemandChallanPage: React.FC = () => {
 
               {/* भाग ३: शासकीय राजस्व रसीदें एवं समाधान प्रविष्टि */}
               <div className="border border-slate-300 rounded-lg overflow-hidden shadow-2xs">
-                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-300 text-xs font-bold uppercase tracking-wider text-slate-800">
+                <div className="bg-slate-50 px-3.5 sm:px-4 py-2.5 border-b border-slate-300 text-xs font-bold uppercase tracking-wider text-slate-800">
                   {isHi ? '३. शासकीय राजस्व रसीदें एवं समाधान प्रविष्टि' : '3. Issued Receipts & Settlement History'}
                 </div>
 
                 {receipts.length > 0 ? (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-xs">
+                    <table className="w-full min-w-[520px] print:min-w-0 text-xs">
                       <thead className="bg-slate-100/80 border-b border-slate-300 text-slate-700 font-bold">
                         <tr>
-                          <th className="py-2.5 px-4 text-left">{isHi ? 'रसीद संख्या' : 'Receipt No.'}</th>
-                          <th className="py-2.5 px-4 text-left">{isHi ? 'प्रपत्र प्रकार' : 'Form Type'}</th>
-                          <th className="py-2.5 px-4 text-center">{isHi ? 'जमा दिनांक' : 'Issued Date'}</th>
-                          <th className="py-2.5 px-4 text-right">{isHi ? 'जमा राशि' : 'Amount Paid'}</th>
-                          <th className="py-2.5 px-4 text-center">{isHi ? 'स्थिति' : 'Status'}</th>
+                          <th className="py-2.5 px-4 text-left whitespace-nowrap">{isHi ? 'रसीद संख्या' : 'Receipt No.'}</th>
+                          <th className="py-2.5 px-4 text-left whitespace-nowrap">{isHi ? 'प्रपत्र प्रकार' : 'Form Type'}</th>
+                          <th className="py-2.5 px-4 text-center whitespace-nowrap">{isHi ? 'जमा दिनांक' : 'Issued Date'}</th>
+                          <th className="py-2.5 px-4 text-right whitespace-nowrap">{isHi ? 'जमा राशि' : 'Amount Paid'}</th>
+                          <th className="py-2.5 px-4 text-center whitespace-nowrap">{isHi ? 'स्थिति' : 'Status'}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-200">
                         {receipts.map((r, idx) => (
                           <tr key={r.id || idx}>
-                            <td className="py-2.5 px-4 font-mono font-bold text-slate-900">
+                            <td className="py-2.5 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">
                               {r.receipt_number || r.receiptNumber}
                             </td>
-                            <td className="py-2.5 px-4 text-slate-700">
+                            <td className="py-2.5 px-4 text-slate-700 whitespace-nowrap">
                               {isHi ? 'प्रपत्र संख्या ५ (नियम ४१)' : 'Statutory Form 5'}
                             </td>
-                            <td className="py-2.5 px-4 text-center font-mono text-slate-700">
+                            <td className="py-2.5 px-4 text-center font-mono text-slate-700 whitespace-nowrap">
                               {r.issued_at || r.issuedAt
                                 ? new Date(r.issued_at || r.issuedAt).toLocaleDateString('en-IN')
                                 : '—'}
                             </td>
-                            <td className="py-2.5 px-4 text-right font-mono font-bold text-slate-900">
+                            <td className="py-2.5 px-4 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
                               ₹{Number(r.amount_paid || r.amountPaid || 0).toLocaleString('en-IN')}
                             </td>
-                            <td className="py-2.5 px-4 text-center">
+                            <td className="py-2.5 px-4 text-center whitespace-nowrap">
                               <span className="font-mono text-[11px] font-bold px-2 py-0.5 bg-slate-100 text-slate-800 border border-slate-300 rounded">
                                 {isHi ? 'शासकीय जमा' : 'CREDITED'}
                               </span>
@@ -1202,22 +1202,21 @@ export const DemandChallanPage: React.FC = () => {
 
               {/* भाग ४: शासकीय अधोहस्ताक्षर एवं मुहर खंड */}
               <div className="pt-6 border-t border-slate-300">
-                <div className="grid grid-cols-3 gap-4 text-center text-xs">
-                  <div className="space-y-8">
+                <div className="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-6 sm:gap-4 print:gap-4 text-center text-xs">
+                  <div className="space-y-4 sm:space-y-8 print:space-y-8">
                     <div className="text-slate-400 font-mono text-[11px]">{isHi ? '— हस्ताक्षर —' : '— Signature —'}</div>
                     <div className="font-bold text-slate-800">
                       {isHi ? 'मांग एवं वसूली लिपिक' : 'Demand & Recovery Clerk'}
                     </div>
                   </div>
 
-                  <div className="space-y-6">
-
+                  <div className="space-y-3 sm:space-y-6 print:space-y-6">
                     <div className="font-bold text-slate-800">
                       {isHi ? 'कार्यालय जिला पंचायत अल्मोड़ा' : 'Office of Zila Panchayat'}
                     </div>
                   </div>
 
-                  <div className="space-y-8">
+                  <div className="space-y-4 sm:space-y-8 print:space-y-8">
                     <div className="text-slate-400 font-mono text-[11px]">{isHi ? '— हस्ताक्षर —' : '— Signature —'}</div>
                     <div className="font-bold text-slate-800">
                       {isHi ? 'कर अधिकारी / मुख्य अधिकारी' : 'Tax Officer / In-Charge'}

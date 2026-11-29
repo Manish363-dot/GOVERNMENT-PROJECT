@@ -701,7 +701,7 @@ export const RentalCheckStatusPage: React.FC = () => {
   const totalOutstanding = Number(result?.totalOutstanding || 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f8fafc] w-full overflow-x-hidden font-sans">
+    <div className="min-h-screen flex flex-col bg-[#f8fafc] w-full overflow-x-clip font-sans">
       {/* 🏛️ Master Government Navbar */}
       <RentalNavbar />
 
@@ -711,7 +711,7 @@ export const RentalCheckStatusPage: React.FC = () => {
           <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 md:p-8 shadow-sm mb-6 sm:mb-8 text-center relative overflow-hidden">
             <div className="uk-tricolor-line absolute top-0 left-0 right-0" />
 
-            <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-navy-950 tracking-tight leading-snug">
+            <h1 className="text-lg min-[375px]:text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-navy-950 tracking-tight leading-snug">
               {isHi
                 ? 'मासिक किराया स्थिति एवं खाता बही'
                 : 'Monthly Rent Status & Ledger Statement'}
@@ -741,8 +741,7 @@ export const RentalCheckStatusPage: React.FC = () => {
                         ? '10-अंकों का पंजीकृत मोबाइल नंबर'
                         : '10-digit registered mobile number'
                     }
-                    className="w-full pr-14 sm:pr-16 py-3 sm:py-3.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold tracking-wider text-slate-900 placeholder:text-slate-400 placeholder:font-normal placeholder:tracking-normal focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all shadow-inner"
-                    style={{ paddingLeft: '5.25rem' }}
+                    className="w-full pl-12 sm:pl-14 pr-3.5 sm:pr-4 py-3 sm:py-3.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold tracking-wider text-slate-900 placeholder:text-xs sm:placeholder:text-sm placeholder:text-slate-400 placeholder:font-normal placeholder:tracking-normal focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all shadow-inner"
                     required
                   />
                 </div>
@@ -791,7 +790,13 @@ export const RentalCheckStatusPage: React.FC = () => {
                 </div>
 
                 {/* 2. Current Month Status Hero Box */}
-                <div className="mt-4 sm:mt-5 p-4 sm:p-5 rounded-xl border flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 md:gap-5 bg-gradient-to-r shadow-xs">
+                <div
+                  className={`mt-4 sm:mt-5 p-4 sm:p-5 rounded-xl border flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 lg:gap-5 bg-gradient-to-r shadow-xs ${
+                    isComplete
+                      ? 'from-emerald-50/60 to-white border-emerald-200'
+                      : 'from-amber-50/60 to-white border-amber-200'
+                  }`}
+                >
                   {isComplete ? (
                     // STATUS: COMPLETE / PAID
                     <div className="flex items-start gap-3.5 flex-1 min-w-0">
@@ -833,7 +838,7 @@ export const RentalCheckStatusPage: React.FC = () => {
                   )}
 
                   {/* Action Buttons for Current Month */}
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full md:w-auto shrink-0 mt-2 md:mt-0">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full lg:w-auto shrink-0 mt-1 lg:mt-0">
                     {/* If Paid: Download Receipt */}
                     {isComplete && result.currentMonthBill?.receipt && (
                       <button
@@ -845,9 +850,9 @@ export const RentalCheckStatusPage: React.FC = () => {
                             result.currentMonthBill!.amountPaid
                           )
                         }
-                        className="w-full sm:w-auto flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
+                        className="w-full sm:w-auto flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
                       >
-                        <Download className="w-3.5 h-3.5" />
+                        <Download className="w-3.5 h-3.5 shrink-0" />
                         <span>{isHi ? 'रसीद डाउनलोड करें' : 'Download Receipt'}</span>
                       </button>
                     )}
@@ -856,9 +861,9 @@ export const RentalCheckStatusPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={handlePrintLedger}
-                      className="w-full sm:w-auto flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
+                      className="w-full sm:w-auto flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
                     >
-                      <Download className="w-3.5 h-3.5" />
+                      <Download className="w-3.5 h-3.5 shrink-0" />
                       <span>{isHi ? 'खाता विवरण डाउनलोड करें' : 'Download Ledger Statement'}</span>
                     </button>
                   </div>
@@ -875,11 +880,78 @@ export const RentalCheckStatusPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Table */}
-                <div className="mt-4 -mx-4 sm:mx-0 overflow-x-auto px-4 sm:px-0">
+                {/* Mobile Card List (<md) */}
+                <div className="mt-4 md:hidden space-y-3">
+                  {result.allBills && result.allBills.length > 0 ? (
+                    result.allBills.map((bill) => (
+                      <div
+                        key={bill.id}
+                        className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2.5 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-sm text-navy-950">{bill.billingMonth}</span>
+                          {bill.status === 'PAID' ? (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                              {isHi ? 'पूर्ण' : 'PAID'}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                              {isHi ? 'लंबित' : 'PENDING'}
+                            </span>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/80">
+                          <div>
+                            <span className="text-[11px] text-slate-500 block">
+                              {isHi ? 'कुल देय (18% GST सहित)' : 'Total Due (Incl. GST)'}
+                            </span>
+                            <span className="font-mono font-bold text-slate-900">
+                              ₹{bill.totalAmountDue.toLocaleString('en-IN')}
+                            </span>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-[11px] text-slate-500 block">
+                              {isHi ? 'जमा / शेष बकाया' : 'Paid / Balance'}
+                            </span>
+                            <span className="font-mono font-bold text-emerald-700">
+                              ₹{bill.amountPaid.toLocaleString('en-IN')}
+                            </span>
+                            <span className="text-slate-400 mx-1">/</span>
+                            <span className="font-mono font-bold text-slate-900">
+                              ₹{bill.balanceDue.toLocaleString('en-IN')}
+                            </span>
+                          </div>
+                        </div>
+                        {bill.status === 'PAID' && bill.receiptNumber && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handlePrintReceipt(bill.receiptNumber!, bill.billingMonth, bill.amountPaid)
+                            }
+                            className="w-full mt-1 py-2 px-3 rounded-lg bg-white hover:bg-blue-50 border border-blue-200 text-blue-800 font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5 shrink-0" />
+                            <span>
+                              {isHi
+                                ? `रसीद डाउनलोड करें (#${bill.receiptNumber})`
+                                : `Download Receipt (#${bill.receiptNumber})`}
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="py-6 text-center text-slate-500 text-xs">
+                      {isHi ? 'कोई बिल रिकॉर्ड नहीं मिला' : 'No past bill history available'}
+                    </div>
+                  )}
+                </div>
+
+                {/* Desktop/Tablet Table (>=md) */}
+                <div className="hidden md:block mt-4 overflow-x-auto">
                   <div className="inline-block min-w-full align-middle">
                     <div className="overflow-hidden border border-slate-200 rounded-xl">
-                      <table className="min-w-full divide-y divide-slate-200 text-left text-xs border-collapse">
+                      <table className="min-w-[740px] w-full divide-y divide-slate-200 text-left text-xs border-collapse">
                         <thead>
                           <tr className="bg-slate-50 text-slate-700 uppercase font-bold text-[10px] sm:text-[11px] tracking-wider">
                             <th className="py-2.5 sm:py-3 px-2.5 sm:px-3 whitespace-nowrap">{isHi ? 'माह' : 'Month'}</th>

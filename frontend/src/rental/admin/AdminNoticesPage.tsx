@@ -651,8 +651,8 @@ export const AdminNoticesPage: React.FC = () => {
         </div>
 
         {/* ── Action Bar + Search Filter for Current Section ── */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
+        <div className="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             {activeTab === 'INDIVIDUAL' ? (
               <>
                 <button
@@ -693,9 +693,9 @@ export const AdminNoticesPage: React.FC = () => {
               e.preventDefault();
               fetchNotices(false);
             }}
-            className="flex items-center gap-2 w-full lg:w-auto lg:min-w-[340px]"
+            className="flex items-center gap-2 w-full lg:w-auto lg:min-w-[260px] xl:min-w-[340px]"
           >
-            <div className="relative flex-1">
+            <div className="relative flex-1 min-w-0">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
@@ -722,7 +722,7 @@ export const AdminNoticesPage: React.FC = () => {
             </div>
             <button
               type="submit"
-              className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold cursor-pointer"
+              className="shrink-0 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold cursor-pointer"
             >
               {isHi ? 'खोजें' : 'Search'}
             </button>
@@ -758,7 +758,7 @@ export const AdminNoticesPage: React.FC = () => {
                 href={whatsappBanner.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs shadow-xs transition"
+                className="inline-flex flex-wrap items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs shadow-xs transition break-words"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 <span>
@@ -795,7 +795,7 @@ export const AdminNoticesPage: React.FC = () => {
             {notices.map((notice) => (
               <div
                 key={notice.id}
-                className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3 flex flex-col justify-between"
+                className="min-w-0 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
@@ -843,11 +843,11 @@ export const AdminNoticesPage: React.FC = () => {
 
                   {notice.category === 'INDIVIDUAL' && notice.recipient && (
                     <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1">
-                      <div className="font-bold text-slate-900">
+                      <div className="font-bold text-slate-900 break-words">
                         {notice.recipient.fullName} ({notice.recipient.mobile})
                       </div>
                       {(notice.recipient.shopNumber || notice.recipient.address) && (
-                        <div className="text-slate-600">
+                        <div className="text-slate-600 break-words">
                           {notice.recipient.shopNumber ? `दुकान सं० ${notice.recipient.shopNumber}` : ''}
                           {notice.recipient.shopNumber && notice.recipient.address ? ' • ' : ''}
                           {notice.recipient.address || ''}
@@ -943,11 +943,11 @@ export const AdminNoticesPage: React.FC = () => {
         {/* ── MODAL 1: INDIVIDUAL DEMAND NOTICE COMPOSER (Wide Responsive 2-Column Layout) ── */}
         {indModalOpen && (
           <div
-            className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-slate-950/75 p-3 sm:p-6 backdrop-blur-xs"
+            className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-slate-950/75 p-2.5 sm:p-6 backdrop-blur-sm"
             onClick={() => !submittingInd && setIndModalOpen(false)}
           >
             <div
-              className="bg-white rounded-2xl w-full max-w-5xl shadow-2xl border border-slate-200/80 overflow-hidden my-auto max-h-[92vh] flex flex-col"
+              className="bg-white rounded-2xl w-full max-w-5xl shadow-2xl border border-slate-200/80 overflow-hidden my-auto max-h-[92dvh] flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
@@ -1024,7 +1024,7 @@ export const AdminNoticesPage: React.FC = () => {
                       </div>
 
                       {/* Scrollable Matching Tenants List */}
-                      <div className="flex-1 min-h-[190px] max-h-56 lg:max-h-[360px] overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50/40">
+                      <div className="flex-1 min-h-[150px] sm:min-h-[190px] max-h-56 lg:max-h-[360px] overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50/40">
                         {filteredTenants.length === 0 ? (
                           <div className="px-4 py-8 text-center text-xs text-slate-500">
                             {isHi
@@ -1094,7 +1094,7 @@ export const AdminNoticesPage: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="flex-1 rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 text-xs sm:text-[13px] text-slate-900 whitespace-pre-line leading-relaxed select-text shadow-2xs">
+                      <div className="flex-1 rounded-xl bg-slate-50 border border-slate-200 p-3.5 sm:p-5 text-xs sm:text-[13px] text-slate-900 whitespace-pre-line leading-relaxed select-text shadow-2xs break-words overflow-x-hidden">
                         {liveTemplateMessage}
                       </div>
                     </div>
@@ -1102,20 +1102,20 @@ export const AdminNoticesPage: React.FC = () => {
                 </div>
 
                 {/* Pinned Footer */}
-                <div className="shrink-0 px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5">
-                  <div className="flex items-center justify-end gap-2.5 w-full sm:w-auto">
+                <div className="shrink-0 px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
+                  <div className="flex flex-col-reverse min-[400px]:flex-row items-stretch min-[400px]:items-center justify-end gap-2.5 w-full sm:w-auto">
                     <button
                       type="button"
                       disabled={submittingInd}
                       onClick={() => setIndModalOpen(false)}
-                      className="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-200/70 rounded-xl cursor-pointer transition"
+                      className="w-full min-[400px]:w-auto text-center px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-200/70 rounded-xl cursor-pointer transition"
                     >
                       {isHi ? 'रद्द करें' : 'Cancel'}
                     </button>
                     <button
                       type="submit"
                       disabled={submittingInd || loadingIndDues || !indTenantId}
-                      className="flex-1 sm:flex-initial justify-center px-5 py-2.5 text-xs font-bold bg-[#16A34A] hover:bg-[#15803D] text-white rounded-xl inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer disabled:opacity-50"
+                      className="w-full min-[400px]:w-auto flex-1 sm:flex-initial justify-center px-5 py-2.5 text-xs font-bold bg-[#16A34A] hover:bg-[#15803D] text-white rounded-xl inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer disabled:opacity-50"
                     >
                       <span>
                         {submittingInd
@@ -1137,29 +1137,29 @@ export const AdminNoticesPage: React.FC = () => {
         {/* ── MODAL 2: PUBLIC NOTICE COMPOSER (Date + Description + Optional PDF / Image) ── */}
         {pubModalOpen && (
           <div
-            className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-slate-950/75 p-3 sm:p-6 backdrop-blur-xs"
+            className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-slate-950/75 p-2.5 sm:p-6 backdrop-blur-sm"
             onClick={() => !submittingPub && setPubModalOpen(false)}
           >
             <div
-              className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200/80 overflow-hidden my-auto"
+              className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200/80 overflow-hidden my-auto max-h-[92dvh] flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="px-5 py-4 bg-gradient-to-r from-[#0B3B60] to-[#0F4C7A] text-white flex items-center justify-between gap-3">
-                <div>
-                  <h3 className="text-sm sm:text-base font-extrabold">
+              <div className="px-4 sm:px-5 py-4 bg-gradient-to-r from-[#0B3B60] to-[#0F4C7A] text-white flex items-center justify-between gap-3 shrink-0">
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-extrabold truncate">
                     {isHi ? 'नई सार्वजनिक सूचना प्रकाशित करें' : 'Publish Public Notice'}
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => !submittingPub && setPubModalOpen(false)}
-                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <form onSubmit={handleCreatePublicNotice} className="p-5 space-y-4">
+              <form onSubmit={handleCreatePublicNotice} className="p-4 sm:p-5 space-y-4 overflow-y-auto">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     {isHi ? 'दिनांक' : 'Date'}
@@ -1169,7 +1169,7 @@ export const AdminNoticesPage: React.FC = () => {
                     required
                     value={pubDate}
                     onChange={(e) => setPubDate(e.target.value)}
-                    className="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm outline-none focus:border-[#0B3B60]"
+                    className="w-full min-w-0 max-w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm outline-none focus:border-[#0B3B60]"
                   />
                 </div>
 
@@ -1272,19 +1272,19 @@ export const AdminNoticesPage: React.FC = () => {
                   )}
                 </div>
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-3 border-t border-slate-200">
                   <button
                     type="button"
                     disabled={submittingPub}
                     onClick={() => setPubModalOpen(false)}
-                    className="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
+                    className="w-full sm:w-auto text-center px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
                   >
                     {isHi ? 'रद्द करें' : 'Cancel'}
                   </button>
                   <button
                     type="submit"
                     disabled={submittingPub}
-                    className="px-5 py-2.5 text-xs font-bold bg-[#0B3B60] hover:bg-slate-900 text-white rounded-xl transition cursor-pointer disabled:opacity-50"
+                    className="w-full sm:w-auto text-center px-5 py-2.5 text-xs font-bold bg-[#0B3B60] hover:bg-slate-900 text-white rounded-xl transition cursor-pointer disabled:opacity-50"
                   >
                     {submittingPub
                       ? isHi
