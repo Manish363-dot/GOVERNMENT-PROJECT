@@ -15,6 +15,7 @@ export interface NoticeItem {
     userCode: string;
     fullName: string;
     mobile: string;
+    address?: string | null;
     shopNumber?: string | null;
   } | null;
   whatsappUrl?: string | null;
@@ -58,18 +59,47 @@ export interface NoticeListResponse {
 }
 
 export interface CreateNoticeInput {
-  title: string;
+  title?: string;
   message: string;
   category: 'PUBLIC' | 'INDIVIDUAL';
   recipientUserId?: string;
   priority?: 'NORMAL' | 'IMPORTANT' | 'URGENT';
   attachmentUrl?: string;
+  attachmentFile?: File | null;
   expiresAt?: string;
+  issueDate?: string;
+  shopAddress?: string;
+  dueAmount?: string;
+  dueMonths?: string;
 }
 
 export const rentalNoticeApi = {
-  createNotice: (data: CreateNoticeInput) =>
-    api.post<{ success: boolean; data: NoticeCreateResponse; message: string }>('/rental/notices', data),
+  createNotice: (data: CreateNoticeInput) => {
+    if (data.attachmentFile) {
+      const fd = new FormData();
+      if (data.title) fd.append('title', data.title);
+      fd.append('message', data.message);
+      fd.append('category', data.category);
+      if (data.recipientUserId) fd.append('recipientUserId', data.recipientUserId);
+      if (data.priority) fd.append('priority', data.priority);
+      if (data.expiresAt) fd.append('expiresAt', data.expiresAt);
+      if (data.issueDate) fd.append('issueDate', data.issueDate);
+      if (data.shopAddress) fd.append('shopAddress', data.shopAddress);
+      if (data.dueAmount) fd.append('dueAmount', data.dueAmount);
+      if (data.dueMonths) fd.append('dueMonths', data.dueMonths);
+      fd.append('attachment', data.attachmentFile);
+      return api.upload<{ success: boolean; data: NoticeCreateResponse; message: string }>(
+        '/rental/notices',
+        fd,
+        'POST'
+      );
+    }
+    const { attachmentFile: _unused, ...jsonBody } = data;
+    return api.post<{ success: boolean; data: NoticeCreateResponse; message: string }>(
+      '/rental/notices',
+      jsonBody
+    );
+  },
 
   listNotices: (params: { category?: string; search?: string; page?: number; limit?: number }) => {
     const query = new URLSearchParams();

@@ -92,6 +92,21 @@ const profilePhotoFileFilter = (req: any, file: any, cb: any) => {
   }
 };
 
+const noticeAttachmentFileFilter = (_req: any, file: any, cb: any) => {
+  const mime = (file.mimetype || '').toLowerCase();
+  const ext = path.extname(file.originalname || '').toLowerCase();
+  const isPdf = mime === 'application/pdf' || ext === '.pdf';
+  const isAnyImage =
+    mime.startsWith('image/') ||
+    /\.(jpe?g|png|webp|gif|bmp|tiff?|heic|heif|avif|svg|ico|jfif|dng|raw)$/i.test(ext);
+
+  if (isPdf || isAnyImage) {
+    cb(null, true);
+  } else {
+    cb(new Error('Invalid file type. Only PDF or image files are allowed for notices.'));
+  }
+};
+
 /**
  * Upload helper that receives file into memory, automatically converts & compresses images
  * to modern WebP (saving up to 80-90% bandwidth), sets long-term caching headers,
@@ -119,14 +134,17 @@ function createOptimizedS3Uploader(
     let contentType: string = file.mimetype;
     let ext: string = path.extname(file.originalname);
 
-    // Any image uploaded (JPG, PNG, GIF, BMP, TIFF, HEIC, etc.) is automatically converted to WebP.
-    // Profile photo and shop photo are ALWAYS strictly converted to WebP.
+    // Raster images are converted to WebP; SVG/ICO keep their original format.
+    const isVectorOrIcon =
+      (file.mimetype && file.mimetype.toLowerCase() === 'image/svg+xml') ||
+      /\.(svg|ico)$/i.test(file.originalname || '');
     const isImage =
-      (file.mimetype && file.mimetype.startsWith('image/')) ||
-      /\.(jpe?g|png|webp|gif|bmp|tiff?|heic|heif|avif|jfif)$/i.test(file.originalname) ||
-      fieldName === 'profile_photo' ||
-      fieldName === 'shop_photo' ||
-      fieldName === 'shop_photos';
+      !isVectorOrIcon &&
+      ((file.mimetype && file.mimetype.startsWith('image/')) ||
+        /\.(jpe?g|png|webp|gif|bmp|tiff?|heic|heif|avif|jfif)$/i.test(file.originalname) ||
+        fieldName === 'profile_photo' ||
+        fieldName === 'shop_photo' ||
+        fieldName === 'shop_photos');
 
     if (isImage) {
       try {
@@ -228,3 +246,4 @@ export const uploadRentalProfilePhoto = createOptimizedS3Uploader('rental/profil
 export const uploadRentalShopPhotos = createOptimizedS3Uploader('rental/shops', profilePhotoFileFilter, 10 * 1024 * 1024);
 export const uploadRentalDocument = createOptimizedS3Uploader('rental/documents', rentalDocFileFilter, 15 * 1024 * 1024);
 export const uploadRentalRegistrationDocs = createOptimizedS3Uploader('rental/documents', rentalDocFileFilter, 20 * 1024 * 1024);
+export const uploadRentalNoticeAttachment = createOptimizedS3Uploader('rental/notices', noticeAttachmentFileFilter, 15 * 1024 * 1024);

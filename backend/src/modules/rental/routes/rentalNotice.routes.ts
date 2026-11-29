@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { rentalNoticeController } from '../controllers/rentalNotice.controller';
 import { rentalAdminAuth, rentalUserAuth } from '../middleware/rentalAuth.middleware';
+import { uploadRentalNoticeAttachment } from '../../../shared/middleware/upload';
 
 const router = Router();
 
@@ -37,10 +38,11 @@ router.get(
   (req: any, res: any) => rentalNoticeController.getWhatsAppStatus(req, res)
 );
 
-// ── Admin: Create Notice ─────────────────────────────────────────────────────
+// ── Admin: Create Notice (JSON or multipart/form-data with optional attachment) ─
 router.post(
   '/',
   rentalAdminAuth,
+  ...uploadRentalNoticeAttachment.single('attachment'),
   (req: any, res: any) => rentalNoticeController.createNotice(req, res)
 );
 

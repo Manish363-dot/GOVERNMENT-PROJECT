@@ -206,8 +206,31 @@ _स्वच्छ ग्राम - स्वस्थ उत्तराख�
   return await sendMetaGraphMessage(payload);
 }
 
+const formatIndianDate = (raw?: string | Date | null): string => {
+  if (!raw) {
+    return new Date().toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
+  }
+  if (typeof raw === 'string') {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw.trim());
+    if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+  }
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return String(raw);
+  return d.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+};
+
 /**
  * Builds official Zila Panchayat Almora rental notice WhatsApp message text & wa.me fallback URL
+ * matching the approved 6-variable Meta template (zpa_rental_notice):
+ * {{1}} Tenant Name, {{2}} Date, {{3}} Shop Address, {{4}} Subject, {{5}} Due Amount, {{6}} Due Months
  */
 export function buildRentalNoticeWhatsAppPayload(
   mobile: string,
@@ -217,50 +240,63 @@ export function buildRentalNoticeWhatsAppPayload(
     message: string;
     priority?: string;
     tenantName?: string;
+    tenantAddress?: string | null;
     shopNumber?: string | null;
+    shopAddressOverride?: string | null;
+    issueDate?: string | Date | null;
+    dueAmount?: string | null;
+    dueMonths?: string | null;
   }
-): { formattedTo: string; messageBody: string; whatsappUrl: string } {
+): {
+  formattedTo: string;
+  messageBody: string;
+  whatsappUrl: string;
+  templateParams: [string, string, string, string, string, string];
+} {
   const formattedTo = formatWhatsAppNumber(mobile);
-  const baseUrl = (process.env.FRONTEND_URL || 'https://zilapanchayatalmora.in')
-    .split(',')[0]
-    .trim()
-    .replace(/\/+$/, '');
-  const statusUrl = `${baseUrl}/rental/check-status`;
+  const nameVal = (details.tenantName || 'किरायेदार').trim();
+  const dateVal = formatIndianDate(details.issueDate);
 
-  const priorityLabel =
-    details.priority === 'URGENT'
-      ? 'अति आवश्यक (URGENT)'
-      : details.priority === 'IMPORTANT'
-      ? 'महत्वपूर्ण (IMPORTANT)'
-      : 'सामान्य (NORMAL)';
+  const addrVal = details.shopAddressOverride?.trim()
+    ? details.shopAddressOverride.trim()
+    : [details.shopNumber ? `दुकान सं० ${details.shopNumber}` : '', details.tenantAddress || '']
+        .filter(Boolean)
+        .join(' ') || 'जिला पंचायत परिसर अल्मोड़ा';
 
-  const shopLine = details.shopNumber ? `\n🏪 *आवंटित दुकान:* ${details.shopNumber}` : '';
-  const tenantLine = details.tenantName ? `\n👤 *किरायेदार:* ${details.tenantName}` : '';
+  const subjectVal = (details.title || 'कृपया अपना बकाया दुकान किराया नियत तिथि तक जमा करें।').trim();
+  const dueAmtVal = (details.dueAmount || '₹0').trim();
+  const dueMonthsVal = (details.dueMonths || '0').trim();
 
   const messageBody =
-`🏛️ *कार्यालय जिला पंचायत अल्मोड़ा*
-_वाणिज्यिक परिसंपत्ति एवं किराया प्रबंधन प्रकोष्ठ_
-━━━━━━━━━━━━━━━━━━━━
-📜 *सूचना संख्या:* ${details.noticeNumber}
-⚡ *प्राथमिकता:* ${priorityLabel}${tenantLine}${shopLine}
+`कार्यालय जिला पंचायत अल्मोड़ा
 
-📌 *विषय:* ${details.title}
+नमस्ते ${nameVal},
+दिनांक : ${dateVal}
+दुकान का पता : ${addrVal}
 
-${details.message}
+आपके आवंटन के संबंध में आधिकारिक सूचना जारी की गई है:
 
-🔗 *किराया स्थिति एवं रसीद देखें:*
-${statusUrl}
-━━━━━━━━━━━━━━━━━━━━
-_कार्यालय जिला पंचायत अल्मोड़ा (उत्तराखण्ड शासन)_`;
+विषय: ${subjectVal}
+बकाया:${dueAmtVal}
+बकाया महीने : ${dueMonthsVal}
+
+इस धनराशि का भुगतान इसके प्रस्तुत किये जाने के 15 दिन के भीतर अवश्य दिया जाना चाहिये अन्यथा मांग का नोटिस, और यदि आवश्यक हो, तो अभिहरण एवं कुर्की के अधिपत्र (वारंट) जारी किये जायेंगे ।
+
+कर अधिकारी द्वारा सूचित`;
 
   const whatsappUrl = `https://wa.me/${formattedTo}?text=${encodeURIComponent(messageBody)}`;
-  return { formattedTo, messageBody, whatsappUrl };
+  return {
+    formattedTo,
+    messageBody,
+    whatsappUrl,
+    templateParams: [nameVal, dateVal, addrVal, subjectVal, dueAmtVal, dueMonthsVal],
+  };
 }
 
 /**
  * Send Individual Commercial Rental Notice to Tenant's Registered WhatsApp Number via Meta Cloud API.
- * Uses WHATSAPP_RENTAL_NOTICE_TEMPLATE if configured (for business-initiated templates outside 24h),
- * otherwise sends a formatted text message directly via Meta Graph API.
+ * Uses WHATSAPP_RENTAL_NOTICE_TEMPLATE if configured (matching {{1}}..{{6}} body variables),
+ * otherwise sends the formatted Hindi notice text directly via Meta Graph API.
  */
 export async function sendWhatsAppRentalNotice(
   mobile: string,
@@ -270,7 +306,12 @@ export async function sendWhatsAppRentalNotice(
     message: string;
     priority?: string;
     tenantName?: string;
+    tenantAddress?: string | null;
     shopNumber?: string | null;
+    shopAddressOverride?: string | null;
+    issueDate?: string | Date | null;
+    dueAmount?: string | null;
+    dueMonths?: string | null;
   }
 ): Promise<{
   success: boolean;
@@ -280,9 +321,10 @@ export async function sendWhatsAppRentalNotice(
   whatsappUrl: string;
   messageBody: string;
 }> {
-  const { formattedTo, messageBody, whatsappUrl } = buildRentalNoticeWhatsAppPayload(mobile, details);
+  const { formattedTo, messageBody, whatsappUrl, templateParams } =
+    buildRentalNoticeWhatsAppPayload(mobile, details);
   const templateName = process.env.WHATSAPP_RENTAL_NOTICE_TEMPLATE?.trim();
-  const templateLang = process.env.WHATSAPP_RENTAL_NOTICE_TEMPLATE_LANG?.trim() || 'en';
+  const templateLang = process.env.WHATSAPP_RENTAL_NOTICE_TEMPLATE_LANG?.trim() || 'hi';
 
   const sanitizeTplParam = (val?: string | null, maxLen = 900, fallback = '-') => {
     const cleaned = (val || '')
@@ -307,10 +349,12 @@ export async function sendWhatsAppRentalNotice(
                 {
                   type: 'body',
                   parameters: [
-                    { type: 'text', text: sanitizeTplParam(details.tenantName, 120, 'किरायेदार') },
-                    { type: 'text', text: sanitizeTplParam(details.noticeNumber, 80, 'NOTICE') },
-                    { type: 'text', text: sanitizeTplParam(details.title, 200, 'सूचना') },
-                    { type: 'text', text: sanitizeTplParam(details.message, 900, '-') },
+                    { type: 'text', text: sanitizeTplParam(templateParams[0], 120, 'किरायेदार') },
+                    { type: 'text', text: sanitizeTplParam(templateParams[1], 40, '-') },
+                    { type: 'text', text: sanitizeTplParam(templateParams[2], 250, 'अल्मोड़ा') },
+                    { type: 'text', text: sanitizeTplParam(templateParams[3], 300, 'सूचना') },
+                    { type: 'text', text: sanitizeTplParam(templateParams[4], 100, '₹0') },
+                    { type: 'text', text: sanitizeTplParam(templateParams[5], 300, '0') },
                   ],
                 },
               ],

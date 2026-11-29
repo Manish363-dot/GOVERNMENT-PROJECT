@@ -6,15 +6,20 @@ import { api } from '@/services/api';
 import {
   rentalNoticeApi,
   NoticeItem,
-  NoticeListResponse,
-  CreateNoticeInput,
   WhatsAppApiStatus,
 } from '../services/rentalNotice.service';
 import { rentalUserApi, TenantListItem } from '../services/rentalUser.service';
 import {
-  Bell,
-  PlusCircle,
-  Filter,
+  rentalBillingApi,
+  BillListItem,
+  RentManagementTenantCard,
+} from '../services/rentalBilling.service';
+import {
+  DemandLetterForm20Modal,
+  Form20InitialData,
+} from '../components/DemandLetterForm20Modal';
+import { toAsciiDigits, transliterateToHindiManual } from '../utils/transliterate';
+import {
   RefreshCw,
   Trash2,
   AlertCircle,
@@ -23,21 +28,164 @@ import {
   MessageCircle,
   ExternalLink,
   Send,
+  FileText,
+  Search,
+  X,
+  Upload,
+  Paperclip,
 } from 'lucide-react';
+
+const formatNoticeDate = (isoDate: string): string => {
+  if (!isoDate) return new Date().toLocaleDateString('en-GB');
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);
+  if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+  const d = new Date(isoDate);
+  if (Number.isNaN(d.getTime())) return isoDate;
+  return d.toLocaleDateString('en-GB');
+};
+
+const HI_MONTH_NAMES = [
+  'जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून',
+  'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर',
+];
+const EN_MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+const formatBillingMonthLabel = (ym: string, isHi: boolean): string => {
+  const m = /^(\d{4})-(\d{1,2})$/.exec((ym || '').trim());
+  if (!m) return ym || '—';
+  const yr = m[1];
+  const idx = parseInt(m[2], 10) - 1;
+  if (idx >= 0 && idx <= 11) {
+    return `${isHi ? HI_MONTH_NAMES[idx] : EN_MONTH_NAMES[idx]} ${yr}`;
+  }
+  return ym;
+};
+
+const buildTemplateNoticePreview = (params: {
+  tenantName: string;
+  issueDateIso: string;
+  shopAddress: string;
+  subject: string;
+  dueAmount: string;
+  dueMonths: string;
+}): string => {
+  const name = toAsciiDigits(params.tenantName || 'किरायेदार');
+  const dateStr = formatNoticeDate(params.issueDateIso);
+  const addr = toAsciiDigits(params.shopAddress || 'जिला पंचायत परिसर अल्मोड़ा');
+  const subj = (params.subject || 'कृपया अपना बकाया दुकान किराया नियत तिथि तक जमा करें।').trim();
+  const amt = toAsciiDigits((params.dueAmount || '₹0').trim());
+  const months = toAsciiDigits((params.dueMonths || '0').trim());
+
+  return `कार्यालय जिला पंचायत अल्मोड़ा
+
+नमस्ते ${name},
+दिनांक : ${dateStr}
+दुकान का पता : ${addr}
+
+आपके आवंटन के संबंध में आधिकारिक सूचना जारी की गई है:
+
+विषय: ${subj}
+बकाया:${amt}
+बकाया महीने : ${months}
+
+इस धनराशि का भुगतान इसके प्रस्तुत किये जाने के 15 दिन के भीतर अवश्य दिया जाना चाहिये अन्यथा मांग का नोटिस, और यदि आवश्यक हो, तो अभिहरण एवं कुर्की के अधिपत्र (वारंट) जारी किये जायेंगे ।
+
+कर अधिकारी द्वारा सूचित`;
+};
+
+const extractTenantDemandFields = (
+  card: RentManagementTenantCard,
+  bills: BillListItem[] = []
+): {
+  shopAddress: string;
+  subject: string;
+  dueAmount: string;
+  dueMonths: string;
+} => {
+  const shopParts = [
+    card.shop?.shopCode ? `दुकान सं० ${toAsciiDigits(card.shop.shopCode)}` : '',
+    card.shop?.address || card.shop?.location || '',
+  ].filter(Boolean);
+  const shopAddress = toAsciiDigits(shopParts.join(' ')) || 'जिला पंचायत परिसर अल्मोड़ा';
+
+  const normalizeBillYm = (b: BillListItem): string => {
+    const bm = (b.billingMonth || '').trim();
+    if (/^\d{4}-\d{1,2}$/.test(bm)) {
+      const [y, m] = bm.split('-');
+      return `${y}-${m.padStart(2, '0')}`;
+    }
+    if (/^\d{1,2}$/.test(bm) && b.billingYear) {
+      return `${b.billingYear}-${bm.padStart(2, '0')}`;
+    }
+    return bm || String(b.billingYear || '');
+  };
+
+  const unpaidBills = bills
+    .filter(
+      (b) =>
+        b.status !== 'PAID' &&
+        b.status !== 'CANCELLED' &&
+        Number(b.balanceDue || 0) > 0
+    )
+    .sort((a, b) => normalizeBillYm(a).localeCompare(normalizeBillYm(b)));
+
+  const dueMonthsFromCard = (card.monthlyRecords || [])
+    .filter(
+      (r) =>
+        r.status !== 'PAID' &&
+        r.status !== 'UPCOMING' &&
+        r.status !== 'NOT_ALLOTTED' &&
+        Number(r.balanceDue || 0) > 0
+    )
+    .sort((a, b) => a.billingMonth.localeCompare(b.billingMonth));
+
+  const useBills = unpaidBills.length > 0;
+  const totalDue = useBills
+    ? Math.round(unpaidBills.reduce((sum, b) => sum + Number(b.balanceDue || 0), 0))
+    : dueMonthsFromCard.length > 0
+      ? Math.round(dueMonthsFromCard.reduce((sum, r) => sum + Number(r.balanceDue || 0), 0))
+      : Math.round(Number(card.summary?.outstandingAmount || 0));
+
+  const monthLabels = useBills
+    ? unpaidBills.map((b) => formatBillingMonthLabel(normalizeBillYm(b), true))
+    : dueMonthsFromCard.map((m) => formatBillingMonthLabel(m.billingMonth, true));
+
+  const dueCount = monthLabels.length > 0 ? monthLabels.length : Number(card.summary?.unpaidMonthsCount || 0);
+  const dueMonths =
+    monthLabels.length > 0
+      ? `${dueCount} (${monthLabels.join(', ')})`
+      : dueCount > 0
+        ? String(dueCount)
+        : '0';
+
+  const subject =
+    totalDue > 0 || dueCount > 0
+      ? 'कृपया अपना बकाया दुकान किराया नियत तिथि तक जमा करें।'
+      : 'आपके आवंटन के संबंध में आधिकारिक सूचना।';
+
+  return {
+    shopAddress,
+    subject,
+    dueAmount: `₹${totalDue.toLocaleString('en-IN')}`,
+    dueMonths,
+  };
+};
 
 export const AdminNoticesPage: React.FC = () => {
   const { language } = useLanguage();
   const isHi = language === 'hi';
+  const todayIso = new Date().toISOString().slice(0, 10);
 
-  const initialNoticeCache = api.peekCache<{ data: NoticeListResponse }>(
-    '/rental/notices?category=ALL&page=1&limit=15'
-  )?.data;
-  const [notices, setNotices] = useState<NoticeItem[]>(initialNoticeCache?.data || []);
-  const [total, setTotal] = useState(initialNoticeCache?.total || 0);
-  const [page, setPage] = useState(1);
+  // Clean Top Separation: INDIVIDUAL vs PUBLIC
+  const [activeTab, setActiveTab] = useState<'INDIVIDUAL' | 'PUBLIC'>('INDIVIDUAL');
+
+  const [notices, setNotices] = useState<NoticeItem[]>([]);
   const [search, setSearch] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('ALL');
-  const [loading, setLoading] = useState(!initialNoticeCache);
+  const [translatingSearch, setTranslatingSearch] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [waStatus, setWaStatus] = useState<WhatsAppApiStatus | null>(null);
@@ -51,142 +199,35 @@ export const AdminNoticesPage: React.FC = () => {
     error?: string;
   } | null>(null);
 
-  // Create Modal
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [newNotice, setNewNotice] = useState<CreateNoticeInput>({
-    title: '',
-    message: '',
-    category: 'PUBLIC',
-    priority: 'NORMAL',
-  });
+  // Tenants list
   const [tenants, setTenants] = useState<TenantListItem[]>([]);
-  const [submitting, setSubmitting] = useState(false);
+  const [tenantSearch, setTenantSearch] = useState('');
+  const [translatingTenantSearch, setTranslatingTenantSearch] = useState(false);
 
-  const refreshWaStatus = () => {
-    rentalNoticeApi
-      .getWhatsAppStatus()
-      .then((res) => {
-        if (res?.data) setWaStatus(res.data);
-      })
-      .catch(() => {
-        // Ignore status indicator failures
-      });
-  };
+  // Individual Notice Composer Modal (Auto-fetched fields for zpa_rental_notice)
+  const [indModalOpen, setIndModalOpen] = useState(false);
+  const [indTenantId, setIndTenantId] = useState('');
+  const [indShopAddress, setIndShopAddress] = useState('');
+  const [indTitle, setIndTitle] = useState('');
+  const [indDueAmount, setIndDueAmount] = useState('₹0');
+  const [indDueMonths, setIndDueMonths] = useState('0');
+  const [indTenantCard, setIndTenantCard] = useState<RentManagementTenantCard | null>(null);
+  const [loadingIndDues, setLoadingIndDues] = useState(false);
+  const [submittingInd, setSubmittingInd] = useState(false);
 
-  const fetchNotices = async (force = false) => {
-    if (force) {
-      api.invalidateCache('/rental/notices');
-      refreshWaStatus();
-    }
-    if (force || notices.length === 0) setLoading(true);
-    setError('');
-    try {
-      const res = await rentalNoticeApi.listNotices({
-        category: categoryFilter,
-        search,
-        page,
-        limit: 15,
-      });
-      if (res && res.data) {
-        setNotices(res.data.data || []);
-        setTotal(res.data.total || 0);
-      }
-    } catch (err: any) {
-      setError(err.message || 'Failed to load notices.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Public Notice Composer Modal (Date + Description + Optional PDF/Image Attachment)
+  const [pubModalOpen, setPubModalOpen] = useState(false);
+  const [pubDate, setPubDate] = useState(todayIso);
+  const [pubMessage, setPubMessage] = useState('');
+  const [pubAttachmentFile, setPubAttachmentFile] = useState<File | null>(null);
+  const [translatingPubMsg, setTranslatingPubMsg] = useState(false);
+  const [submittingPub, setSubmittingPub] = useState(false);
 
-  useEffect(() => {
-    fetchNotices(false);
-  }, [page, categoryFilter]);
+  // Manual Form 20 PDF Modal
+  const [form20Open, setForm20Open] = useState(false);
+  const [form20Initial, setForm20Initial] = useState<Form20InitialData | null>(null);
 
-  useEffect(() => {
-    refreshWaStatus();
-  }, []);
-
-  const loadTenants = async () => {
-    try {
-      const res = await rentalUserApi.listTenants({ limit: 100 });
-      setTenants(res.data.data);
-      if (res.data.data.length > 0 && !newNotice.recipientUserId) {
-        setNewNotice((prev) => ({ ...prev, recipientUserId: res.data.data[0].id }));
-      }
-    } catch (err) {
-      console.error('Failed to load tenants:', err);
-    }
-  };
-
-  const handleOpenCreateModal = () => {
-    setIsModalOpen(true);
-    loadTenants();
-  };
-
-  const selectedTenantObj = tenants.find((t) => t.id === newNotice.recipientUserId);
-
-  const handleCreateNotice = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (newNotice.category === 'INDIVIDUAL' && !newNotice.recipientUserId) {
-      setError(isHi ? 'कृपया किरायेदार चुनें।' : 'Please select a recipient tenant.');
-      return;
-    }
-
-    setSubmitting(true);
-    setError('');
-    setWhatsappBanner(null);
-    try {
-      const payload: CreateNoticeInput = {
-        ...newNotice,
-        recipientUserId: newNotice.category === 'INDIVIDUAL' ? newNotice.recipientUserId : undefined,
-      };
-      const res = await rentalNoticeApi.createNotice(payload);
-      const created = res.data;
-
-      if (newNotice.category === 'INDIVIDUAL' && created?.whatsapp) {
-        const wa = created.whatsapp;
-        const recipientName = created.recipient?.fullName || selectedTenantObj?.fullName || '';
-        setWhatsappBanner({
-          url: wa.whatsappUrl,
-          mobile: wa.mobile,
-          tenantName: recipientName,
-          sentViaApi: Boolean(wa.sent),
-          messageId: wa.messageId,
-          error: wa.error,
-        });
-        setSuccessMsg(
-          wa.sent
-            ? isHi
-              ? `व्यक्तिगत सूचना जारी की गई और Meta WhatsApp API से ${recipientName} (+91 ${wa.mobile}) को स्वतः भेजी गई${wa.messageId ? ` (ID: ${wa.messageId})` : ''}।`
-              : `Individual notice published & dispatched via Meta WhatsApp API to ${recipientName} (+91 ${wa.mobile})${wa.messageId ? ` (ID: ${wa.messageId})` : ''}.`
-            : isHi
-            ? `सूचना सुरक्षित हो गई है, लेकिन Meta WhatsApp API डिलीवरी नहीं हो सकी: ${wa.error || 'अज्ञात त्रुटि'}`
-            : `Notice published, but Meta WhatsApp API dispatch failed: ${wa.error || 'Unknown error'}`
-        );
-      } else {
-        setSuccessMsg(
-          isHi
-            ? 'सार्वजनिक सूचना सफलतापूर्वक जारी की गई (रेंटल पोर्टल होम पेज पर लाइव)।'
-            : 'Public notice published and live on the Rental Portal home page.'
-        );
-      }
-
-      setIsModalOpen(false);
-      setNewNotice({
-        title: '',
-        message: '',
-        category: 'PUBLIC',
-        priority: 'NORMAL',
-        recipientUserId: tenants[0]?.id,
-      });
-      fetchNotices(true);
-    } catch (err: any) {
-      setError(err.message || 'Failed to publish notice.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
+  // Delete Confirmation Modal
   const [deleteModal, setDeleteModal] = useState<{
     isOpen: boolean;
     noticeId: string | null;
@@ -199,13 +240,253 @@ export const AdminNoticesPage: React.FC = () => {
     loading: false,
   });
 
-  const requestDeleteNotice = (id: string, title: string) => {
-    setDeleteModal({
-      isOpen: true,
-      noticeId: id,
-      title,
-      loading: false,
+  const refreshWaStatus = () => {
+    rentalNoticeApi
+      .getWhatsAppStatus()
+      .then((res) => {
+        if (res?.data) setWaStatus(res.data);
+      })
+      .catch(() => {});
+  };
+
+  const fetchNotices = async (force = false, searchOverride?: string) => {
+    if (force) {
+      api.invalidateCache('/rental/notices');
+      refreshWaStatus();
+    }
+    setLoading(true);
+    setError('');
+    try {
+      const q = (searchOverride !== undefined ? searchOverride : search).trim();
+      const res = await rentalNoticeApi.listNotices({
+        category: activeTab,
+        search: toAsciiDigits(q) || undefined,
+        page: 1,
+        limit: 50,
+      });
+      if (res && res.data) {
+        setNotices(res.data.data || []);
+      }
+    } catch (err: any) {
+      setError(err.message || 'Failed to load notices.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadTenantsList = async (): Promise<TenantListItem[]> => {
+    if (tenants.length > 0) return tenants;
+    try {
+      const res = await rentalUserApi.listTenants({ limit: 500 });
+      const list = res.data?.data || [];
+      setTenants(list);
+      return list;
+    } catch (err) {
+      console.error('Failed to load tenants:', err);
+      return [];
+    }
+  };
+
+  useEffect(() => {
+    fetchNotices(false);
+  }, [activeTab]);
+
+  useEffect(() => {
+    refreshWaStatus();
+    loadTenantsList();
+  }, []);
+
+  const loadTenantDuesForComposer = async (tenantId: string) => {
+    if (!tenantId) {
+      setIndTenantCard(null);
+      return;
+    }
+    setLoadingIndDues(true);
+    try {
+      const [overviewRes, billsRes] = await Promise.all([
+        rentalBillingApi.getRentManagementOverview({ tenantId }),
+        rentalBillingApi.listBills({ userId: tenantId, limit: 100 }),
+      ]);
+      const card = overviewRes?.data?.tenants?.[0] || null;
+      const bills = billsRes?.data?.data || [];
+      setIndTenantCard(card);
+      if (card) {
+        const fields = extractTenantDemandFields(card, bills);
+        setIndShopAddress(fields.shopAddress);
+        setIndTitle(fields.subject);
+        setIndDueAmount(fields.dueAmount);
+        setIndDueMonths(fields.dueMonths);
+      }
+    } catch (err) {
+      console.warn('Could not load tenant month-wise dues:', err);
+    } finally {
+      setLoadingIndDues(false);
+    }
+  };
+
+  const handleOpenIndividualModal = async () => {
+    setError('');
+    setTenantSearch('');
+    setIndModalOpen(true);
+    const list = await loadTenantsList();
+    if (list.length > 0) {
+      const targetId = indTenantId || list[0].id;
+      setIndTenantId(targetId);
+      await loadTenantDuesForComposer(targetId);
+    }
+  };
+
+  const normalizedTenantQuery = toAsciiDigits(tenantSearch).trim().toLowerCase();
+  const filteredTenants = normalizedTenantQuery
+    ? tenants.filter((t) => {
+        const name = (t.fullName || '').toLowerCase();
+        const mobile = (t.mobile || '').toLowerCase();
+        const shop = (t.assignedProperty?.propertyNumber || '').toLowerCase();
+        const code = (t.userCode || '').toLowerCase();
+        return (
+          name.includes(normalizedTenantQuery) ||
+          mobile.includes(normalizedTenantQuery) ||
+          shop.includes(normalizedTenantQuery) ||
+          code.includes(normalizedTenantQuery)
+        );
+      })
+    : tenants;
+
+  const selectedTenantBasic = tenants.find((t) => t.id === indTenantId);
+  const liveTemplateMessage = buildTemplateNoticePreview({
+    tenantName: indTenantCard?.fullName || selectedTenantBasic?.fullName || '',
+    issueDateIso: todayIso,
+    shopAddress: indShopAddress,
+    subject: indTitle,
+    dueAmount: indDueAmount,
+    dueMonths: indDueMonths,
+  });
+
+  const handleCreateIndividualNotice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!indTenantId) {
+      setError(isHi ? 'कृपया किरायेदार चुनें।' : 'Please select a recipient tenant.');
+      return;
+    }
+
+    setSubmittingInd(true);
+    setError('');
+    setWhatsappBanner(null);
+    try {
+      const res = await rentalNoticeApi.createNotice({
+        title: indTitle.trim(),
+        message: liveTemplateMessage,
+        category: 'INDIVIDUAL',
+        recipientUserId: indTenantId,
+        priority: indDueAmount !== '₹0' ? 'IMPORTANT' : 'NORMAL',
+        issueDate: todayIso,
+        shopAddress: indShopAddress.trim(),
+        dueAmount: indDueAmount.trim(),
+        dueMonths: indDueMonths.trim(),
+      });
+      const created = res.data;
+
+      if (created?.whatsapp) {
+        const wa = created.whatsapp;
+        const recipientName = created.recipient?.fullName || indTenantCard?.fullName || '';
+        setWhatsappBanner({
+          url: wa.whatsappUrl,
+          mobile: wa.mobile,
+          tenantName: recipientName,
+          sentViaApi: Boolean(wa.sent),
+          messageId: wa.messageId,
+          error: wa.error,
+        });
+        setSuccessMsg(
+          wa.sent
+            ? isHi
+              ? `व्यक्तिगत मांग सूचना जारी की गई और Meta WhatsApp API से ${recipientName} (+91 ${wa.mobile}) को भेजी गई।`
+              : `Individual notice issued & sent via Meta WhatsApp API to ${recipientName} (+91 ${wa.mobile}).`
+            : isHi
+              ? `सूचना सुरक्षित हो गई है, लेकिन Meta WhatsApp API डिलीवरी नहीं हो सकी: ${wa.error || 'अज्ञात त्रुटि'}`
+              : `Notice saved, but Meta WhatsApp API delivery failed: ${wa.error || 'Unknown error'}`
+        );
+      } else {
+        setSuccessMsg(
+          isHi ? 'व्यक्तिगत सूचना सफलतापूर्वक जारी की गई।' : 'Individual notice published successfully.'
+        );
+      }
+
+      setIndModalOpen(false);
+      fetchNotices(true);
+    } catch (err: any) {
+      setError(err.message || 'Failed to publish individual notice.');
+    } finally {
+      setSubmittingInd(false);
+    }
+  };
+
+  const handleOpenPublicModal = () => {
+    setError('');
+    setPubDate(todayIso);
+    setPubMessage('');
+    setPubAttachmentFile(null);
+    setPubModalOpen(true);
+  };
+
+  const handleCreatePublicNotice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const desc = pubMessage.trim();
+    if (!desc) {
+      setError(isHi ? 'कृपया सार्वजनिक सूचना का विवरण दर्ज करें।' : 'Please enter notice description.');
+      return;
+    }
+    setSubmittingPub(true);
+    setError('');
+    setWhatsappBanner(null);
+    try {
+      await rentalNoticeApi.createNotice({
+        message: desc,
+        category: 'PUBLIC',
+        priority: 'NORMAL',
+        issueDate: pubDate,
+        attachmentFile: pubAttachmentFile,
+      });
+      setSuccessMsg(
+        isHi
+          ? 'सार्वजनिक सूचना पोर्टल होम पेज पर प्रकाशित कर दी गई है।'
+          : 'Public notice published and live on the Rental Portal home page.'
+      );
+      setPubModalOpen(false);
+      setPubAttachmentFile(null);
+      fetchNotices(true);
+    } catch (err: any) {
+      setError(err.message || 'Failed to publish public notice.');
+    } finally {
+      setSubmittingPub(false);
+    }
+  };
+
+  const handleOpenForm20Manual = async () => {
+    await loadTenantsList();
+    setForm20Initial(null);
+    setForm20Open(true);
+  };
+
+  const handleOpenForm20ForNotice = async (notice: NoticeItem) => {
+    await loadTenantsList();
+    const issueIso = notice.publishedAt
+      ? new Date(notice.publishedAt).toISOString().slice(0, 10)
+      : todayIso;
+    const addrParts = [
+      notice.recipient?.shopNumber ? `दुकान सं० ${toAsciiDigits(notice.recipient.shopNumber)}` : '',
+      notice.recipient?.address || '',
+    ].filter(Boolean);
+
+    setForm20Initial({
+      tenantId: notice.recipient?.id,
+      serialNumber: notice.noticeNumber,
+      date: issueIso,
+      recipientName: notice.recipient?.fullName || '',
+      recipientAddress: addrParts.join(', '),
+      district: 'अल्मोड़ा',
     });
+    setForm20Open(true);
   };
 
   const handleConfirmDeleteNotice = async () => {
@@ -243,62 +524,219 @@ export const AdminNoticesPage: React.FC = () => {
       if (wa.sent) {
         setSuccessMsg(
           isHi
-            ? `${notice.noticeNumber} को Meta WhatsApp API से ${recipientName} (+91 ${wa.mobile}) पर भेज दिया गया${wa.messageId ? ` (ID: ${wa.messageId})` : ''}।`
-            : `${notice.noticeNumber} sent via Meta WhatsApp API to ${recipientName} (+91 ${wa.mobile})${wa.messageId ? ` (ID: ${wa.messageId})` : ''}.`
+            ? `${notice.noticeNumber} को WhatsApp से ${recipientName} (+91 ${wa.mobile}) पर भेज दिया गया।`
+            : `${notice.noticeNumber} sent via WhatsApp API to ${recipientName} (+91 ${wa.mobile}).`
         );
       } else {
         setError(
           isHi
-            ? `Meta WhatsApp API त्रुटि (${notice.noticeNumber}): ${wa.error || 'संदेश नहीं भेजा जा सका'}`
-            : `Meta WhatsApp API error (${notice.noticeNumber}): ${wa.error || 'Could not dispatch message'}`
+            ? `WhatsApp API त्रुटि (${notice.noticeNumber}): ${wa.error || 'संदेश नहीं भेजा जा सका'}`
+            : `WhatsApp API error (${notice.noticeNumber}): ${wa.error || 'Could not dispatch'}`
         );
       }
     } catch (err: any) {
-      setError(err.message || 'Failed to dispatch via Meta WhatsApp API.');
+      setError(err.message || 'Failed to dispatch via WhatsApp API.');
     } finally {
       setSendingWaId(null);
     }
   };
 
+  const handleTransliterateSearch = async () => {
+    if (!search.trim()) return;
+    setTranslatingSearch(true);
+    try {
+      const converted = await transliterateToHindiManual(search);
+      setSearch(converted);
+      await fetchNotices(false, converted);
+    } finally {
+      setTranslatingSearch(false);
+    }
+  };
+
+  const handleTransliterateTenantSearch = async () => {
+    if (!tenantSearch.trim()) return;
+    setTranslatingTenantSearch(true);
+    try {
+      const converted = await transliterateToHindiManual(tenantSearch);
+      setTenantSearch(converted);
+    } finally {
+      setTranslatingTenantSearch(false);
+    }
+  };
+
+  const handleTransliteratePubMessage = async () => {
+    if (!pubMessage.trim()) return;
+    setTranslatingPubMsg(true);
+    try {
+      setPubMessage(await transliterateToHindiManual(pubMessage));
+    } finally {
+      setTranslatingPubMsg(false);
+    }
+  };
+
   return (
     <AdminLayout
-      title={isHi ? 'आधिकारिक सूचनाएं एवं परिपत्र' : 'Notices & Circulars'}
-      breadcrumbs={[{ label: isHi ? 'सूचनाएं' : 'Notices' }]}
+      title={isHi ? 'सूचना एवं मांग पत्र प्रबंधन' : 'Notices & Demand Letters'}
+      breadcrumbs={[{ label: isHi ? 'सूचना एवं मांग पत्र' : 'Notices' }]}
     >
-      <div className="space-y-6">
-        {/* Top Action Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3 w-full sm:w-auto">
+      {/* Print media rules for Form 20 Sheet */}
+      <style>{`
+        @media print {
+          body * {
+            visibility: hidden !important;
+          }
+          #official-form20-print,
+          #official-form20-print * {
+            visibility: visible !important;
+          }
+          #official-form20-print {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 10mm 12mm !important;
+            background: #ffffff !important;
+            box-shadow: none !important;
+          }
+          .no-print {
+            display: none !important;
+          }
+        }
+      `}</style>
+
+      <div className="space-y-5">
+        {/* ── Separated Tabs: Individual Notices vs Public Notices ── */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-2 shadow-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button
-              onClick={handleOpenCreateModal}
-              className="px-4 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition"
+              type="button"
+              onClick={() => {
+                setActiveTab('INDIVIDUAL');
+                setSearch('');
+              }}
+              className={`px-4 py-3 rounded-xl text-left transition cursor-pointer border ${
+                activeTab === 'INDIVIDUAL'
+                  ? 'bg-[#0B3B60] text-white border-[#0B3B60] shadow-xs'
+                  : 'bg-slate-50/60 hover:bg-slate-100 text-slate-800 border-slate-200'
+              }`}
             >
-              <span>{isHi ? 'नई सूचना जारी करें' : 'Publish Notice'}</span>
+              <div className="text-xs sm:text-sm font-extrabold">
+                {isHi
+                  ? 'व्यक्तिगत किरायेदार मांग पत्र '
+                  : 'Individual Tenant Notices'}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('PUBLIC');
+                setSearch('');
+              }}
+              className={`px-4 py-3 rounded-xl text-left transition cursor-pointer border ${
+                activeTab === 'PUBLIC'
+                  ? 'bg-[#0B3B60] text-white border-[#0B3B60] shadow-xs'
+                  : 'bg-slate-50/60 hover:bg-slate-100 text-slate-800 border-slate-200'
+              }`}
+            >
+              <div className="text-xs sm:text-sm font-extrabold">
+                {isHi
+                  ? 'सार्वजनिक सूचनाएं '
+                  : 'Public Notices'}
+              </div>
             </button>
           </div>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-            <select
-              value={categoryFilter}
-              onChange={(e) => {
-                setCategoryFilter(e.target.value);
-                setPage(1);
-              }}
-              className="bg-white border border-slate-200 text-slate-700 text-xs rounded-xl px-3 py-2 focus:ring-2 focus:ring-indigo-500"
-            >
-              <option value="ALL">{isHi ? 'सभी श्रेणियां' : 'All Categories'}</option>
-              <option value="PUBLIC">{isHi ? 'सार्वजनिक सूचना' : 'Public Notices'}</option>
-              <option value="INDIVIDUAL">{isHi ? 'व्यक्तिगत किरायेदार' : 'Individual Tenant'}</option>
-            </select>
+        {/* ── Action Bar + Search Filter for Current Section ── */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {activeTab === 'INDIVIDUAL' ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handleOpenIndividualModal}
+                  className="px-4 py-2.5 bg-[#0B3B60] hover:bg-slate-900 text-white rounded-xl text-xs font-bold inline-flex items-center gap-2 transition cursor-pointer"
+                >
+                  <span>
+                    {isHi ? 'ऑनलाइन नोटिस' : 'Online Notice'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleOpenForm20Manual}
+                  className="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 rounded-xl text-xs font-bold inline-flex items-center gap-2 transition cursor-pointer"
+                >
+                  <span>
+                    {isHi ? 'मैनुअल नोटिस' : 'Manual Notice'}
+                  </span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={handleOpenPublicModal}
+                className="px-4 py-2.5 bg-[#0B3B60] hover:bg-slate-900 text-white rounded-xl text-xs font-bold inline-flex items-center gap-2 transition cursor-pointer"
+              >
+                <span>
+                  {isHi ? 'नई सार्वजनिक सूचना जारी करें' : 'Publish Public Notice'}
+                </span>
+              </button>
+            )}
           </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              fetchNotices(false);
+            }}
+            className="flex items-center gap-2 w-full lg:w-auto lg:min-w-[340px]"
+          >
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={
+                  isHi
+                    ? activeTab === 'INDIVIDUAL'
+                      ? 'नाम या विषय से खोजें...'
+                      : 'शीर्षक से खोजें...'
+                    : 'Search notices by title...'
+                }
+                className="w-full pl-9 pr-12 py-2 border border-slate-200 rounded-xl text-xs text-slate-800 outline-none focus:border-[#0B3B60]"
+              />
+              <button
+                type="button"
+                onClick={handleTransliterateSearch}
+                disabled={translatingSearch || !search.trim()}
+                title="English -> Hindi"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded font-semibold cursor-pointer disabled:opacity-45"
+              >
+                {translatingSearch ? <RefreshCw className="w-3 h-3 animate-spin" /> : '🌐'}
+              </button>
+            </div>
+            <button
+              type="submit"
+              className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold cursor-pointer"
+            >
+              {isHi ? 'खोजें' : 'Search'}
+            </button>
+          </form>
         </div>
 
         {/* Notifications */}
         {error && (
           <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
+
         {successMsg && (
           <div
             className={`p-3.5 border rounded-xl text-xs flex flex-wrap items-center justify-between gap-3 ${
@@ -334,114 +772,166 @@ export const AdminNoticesPage: React.FC = () => {
           </div>
         )}
 
-        {/* Notices Cards List */}
+        {/* Notice Cards Grid */}
         {loading ? (
-          <div className="py-16 text-center text-slate-500">
-            <RefreshCw className="w-7 h-7 animate-spin mx-auto mb-2 text-indigo-600" />
+          <div className="py-14 text-center text-slate-500">
+            <RefreshCw className="w-7 h-7 animate-spin mx-auto mb-2 text-[#0B3B60]" />
             <p className="text-xs">{isHi ? 'सूचनाएं लोड हो रही हैं...' : 'Loading notices...'}</p>
           </div>
         ) : notices.length === 0 ? (
-          <div className="py-16 text-center text-slate-400 bg-white rounded-2xl border border-slate-200 p-8">
-            <Bell className="w-10 h-10 mx-auto mb-2 text-slate-300" />
+          <div className="py-14 text-center text-slate-500 bg-white rounded-2xl border border-slate-200 p-8 space-y-2">
             <p className="text-sm font-bold text-slate-700">
-              {isHi ? 'कोई सूचना नहीं मिली' : 'No notices issued yet'}
+              {activeTab === 'INDIVIDUAL'
+                ? isHi
+                  ? 'अभी कोई व्यक्तिगत सूचना जारी नहीं की गई है।'
+                  : 'No individual tenant notices issued yet.'
+                : isHi
+                  ? 'अभी कोई सार्वजनिक सूचना प्रकाशित नहीं की गई है।'
+                  : 'No public notices published yet.'}
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {notices.map((notice) => (
               <div
                 key={notice.id}
-                className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 relative hover:border-slate-300 transition"
+                className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3 flex flex-col justify-between"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-[11px] font-bold text-indigo-700">
-                        {notice.noticeNumber}
-                      </span>
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
-                          notice.category === 'PUBLIC'
-                            ? 'bg-blue-100 text-blue-800'
-                            : 'bg-amber-100 text-amber-800'
-                        }`}
-                      >
-                        {notice.category}
-                      </span>
-                      {notice.priority === 'URGENT' && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800">
-                          URGENT
-                        </span>
-                      )}
-                    </div>
-                    <h4 className="text-base font-bold text-slate-900 leading-snug">{notice.title}</h4>
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    {notice.category === 'INDIVIDUAL' ? (
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-[11px] font-bold text-[#0B3B60]">
+                            {notice.noticeNumber}
+                          </span>
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase bg-amber-100 text-amber-800">
+                            {isHi ? 'व्यक्तिगत' : 'INDIVIDUAL'}
+                          </span>
+                          {notice.priority === 'URGENT' && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800">
+                              URGENT
+                            </span>
+                          )}
+                        </div>
+                        <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-snug break-words">
+                          {notice.title}
+                        </h4>
+                      </div>
+                    ) : (
+                      <p className="text-sm font-semibold text-slate-900 leading-relaxed whitespace-pre-line break-words min-w-0 flex-1">
+                        {notice.message || notice.title}
+                      </p>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDeleteModal({
+                          isOpen: true,
+                          noticeId: notice.id,
+                          title: notice.title,
+                          loading: false,
+                        })
+                      }
+                      className="p-1.5 text-slate-400 hover:text-red-600 rounded transition cursor-pointer shrink-0"
+                      title={isHi ? 'सूचना हटाएं' : 'Delete Notice'}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => requestDeleteNotice(notice.id, notice.title)}
-                    className="p-1 text-slate-400 hover:text-red-600 rounded transition cursor-pointer"
-                    title={isHi ? 'सूचना हटाएं' : 'Delete Notice'}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  {notice.category === 'INDIVIDUAL' && notice.recipient && (
+                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1">
+                      <div className="font-bold text-slate-900">
+                        {notice.recipient.fullName} ({notice.recipient.mobile})
+                      </div>
+                      {(notice.recipient.shopNumber || notice.recipient.address) && (
+                        <div className="text-slate-600">
+                          {notice.recipient.shopNumber ? `दुकान सं० ${notice.recipient.shopNumber}` : ''}
+                          {notice.recipient.shopNumber && notice.recipient.address ? ' • ' : ''}
+                          {notice.recipient.address || ''}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {notice.category === 'INDIVIDUAL' && notice.message.trim() !== notice.title.trim() && (
+                    <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words">
+                      {notice.message}
+                    </p>
+                  )}
                 </div>
 
-                <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">{notice.message}</p>
-
-                <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                  <div className="flex items-center gap-1">
+                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                  <div className="inline-flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5" />
                     <span>{new Date(notice.publishedAt).toLocaleDateString('en-IN')}</span>
                   </div>
 
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {notice.recipient && (
-                      <div className="text-slate-700 font-semibold">
-                        {notice.recipient.fullName} ({notice.recipient.mobile})
-                      </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {notice.attachmentUrl && (
+                      <a
+                        href={notice.attachmentUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#0B3B60] font-bold text-[11px] transition"
+                      >
+                        <Paperclip className="w-3.5 h-3.5" />
+                        <span>{isHi ? 'संलग्न फ़ाइल' : 'Attachment'}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
                     )}
-                    {notice.category === 'INDIVIDUAL' && notice.recipient?.mobile && (
-                      <div className="flex items-center gap-1.5">
+
+                    {notice.category === 'INDIVIDUAL' && (
+                      <>
                         <button
                           type="button"
-                          onClick={() => handleSendViaMetaApi(notice)}
-                          disabled={sendingWaId === notice.id}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-60 text-white font-bold text-[11px] transition cursor-pointer"
+                          onClick={() => handleOpenForm20ForNotice(notice)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-[11px] transition cursor-pointer"
                         >
-                          {sendingWaId === notice.id ? (
-                            <RefreshCw className="w-3 h-3 animate-spin" />
-                          ) : (
-                            <Send className="w-3 h-3" />
-                          )}
-                          <span>
-                            {sendingWaId === notice.id
-                              ? isHi
-                                ? 'भेजा जा रहा है...'
-                                : 'Sending...'
-                              : isHi
-                              ? 'WhatsApp API से भेजें'
-                              : 'Send via WhatsApp API'}
-                          </span>
+                          <FileText className="w-3.5 h-3.5 text-[#0B3B60]" />
+                          <span>{isHi ? 'प्रपत्र-20 PDF' : 'Form 20 PDF'}</span>
                         </button>
-                        {!waStatus?.configured && (
-                          <a
-                            href={
-                              notice.whatsappUrl ||
-                              `https://wa.me/91${notice.recipient.mobile.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(
-                                `🏛️ कार्यालय जिला पंचायत अल्मोड़ा\nसूचना सं.: ${notice.noticeNumber}\nविषय: ${notice.title}\n\n${notice.message}`
-                              )}`
-                            }
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title={isHi ? 'WhatsApp Web से मैनुअल भेजें' : 'Manual WhatsApp Web Fallback'}
-                            className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-[#16A34A] hover:border-emerald-200 transition"
-                          >
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
+
+                        {notice.recipient?.mobile && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleSendViaMetaApi(notice)}
+                              disabled={sendingWaId === notice.id}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-60 text-white font-bold text-[11px] transition cursor-pointer"
+                            >
+                              {sendingWaId === notice.id ? (
+                                <RefreshCw className="w-3 h-3 animate-spin" />
+                              ) : (
+                                <Send className="w-3 h-3" />
+                              )}
+                              <span>
+                                {sendingWaId === notice.id
+                                  ? isHi
+                                    ? 'भेजा जा रहा...'
+                                    : 'Sending...'
+                                  : isHi
+                                    ? 'WhatsApp भेजें'
+                                    : 'Send WhatsApp'}
+                              </span>
+                            </button>
+
+                            {!waStatus?.configured && notice.whatsappUrl && (
+                              <a
+                                href={notice.whatsappUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title={isHi ? 'WhatsApp Web से भेजें' : 'Manual WhatsApp Web'}
+                                className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-[#16A34A]"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5" />
+                              </a>
+                            )}
+                          </>
                         )}
-                      </div>
+                      </>
                     )}
                   </div>
                 </div>
@@ -450,132 +940,359 @@ export const AdminNoticesPage: React.FC = () => {
           </div>
         )}
 
-        {/* Modal: Publish Notice */}
-        {isModalOpen && (
-          <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-950/80 p-4 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-auto max-h-[calc(100vh-2rem)] overflow-y-auto">
-              <div className="flex items-center justify-between border-b pb-3">
-                <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  <Bell className="w-5 h-5 text-indigo-600" />
-                  {isHi ? 'नई सूचना जारी करें' : 'Publish Notice / Circular'}
-                </h3>
+        {/* ── MODAL 1: INDIVIDUAL DEMAND NOTICE COMPOSER (Wide Responsive 2-Column Layout) ── */}
+        {indModalOpen && (
+          <div
+            className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-slate-950/75 p-3 sm:p-6 backdrop-blur-xs"
+            onClick={() => !submittingInd && setIndModalOpen(false)}
+          >
+            <div
+              className="bg-white rounded-2xl w-full max-w-5xl shadow-2xl border border-slate-200/80 overflow-hidden my-auto max-h-[92vh] flex flex-col"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal Header */}
+              <div className="px-5 sm:px-6 py-4 bg-gradient-to-r from-[#0B3B60] to-[#0F4C7A] text-white flex items-center justify-between gap-4 shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="min-w-0">
+                    <h3 className="text-sm sm:text-base font-extrabold truncate">
+                      {isHi ? 'व्यक्तिगत नोटिस भेजें' : 'Send Individual Notice'}
+                    </h3>
+                  </div>
+                </div>
                 <button
-                  onClick={() => setIsModalOpen(false)}
-                  className="text-slate-400 hover:text-slate-600 font-bold text-xl"
+                  type="button"
+                  onClick={() => !submittingInd && setIndModalOpen(false)}
+                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer shrink-0 transition"
                 >
-                  ×
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <form onSubmit={handleCreateNotice} className="space-y-4">
+              <form onSubmit={handleCreateIndividualNotice} className="flex flex-col flex-1 min-h-0">
+                <div className="p-4 sm:p-6 overflow-y-auto flex-1">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                    {/* LEFT COLUMN: Searchable Tenant Picker */}
+                    <div className="lg:col-span-5 flex flex-col space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-xs font-bold text-slate-700">
+                          {isHi ? 'किरायेदार चुनें' : 'Select Tenant'}
+                        </label>
+                      </div>
+
+                      {/* Search Input with Clear & Hindi Translate Button */}
+                      <div className="relative">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          value={tenantSearch}
+                          onChange={(e) => setTenantSearch(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') e.preventDefault();
+                          }}
+                          placeholder={
+                            isHi
+                              ? 'नाम, मोबाइल नंबर या दुकान नं० से खोजें...'
+                              : 'Search by name, mobile, or shop no...'
+                          }
+                          className="w-full pl-9 pr-16 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm bg-white outline-none focus:border-[#0B3B60] focus:ring-2 focus:ring-[#0B3B60]/10 transition"
+                        />
+                        <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                          {tenantSearch && (
+                            <button
+                              type="button"
+                              onClick={() => setTenantSearch('')}
+                              title={isHi ? 'खोज साफ़ करें' : 'Clear search'}
+                              className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={handleTransliterateTenantSearch}
+                            disabled={translatingTenantSearch || !tenantSearch.trim()}
+                            title="English -> Hindi (नाम हिंदी में बदलें)"
+                            className="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 px-1.5 py-1 rounded-md font-semibold cursor-pointer disabled:opacity-45 transition"
+                          >
+                            {translatingTenantSearch ? (
+                              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              '🌐'
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Scrollable Matching Tenants List */}
+                      <div className="flex-1 min-h-[190px] max-h-56 lg:max-h-[360px] overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50/40">
+                        {filteredTenants.length === 0 ? (
+                          <div className="px-4 py-8 text-center text-xs text-slate-500">
+                            {isHi
+                              ? 'कोई मिलता-जुलता किरायेदार नहीं मिला। नाम हिंदी में बदलने के लिए 🌐 दबाएं।'
+                              : 'No matching tenant found. Click 🌐 to convert English name to Hindi.'}
+                          </div>
+                        ) : (
+                          filteredTenants.map((t) => {
+                            const isSelected = t.id === indTenantId;
+                            return (
+                              <button
+                                key={t.id}
+                                type="button"
+                                onClick={() => {
+                                  setIndTenantId(t.id);
+                                  loadTenantDuesForComposer(t.id);
+                                }}
+                                className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2.5 transition cursor-pointer ${
+                                  isSelected
+                                    ? 'bg-blue-50/95 text-[#0B3B60] shadow-[inset_3px_0_0_#0B3B60]'
+                                    : 'bg-white hover:bg-slate-50 text-slate-800'
+                                }`}
+                              >
+                                <div className="min-w-0 flex-1">
+                                  <div className={`text-xs sm:text-sm truncate ${isSelected ? 'font-bold' : 'font-semibold'}`}>
+                                    {t.fullName}
+                                  </div>
+                                  <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
+                                    <span className="tabular-nums font-medium">{t.mobile}</span>
+                                    {t.assignedProperty?.propertyNumber && (
+                                      <span className="px-1.5 py-0.5 bg-slate-100 text-slate-700 rounded text-[10px] font-bold">
+                                        {t.assignedProperty.propertyNumber}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                                {isSelected && (
+                                  <CheckCircle2 className="w-4 h-4 text-[#0B3B60] shrink-0" />
+                                )}
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    </div>
+
+                    {/* RIGHT COLUMN: Full Plain-Text Notice Preview */}
+                    <div className="lg:col-span-7 flex flex-col space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-slate-700">
+                          {isHi ? 'संदेश पूर्वावलोकन' : 'Notice Preview'}
+                        </span>
+                        {loadingIndDues ? (
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0B3B60]">
+                            <RefreshCw className="w-3 h-3 animate-spin" />
+                          </span>
+                        ) : (
+                          <span
+                            className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${
+                              indDueAmount !== '₹0'
+                                ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                                : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            }`}
+                          >
+                            {isHi ? `कुल बकाया: ${indDueAmount}` : `Total Due: ${indDueAmount}`}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex-1 rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 text-xs sm:text-[13px] text-slate-900 whitespace-pre-line leading-relaxed select-text shadow-2xs">
+                        {liveTemplateMessage}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Pinned Footer */}
+                <div className="shrink-0 px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="flex items-center justify-end gap-2.5 w-full sm:w-auto">
+                    <button
+                      type="button"
+                      disabled={submittingInd}
+                      onClick={() => setIndModalOpen(false)}
+                      className="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-200/70 rounded-xl cursor-pointer transition"
+                    >
+                      {isHi ? 'रद्द करें' : 'Cancel'}
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submittingInd || loadingIndDues || !indTenantId}
+                      className="flex-1 sm:flex-initial justify-center px-5 py-2.5 text-xs font-bold bg-[#16A34A] hover:bg-[#15803D] text-white rounded-xl inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer disabled:opacity-50"
+                    >
+                      <span>
+                        {submittingInd
+                          ? isHi
+                            ? 'भेजा जा रहा है...'
+                            : 'Sending...'
+                          : isHi
+                            ? 'WhatsApp पर भेजें'
+                            : 'Send Notice'}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* ── MODAL 2: PUBLIC NOTICE COMPOSER (Date + Description + Optional PDF / Image) ── */}
+        {pubModalOpen && (
+          <div
+            className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-slate-950/75 p-3 sm:p-6 backdrop-blur-xs"
+            onClick={() => !submittingPub && setPubModalOpen(false)}
+          >
+            <div
+              className="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200/80 overflow-hidden my-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-5 py-4 bg-gradient-to-r from-[#0B3B60] to-[#0F4C7A] text-white flex items-center justify-between gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    {isHi ? 'सूचना का शीर्षक *' : 'Notice Title *'}
+                  <h3 className="text-sm sm:text-base font-extrabold">
+                    {isHi ? 'नई सार्वजनिक सूचना प्रकाशित करें' : 'Publish Public Notice'}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => !submittingPub && setPubModalOpen(false)}
+                  className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <form onSubmit={handleCreatePublicNotice} className="p-5 space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {isHi ? 'दिनांक' : 'Date'}
                   </label>
                   <input
-                    type="text"
+                    type="date"
                     required
-                    value={newNotice.title}
-                    onChange={(e) => setNewNotice({ ...newNotice, title: e.target.value })}
-                    placeholder="e.g., Notice regarding Annual Rent Revision 2026-27"
-                    className="w-full px-3 py-2 border rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500"
+                    value={pubDate}
+                    onChange={(e) => setPubDate(e.target.value)}
+                    className="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm outline-none focus:border-[#0B3B60]"
                   />
                 </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      {isHi ? 'श्रेणी *' : 'Category *'}
-                    </label>
-                    <select
-                      value={newNotice.category}
-                      onChange={(e) => setNewNotice({ ...newNotice, category: e.target.value as any })}
-                      className="w-full px-3 py-2 border rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500"
-                    >
-                      <option value="PUBLIC">Public Notice (सार्वजनिक)</option>
-                      <option value="INDIVIDUAL">Individual Tenant (व्यक्तिगत)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      {isHi ? 'प्राथमिकता' : 'Priority'}
-                    </label>
-                    <select
-                      value={newNotice.priority}
-                      onChange={(e) => setNewNotice({ ...newNotice, priority: e.target.value as any })}
-                      className="w-full px-3 py-2 border rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500"
-                    >
-                      <option value="NORMAL">Normal</option>
-                      <option value="IMPORTANT">Important</option>
-                      <option value="URGENT">Urgent (अति आवश्यक)</option>
-                    </select>
-                  </div>
-                </div>
-
-                {newNotice.category === 'INDIVIDUAL' && (
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      {isHi ? 'किरायेदार चुनें *' : 'Select Target Tenant *'}
-                    </label>
-                    <select
-                      value={newNotice.recipientUserId || ''}
-                      onChange={(e) => setNewNotice({ ...newNotice, recipientUserId: e.target.value })}
-                      className="w-full px-3 py-2 border rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500"
-                    >
-                      {tenants.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.fullName} ({t.mobile})
-                        </option>
-                      ))}
-                    </select>
-                    {selectedTenantObj?.mobile && (
-                      <p className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1.5 px-1">
-                        <MessageCircle className="w-3.5 h-3.5" />
-                        <span>
-                          {isHi
-                            ? `यह सूचना सीधे +91 ${selectedTenantObj.mobile} के WhatsApp पर भेजी जाएगी।`
-                            : `Notice will be dispatched to registered WhatsApp: +91 ${selectedTenantObj.mobile}`}
-                        </span>
-                      </p>
-                    )}
-                  </div>
-                )}
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    {isHi ? 'सूचना का विस्तृत विवरण *' : 'Notice Body / Message *'}
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-bold text-slate-700">
+                      {isHi ? 'सार्वजनिक सूचना विवरण' : 'Notice Description'}
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleTransliteratePubMessage}
+                      disabled={translatingPubMsg || !pubMessage.trim()}
+                      title="English -> Hindi"
+                      className="inline-flex items-center gap-1 text-[11px] bg-blue-50 hover:bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md font-semibold cursor-pointer disabled:opacity-45"
+                    >
+                      {translatingPubMsg ? (
+                        <RefreshCw className="w-3 h-3 animate-spin" />
+                      ) : (
+                        <>
+                          <span>🌐</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                   <textarea
                     required
-                    rows={4}
-                    value={newNotice.message}
-                    onChange={(e) => setNewNotice({ ...newNotice, message: e.target.value })}
-                    placeholder="Enter the full circular text or reminder message..."
-                    className="w-full px-3 py-2 border rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500"
+                    rows={5}
+                    value={pubMessage}
+                    onChange={(e) => setPubMessage(e.target.value)}
+                    placeholder={
+                      isHi
+                        ? 'सार्वजनिक सूचना का विवरण दर्ज करें...'
+                        : 'Enter public notice description...'
+                    }
+                    className="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm outline-none focus:border-[#0B3B60]"
                   />
                 </div>
 
-                <div className="flex justify-end gap-3 pt-3 border-t">
+                {/* Optional File Upload (PDF or Any Image) */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {isHi
+                      ? 'फ़ाइल संलग्न करें (वैकल्पिक)'
+                      : 'Attach File (Optional)'}
+                  </label>
+
+                  {!pubAttachmentFile ? (
+                    <label className="flex flex-col items-center justify-center gap-1.5 p-4 border-2 border-dashed border-slate-300 hover:border-[#0B3B60] rounded-xl bg-slate-50/70 hover:bg-blue-50/30 transition cursor-pointer text-center">
+                      <Upload className="w-5 h-5 text-[#0B3B60]" />
+                      <span className="text-xs font-bold text-slate-700">
+                        {isHi
+                          ? 'PDF या कोई भी इमेज फ़ाइल चुनने के लिए क्लिक करें'
+                          : 'Click to upload PDF or any image file'}
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        {isHi
+                          ? 'PDF, JPG, PNG, WEBP, GIF, BMP, HEIC, SVG आदि (अधिकतम 15 MB)'
+                          : 'Supports PDF and all image formats (max 15 MB)'}
+                      </span>
+                      <input
+                        type="file"
+                        accept=".pdf,application/pdf,image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0] || null;
+                          if (file && file.size > 15 * 1024 * 1024) {
+                            setError(isHi ? 'फ़ाइल का आकार 15 MB से कम होना चाहिए।' : 'File size must be under 15 MB.');
+                            e.target.value = '';
+                            return;
+                          }
+                          setError('');
+                          setPubAttachmentFile(file);
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                  ) : (
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-blue-200 bg-blue-50/60">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-[#0B3B60] text-white flex items-center justify-center shrink-0">
+                          <Paperclip className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-slate-900 truncate">
+                            {pubAttachmentFile.name}
+                          </div>
+                          <div className="text-[11px] text-slate-500">
+                            {(pubAttachmentFile.size / 1024).toFixed(1)} KB
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setPubAttachmentFile(null)}
+                        title={isHi ? 'फ़ाइल हटाएं' : 'Remove file'}
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
                   <button
                     type="button"
-                    onClick={() => setIsModalOpen(false)}
-                    className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                    disabled={submittingPub}
+                    onClick={() => setPubModalOpen(false)}
+                    className="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
                   >
                     {isHi ? 'रद्द करें' : 'Cancel'}
                   </button>
                   <button
                     type="submit"
-                    disabled={submitting}
-                    className="px-5 py-2 text-xs font-bold bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl transition disabled:opacity-50"
+                    disabled={submittingPub}
+                    className="px-5 py-2.5 text-xs font-bold bg-[#0B3B60] hover:bg-slate-900 text-white rounded-xl transition cursor-pointer disabled:opacity-50"
                   >
-                    {submitting
+                    {submittingPub
                       ? isHi
-                        ? 'जारी कर रहे हैं...'
+                        ? 'प्रकाशित हो रही है...'
                         : 'Publishing...'
                       : isHi
-                      ? 'सूचना जारी करें'
-                      : 'Publish Notice'}
+                        ? 'सार्वजनिक सूचना जारी करें'
+                        : 'Publish Notice'}
                   </button>
                 </div>
               </form>
@@ -583,14 +1300,23 @@ export const AdminNoticesPage: React.FC = () => {
           </div>
         )}
 
-        {/* Confirmation Dialog */}
+        {/* Official Form 20 (Prapatra 20) PDF Generator Modal */}
+        <DemandLetterForm20Modal
+          isOpen={form20Open}
+          onClose={() => setForm20Open(false)}
+          tenants={tenants}
+          initialData={form20Initial}
+          isHi={isHi}
+        />
+
+        {/* Delete Confirmation Dialog */}
         <AdminConfirmModal
           isOpen={deleteModal.isOpen}
           title={isHi ? 'आधिकारिक सूचना हटाएं' : 'Delete Notice'}
           message={
             isHi
               ? 'क्या आप वाकई इस आधिकारिक सूचना को पोर्टल से स्थायी रूप से हटाना चाहते हैं?'
-              : 'Are you sure you want to permanently delete this official notice from the portal?'
+              : 'Are you sure you want to permanently delete this official notice?'
           }
           subject={deleteModal.title || undefined}
           variant="danger"

@@ -16,6 +16,25 @@ const computeDueDate = (year: number, monthNum: number, startDate: Date): Date =
   return new Date(year, monthNum - 1, 20, 23, 59, 59);
 };
 
+/**
+ * Generates a collision-free bill_number even if a shop was previously allotted to another tenant.
+ */
+const generateUniqueBillNumber = async (
+  propertyNumber: string,
+  monthKey: string,
+  assignmentId?: string
+): Promise<string> => {
+  const base = assignmentId
+    ? `BL-${propertyNumber}-${monthKey}-${assignmentId.slice(0, 4).toUpperCase()}`
+    : `BL-${propertyNumber}-${monthKey}`;
+  const existing = await rentalPrisma.rentalBill.findUnique({
+    where: { bill_number: base },
+    select: { id: true },
+  });
+  if (!existing) return base;
+  return `BL-${propertyNumber}-${monthKey}-${randomUUID().slice(0, 6).toUpperCase()}`;
+};
+
 export class RentalBillingService {
   /**
    * Automatically generates separate monthly RentalBill records from each active
@@ -112,7 +131,11 @@ export class RentalBillingService {
         const billKey = `${assign.user_id}:${assign.property_id}:${mStr}`;
         const existing = existingMap.get(billKey);
         if (!existing) {
-          const billNo = `BL-${assign.property.property_number}-${mStr}-${assign.id.slice(0, 4).toUpperCase()}`;
+          const billNo = await generateUniqueBillNumber(
+            assign.property.property_number,
+            mStr,
+            assign.id
+          );
           try {
             const bill = await rentalPrisma.rentalBill.create({
               data: {
@@ -1128,9 +1151,33 @@ export class RentalBillingService {
         const curDueDate = new Date(curYear, curMonthNum - 1, 20, 23, 59, 59);
 
         for (const assign of unbilledAssignments) {
+          const existingForMonth = await rentalPrisma.rentalBill.findUnique({
+            where: {
+              user_id_property_id_billing_month: {
+                user_id: assign.user_id,
+                property_id: assign.property_id,
+                billing_month: curMonthStr,
+              },
+            },
+            select: { id: true, assignment_id: true },
+          });
+          if (existingForMonth) {
+            if (!existingForMonth.assignment_id) {
+              await rentalPrisma.rentalBill.update({
+                where: { id: existingForMonth.id },
+                data: { assignment_id: assign.id },
+              });
+            }
+            continue;
+          }
+
           const rentAmt = Number(assign.monthly_rent || assign.property.base_monthly_rent || 0);
           const { gstRate, gstAmount, totalWithGst } = calculateRentWithGst(rentAmt);
-          const autoBillNo = `BL-${assign.property.property_number}-${curMonthStr}`;
+          const autoBillNo = await generateUniqueBillNumber(
+            assign.property.property_number,
+            curMonthStr,
+            assign.id
+          );
           try {
             const bill = await rentalPrisma.rentalBill.create({
               data: {
@@ -1482,44 +1529,60 @@ export class RentalBillingService {
       // If newly registered tenant has an active assignment but 0 bills yet, auto-create current month PENDING bill
       const activeAssignment = tenants[0]?.assignments?.[0] || properties[0]?.assignments?.[0];
       if (allBills.length === 0 && primaryTenant && primaryProperty && activeAssignment) {
-        const rentAmt = Number(activeAssignment.monthly_rent || primaryProperty.base_monthly_rent || 0);
-        const { gstRate, gstAmount, totalWithGst } = calculateRentWithGst(rentAmt);
-        const dueDate = new Date(now.getFullYear(), now.getMonth(), 20, 23, 59, 59);
-        const autoBillNo = `BL-${primaryProperty.property_number}-${currentMonthStr}`;
-        try {
-          await rentalPrisma.rentalBill.create({
-            data: {
-              bill_number: autoBillNo,
+        const existingForMonth = await rentalPrisma.rentalBill.findUnique({
+          where: {
+            user_id_property_id_billing_month: {
               user_id: primaryTenant.id,
               property_id: primaryProperty.id,
-              assignment_id: activeAssignment.id,
               billing_month: currentMonthStr,
-              billing_year: now.getFullYear(),
-              rent_amount: rentAmt,
-              gst_rate: gstRate,
-              gst_amount: gstAmount,
-              adjustment_amount: 0.0,
-              total_amount_due: totalWithGst,
-              amount_paid: 0.0,
-              balance_due: totalWithGst,
-              due_date: dueDate,
-              status: 'PENDING',
             },
-          });
-          allBills = await rentalPrisma.rentalBill.findMany({
-            where: { user_id: primaryTenant.id },
-            include: {
-              user: { select: { id: true, user_id: true, full_name: true, mobile: true } },
-              property: { select: { id: true, property_id: true, property_number: true, location: true } },
-              receipts: {
-                select: { id: true, receipt_number: true, amount_paid: true, issued_at: true, receipt_pdf_url: true },
-                orderBy: { issued_at: 'desc' },
+          },
+          select: { id: true },
+        });
+        if (!existingForMonth) {
+          const rentAmt = Number(activeAssignment.monthly_rent || primaryProperty.base_monthly_rent || 0);
+          const { gstRate, gstAmount, totalWithGst } = calculateRentWithGst(rentAmt);
+          const dueDate = new Date(now.getFullYear(), now.getMonth(), 20, 23, 59, 59);
+          const autoBillNo = await generateUniqueBillNumber(
+            primaryProperty.property_number,
+            currentMonthStr,
+            activeAssignment.id
+          );
+          try {
+            await rentalPrisma.rentalBill.create({
+              data: {
+                bill_number: autoBillNo,
+                user_id: primaryTenant.id,
+                property_id: primaryProperty.id,
+                assignment_id: activeAssignment.id,
+                billing_month: currentMonthStr,
+                billing_year: now.getFullYear(),
+                rent_amount: rentAmt,
+                gst_rate: gstRate,
+                gst_amount: gstAmount,
+                adjustment_amount: 0.0,
+                total_amount_due: totalWithGst,
+                amount_paid: 0.0,
+                balance_due: totalWithGst,
+                due_date: dueDate,
+                status: 'PENDING',
               },
-            },
-            orderBy: { billing_month: 'desc' },
-          });
-        } catch {
-          // Ignore if already exists
+            });
+            allBills = await rentalPrisma.rentalBill.findMany({
+              where: { user_id: primaryTenant.id },
+              include: {
+                user: { select: { id: true, user_id: true, full_name: true, mobile: true } },
+                property: { select: { id: true, property_id: true, property_number: true, location: true } },
+                receipts: {
+                  select: { id: true, receipt_number: true, amount_paid: true, issued_at: true, receipt_pdf_url: true },
+                  orderBy: { issued_at: 'desc' },
+                },
+              },
+              orderBy: { billing_month: 'desc' },
+            });
+          } catch {
+            // Ignore if already exists
+          }
         }
       }
 

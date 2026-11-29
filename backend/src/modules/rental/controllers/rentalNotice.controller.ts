@@ -5,19 +5,23 @@ import { sendSuccess, sendError } from '../../../shared/utils/response.util';
 import { z } from 'zod';
 
 const createNoticeSchema = z.object({
-  title: z.string().min(3, 'Notice title is required'),
-  message: z.string().min(5, 'Notice message body is required'),
+  title: z.string().optional(),
+  message: z.string().min(3, 'Notice description is required'),
   category: z.enum(['PUBLIC', 'INDIVIDUAL']),
   recipientUserId: z.string().uuid().optional(),
   priority: z.enum(['NORMAL', 'IMPORTANT', 'URGENT']).optional(),
   attachmentUrl: z.string().url().optional().or(z.literal('')),
   expiresAt: z.string().optional(),
+  issueDate: z.string().optional(),
+  shopAddress: z.string().optional(),
+  dueAmount: z.string().optional(),
+  dueMonths: z.string().optional(),
 });
 
 export class RentalNoticeController {
   /**
    * POST /api/rental/notices
-   * Admin publishes a notice
+   * Admin publishes a notice (supports optional PDF / image file upload on field "attachment")
    */
   async createNotice(req: AuthenticatedRentalRequest, res: Response) {
     try {
@@ -30,10 +34,16 @@ export class RentalNoticeController {
         return sendError(res, parsed.error.issues[0]?.message || 'Invalid notice details', 400);
       }
 
+      const uploadedFile = (req as any).file as { location?: string; key?: string } | undefined;
+      const resolvedAttachmentUrl = uploadedFile?.location || parsed.data.attachmentUrl || undefined;
+
       const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0] || req.ip || 'Unknown';
       const notice = await rentalNoticeService.createNotice(
         req.rentalAdmin.adminId,
-        parsed.data,
+        {
+          ...parsed.data,
+          attachmentUrl: resolvedAttachmentUrl,
+        },
         clientIp
       );
 
