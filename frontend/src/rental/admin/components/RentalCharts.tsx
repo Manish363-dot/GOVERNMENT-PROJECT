@@ -913,57 +913,49 @@ export const YearlyTargetGraphChart: React.FC<YearlyTargetGraphProps> = ({
     <>
       <div className="bg-white border border-slate-300 rounded-xl shadow-2xs overflow-hidden flex flex-col justify-between">
         {/* Official Header with Year Selector + Present + PDF Download */}
-        <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              {isHi
-                ? 'मासिक किराया लक्ष्य बनाम वसूली ग्राफ'
-                : 'Monthly Rent Target vs Collection Graph'}
-            </h3>
-          </div>
+        <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+          <h3 className="text-[13px] sm:text-sm font-bold text-slate-900 truncate min-w-0">
+            {isHi ? 'मासिक लक्ष्य बनाम वसूली ग्राफ' : 'Monthly Target vs Collection'}
+          </h3>
 
-          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-            <div className="inline-flex items-center gap-1.5">
-              <label className="text-xs font-bold text-slate-800">
-                {isHi ? 'वर्ष:' : 'Year:'}
-              </label>
-              <select
-                value={selectedYear}
-                onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="px-2.5 py-1.5 rounded-md bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:outline-hidden focus:border-slate-600 cursor-pointer"
-              >
-                {yearsList.map((yr) => (
-                  <option key={yr} value={yr}>
-                    {yr}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div className="flex items-center justify-end gap-1.5 flex-nowrap whitespace-nowrap shrink-0 w-full sm:w-auto">
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(Number(e.target.value))}
+              aria-label={isHi ? 'वर्ष चुनें' : 'Select Year'}
+              className="px-2 py-1.5 rounded-md bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:outline-hidden focus:border-slate-600 cursor-pointer shrink-0"
+            >
+              {yearsList.map((yr) => (
+                <option key={yr} value={yr}>
+                  {yr}
+                </option>
+              ))}
+            </select>
 
             <button
               type="button"
               onClick={() => setIsPresenting(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold transition cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-md bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold transition cursor-pointer shrink-0"
             >
-              <Maximize2 className="w-3.5 h-3.5" />
-              <span>{isHi ? 'प्रस्तुत करें' : 'Present'}</span>
+              <Maximize2 className="w-3.5 h-3.5 shrink-0" />
+              <span>{isHi ? 'प्रस्तुत' : 'Present'}</span>
             </button>
 
             <button
               type="button"
               onClick={handleDownloadYearlyPdf}
               disabled={downloadingPdf}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer disabled:opacity-60"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer disabled:opacity-60 shrink-0"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
               <span>
                 {downloadingPdf
                   ? isHi
-                    ? 'तैयार हो रहा है...'
+                    ? 'तैयार...'
                     : 'Generating...'
                   : isHi
-                    ? 'वार्षिक रिपोर्ट डाउनलोड'
-                    : 'Download PDF Report'}
+                    ? 'PDF रिपोर्ट'
+                    : 'PDF Report'}
               </span>
             </button>
           </div>
@@ -2139,57 +2131,49 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
     <>
       <div className="bg-white border border-slate-300 rounded-xl shadow-2xs overflow-hidden flex flex-col justify-between">
         {/* Official Header with Year Selector + Present + PDF Download */}
-        <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              {isHi
-                ? 'माहवार वसूली, शेष एवं ओवरड्यू (3D चार्ट)'
-                : 'Monthly Collected, Remaining & Overdue'}
-            </h3>
-          </div>
+        <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+          <h3 className="text-[13px] sm:text-sm font-bold text-slate-900 truncate min-w-0">
+            {isHi ? 'माहवार वसूली, शेष एवं ओवरड्यू' : 'Collected, Remaining & Overdue'}
+          </h3>
 
-          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-            <div className="inline-flex items-center gap-1.5">
-              <label className="text-xs font-bold text-slate-800">
-                {isHi ? 'वर्ष:' : 'Year:'}
-              </label>
-              <select
-                value={selectedYear}
-                onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="px-2.5 py-1.5 rounded-md bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:outline-hidden focus:border-slate-600 cursor-pointer"
-              >
-                {yearsList.map((yr) => (
-                  <option key={yr} value={yr}>
-                    {yr}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div className="flex items-center justify-end gap-1.5 flex-nowrap whitespace-nowrap shrink-0 w-full sm:w-auto">
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(Number(e.target.value))}
+              aria-label={isHi ? 'वर्ष चुनें' : 'Select Year'}
+              className="px-2 py-1.5 rounded-md bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:outline-hidden focus:border-slate-600 cursor-pointer shrink-0"
+            >
+              {yearsList.map((yr) => (
+                <option key={yr} value={yr}>
+                  {yr}
+                </option>
+              ))}
+            </select>
 
             <button
               type="button"
               onClick={() => setIsPresenting(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold transition cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-md bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold transition cursor-pointer shrink-0"
             >
-              <Maximize2 className="w-3.5 h-3.5" />
-              <span>{isHi ? 'प्रस्तुत करें' : 'Present'}</span>
+              <Maximize2 className="w-3.5 h-3.5 shrink-0" />
+              <span>{isHi ? 'प्रस्तुत' : 'Present'}</span>
             </button>
 
             <button
               type="button"
               onClick={handleDownload3DPdf}
               disabled={downloadingPdf}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer disabled:opacity-60"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer disabled:opacity-60 shrink-0"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
               <span>
                 {downloadingPdf
                   ? isHi
-                    ? 'तैयार हो रहा है...'
+                    ? 'तैयार...'
                     : 'Generating...'
                   : isHi
-                    ? 'वार्षिक रिपोर्ट डाउनलोड'
-                    : 'Download PDF Report'}
+                    ? 'PDF रिपोर्ट'
+                    : 'PDF Report'}
               </span>
             </button>
           </div>

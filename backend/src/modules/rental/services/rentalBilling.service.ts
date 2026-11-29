@@ -35,17 +35,33 @@ export class RentalBillingService {
       include: {
         property: true,
         user: { select: { id: true, created_at: true } },
-        bills: {
-          select: {
-            id: true,
-            billing_month: true,
-            status: true,
-            balance_due: true,
-            due_date: true,
-          },
-        },
       },
     });
+
+    if (activeAssignments.length === 0) return;
+
+    const userIds = Array.from(new Set(activeAssignments.map((a) => a.user_id)));
+    const propertyIds = Array.from(new Set(activeAssignments.map((a) => a.property_id)));
+
+    const existingBills = await rentalPrisma.rentalBill.findMany({
+      where: {
+        user_id: { in: userIds },
+        property_id: { in: propertyIds },
+      },
+      select: {
+        id: true,
+        user_id: true,
+        property_id: true,
+        billing_month: true,
+        status: true,
+        balance_due: true,
+        due_date: true,
+      },
+    });
+
+    const existingMap = new Map(
+      existingBills.map((b) => [`${b.user_id}:${b.property_id}:${b.billing_month}`, b])
+    );
 
     for (const assign of activeAssignments) {
       const startDate = new Date(
@@ -79,7 +95,6 @@ export class RentalBillingService {
         continue;
       }
 
-      const existingMap = new Map(assign.bills.map((b) => [b.billing_month, b]));
       const rentAmt = Number(assign.monthly_rent || assign.property.base_monthly_rent || 0);
       const { gstRate, gstAmount, totalWithGst } = calculateRentWithGst(rentAmt);
 
@@ -94,7 +109,8 @@ export class RentalBillingService {
         const isPastMonth = y < curYear || (y === curYear && m < curMonthNum);
         const isOverdue = isPastMonth || now > dueDate;
 
-        const existing = existingMap.get(mStr);
+        const billKey = `${assign.user_id}:${assign.property_id}:${mStr}`;
+        const existing = existingMap.get(billKey);
         if (!existing) {
           const billNo = `BL-${assign.property.property_number}-${mStr}-${assign.id.slice(0, 4).toUpperCase()}`;
           try {
@@ -116,6 +132,16 @@ export class RentalBillingService {
                 due_date: dueDate,
                 status: isOverdue ? 'OVERDUE' : 'PENDING',
               },
+            });
+
+            existingMap.set(billKey, {
+              id: bill.id,
+              user_id: assign.user_id,
+              property_id: assign.property_id,
+              billing_month: mStr,
+              status: bill.status,
+              balance_due: bill.balance_due,
+              due_date: bill.due_date,
             });
 
             await rentalPrisma.rentalLedgerEntry.create({
