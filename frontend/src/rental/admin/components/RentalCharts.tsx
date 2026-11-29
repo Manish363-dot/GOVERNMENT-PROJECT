@@ -9,6 +9,9 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
 } from 'recharts';
 import { Download, Maximize2, Printer, X } from 'lucide-react';
 
@@ -2488,5 +2491,174 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
         </div>
       )}
     </>
+  );
+};
+
+
+interface PropertyOccupancyDonutProps {
+  occupied: number;
+  vacant: number;
+  total: number;
+  isHi?: boolean;
+}
+
+export const PropertyOccupancyDonutChart: React.FC<PropertyOccupancyDonutProps> = ({
+  occupied,
+  vacant,
+  total,
+  isHi,
+}) => {
+  const safeOccupied = Math.max(0, Number(occupied || 0));
+  const safeVacant = Math.max(0, Number(vacant || 0));
+  const safeTotal = Math.max(total || 0, safeOccupied + safeVacant);
+  const occupancyRate =
+    safeTotal > 0 ? Math.round((safeOccupied / safeTotal) * 100) : 0;
+
+  const pieSlices =
+    safeOccupied + safeVacant > 0
+      ? [
+          {
+            key: 'occupied' as const,
+            name: isHi ? 'आवंटित संपत्तियां' : 'Occupied Properties',
+            value: safeOccupied,
+            color: '#0B3B60',
+          },
+          {
+            key: 'vacant' as const,
+            name: isHi ? 'रिक्त संपत्तियां' : 'Vacant Properties',
+            value: safeVacant,
+            color: '#10b981',
+          },
+        ]
+      : [
+          {
+            key: 'empty' as const,
+            name: isHi ? 'कोई संपत्ति नहीं' : 'No Properties',
+            value: 1,
+            color: '#e2e8f0',
+          },
+        ];
+
+  const [hoveredKey, setHoveredKey] = useState<'occupied' | 'vacant' | null>(null);
+
+  const hoveredItem =
+    hoveredKey === 'occupied'
+      ? {
+          name: isHi ? 'आवंटित संपत्तियां' : 'Occupied Properties',
+          value: safeOccupied,
+          pct: safeTotal > 0 ? Math.round((safeOccupied / safeTotal) * 100) : 0,
+        }
+      : hoveredKey === 'vacant'
+        ? {
+            name: isHi ? 'रिक्त संपत्तियां' : 'Vacant Properties',
+            value: safeVacant,
+            pct: safeTotal > 0 ? Math.round((safeVacant / safeTotal) * 100) : 0,
+          }
+        : null;
+
+  return (
+    <div className="bg-white border border-slate-300 rounded-xl shadow-2xs overflow-hidden flex flex-col justify-between h-full">
+      <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+        <h3 className="text-sm font-bold text-slate-900">
+          {isHi ? 'संपत्ति आवंटन स्थिति' : 'Property Occupancy'}
+        </h3>
+      </div>
+
+      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+        {/* Donut Ring: Center shows Occupancy Rate; Green hover -> Left detail, Blue hover -> Right detail */}
+        <div
+          className="h-44 w-full relative"
+          onMouseLeave={() => setHoveredKey(null)}
+        >
+          {/* Center Occupancy Rate (Always visible) */}
+          <div className="absolute inset-0 z-0 flex flex-col items-center justify-center pointer-events-none text-center px-2">
+            <span className="text-2xl font-black font-mono text-slate-900 leading-none">
+              {occupancyRate}%
+            </span>
+            <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wide mt-1">
+              {isHi ? 'आवंटन दर' : 'Occupancy Rate'}
+            </span>
+          </div>
+
+          {/* Left-anchored detail on Green (Vacant) hover; Right-anchored detail on Blue (Occupied) hover */}
+          {hoveredItem && (
+            <div
+              className={`absolute top-1/2 -translate-y-1/2 z-30 pointer-events-none rounded-lg bg-white text-slate-900 px-2.5 py-2 shadow-lg border border-slate-300 text-xs max-w-[135px] ${
+                hoveredKey === 'vacant' ? 'left-0 text-left' : 'right-0 text-right'
+              }`}
+            >
+              <div className="font-bold text-slate-900 leading-tight">
+                {hoveredItem.name}
+              </div>
+              <div className="font-mono font-bold text-slate-900 mt-0.5">
+                {hoveredItem.value} ({hoveredItem.pct}%)
+              </div>
+            </div>
+          )}
+
+          <div className="relative z-10 w-full h-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={pieSlices}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={48}
+                  outerRadius={70}
+                  paddingAngle={safeOccupied > 0 && safeVacant > 0 ? 2 : 0}
+                  stroke="#ffffff"
+                  strokeWidth={2}
+                  startAngle={90}
+                  endAngle={-270}
+                  onMouseEnter={(_, idx) => {
+                    const slice = pieSlices[idx];
+                    if (slice?.key === 'occupied' || slice?.key === 'vacant') {
+                      setHoveredKey(slice.key);
+                    }
+                  }}
+                  onMouseLeave={() => setHoveredKey(null)}
+                >
+                  {pieSlices.map((entry, idx) => (
+                    <Cell key={`occ-slice-${idx}`} fill={entry.color} />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* 3 Exact Breakdown Rows: Occupied, Vacant, Total */}
+        <div className="space-y-2 pt-2 border-t border-slate-200 text-xs">
+          <div className="flex items-center justify-between py-1.5 px-3 rounded bg-slate-50 border border-slate-200">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-xs bg-[#0B3B60] shrink-0" />
+              <span className="font-bold text-slate-900">
+                {isHi ? 'आवंटित संपत्तियां' : 'Occupied Properties'}
+              </span>
+            </div>
+            <span className="font-mono font-black text-slate-900">{safeOccupied}</span>
+          </div>
+
+          <div className="flex items-center justify-between py-1.5 px-3 rounded bg-slate-50 border border-slate-200">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-xs bg-[#10b981] shrink-0" />
+              <span className="font-bold text-slate-900">
+                {isHi ? 'रिक्त संपत्तियां' : 'Vacant Properties'}
+              </span>
+            </div>
+            <span className="font-mono font-black text-slate-900">{safeVacant}</span>
+          </div>
+
+          <div className="flex items-center justify-between py-1.5 px-3 rounded bg-slate-100/80 border border-slate-300">
+            <span className="font-bold text-slate-900">
+              {isHi ? 'कुल संपत्तियां' : 'Total Properties'}
+            </span>
+            <span className="font-mono font-black text-slate-900">{safeTotal}</span>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };

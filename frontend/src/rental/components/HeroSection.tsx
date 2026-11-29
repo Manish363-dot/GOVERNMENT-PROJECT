@@ -4,52 +4,86 @@ import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../context/LanguageContext';
 
-export const HeroSimple: React.FC = () => {
+export const HeroSimple: React.FC = React.memo(() => {
   const { i18n } = useTranslation();
   const { language } = useLanguage();
   const isHi = (i18n.language === 'hi' || language === 'hi') && !i18n.language?.startsWith('en');
 
   return (
-    <div className="relative bg-white text-slate-900 border-b border-slate-200 overflow-hidden py-12 sm:py-16 md:py-20">
-      {/* 🖼️ Hero Background Picture (Full visibility) */}
+    <section className="relative w-full overflow-hidden border-b border-slate-200 bg-white min-h-[300px] sm:min-h-[330px] md:min-h-[350px] lg:min-h-[365px] flex items-center">
+      {/* Right-anchored full-height banner so snow peaks, house roof, coins & key fit 100% inside compact hero height */}
       <img
-        src="/rental-hero-bg.jpg"
-        alt="Zila Panchayat Commercial Property Background"
-        className="absolute inset-0 w-full h-full object-cover object-bottom select-none pointer-events-none z-0"
+        src="/rental-hero-bg.webp"
+        onError={(e) => {
+          const img = e.currentTarget;
+          if (!img.src.endsWith('/rental-hero-bg.jpg')) {
+            img.src = '/rental-hero-bg.jpg';
+          }
+        }}
+        alt="Zila Panchayat Almora — Commercial Asset & Rental Management"
+        className="absolute right-0 inset-y-0 h-full w-full sm:w-auto sm:min-w-[65%] object-cover object-right select-none pointer-events-none"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center max-w-3xl mx-auto">
-          {/* H1 Title - Hindi / English */}
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-navy-950 tracking-tight leading-tight">
-            {isHi
-              ? 'दुकान आवंटन, संपत्ति एवं किराया प्रबंधन पोर्टल'
-              : 'Commercial Asset, Shop Allotment & Rental Management Portal'}
+      {/* Smooth left white fog feathering seamlessly over the image seam (matches SWM Hero) */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(to right, #ffffff 0%, #ffffff 37%, rgba(255,255,255,0.95) 44%, rgba(255,255,255,0.65) 52%, rgba(255,255,255,0.18) 59%, transparent 66%)',
+        }}
+      />
+
+      {/* Left-aligned Heading & Action Buttons (Matches SWM Portal Hero) */}
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-8 sm:px-8 sm:py-10 md:py-12 lg:px-14">
+        <div className="flex flex-col max-w-[640px] lg:max-w-[700px]">
+          <h1
+            className="mb-6 font-extrabold leading-[1.18] tracking-tight text-[#0b2447]"
+            style={{
+              fontSize: 'clamp(1.7rem, 3.1vw, 2.5rem)',
+            }}
+          >
+            {isHi ? (
+              <>
+                <span className="block sm:whitespace-nowrap">दुकान आवंटन, संपत्ति एवं</span>
+                <span className="block sm:whitespace-nowrap">किराया प्रबंधन पोर्टल</span>
+              </>
+            ) : (
+              <>
+                <span className="block sm:whitespace-nowrap">Commercial Asset, Shop Allotment</span>
+                <span className="block sm:whitespace-nowrap">&amp; Rental Management Portal</span>
+              </>
+            )}
           </h1>
 
-          {/* Action Buttons - Phone Responsive (Stacked on mobile, side-by-side on sm+) */}
-          <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 font-inter max-w-xs sm:max-w-none mx-auto">
-            {/* 1. Amber CTA -> Safai Portal */}
-            <Link
-              to="/safai-portal"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md transition-all duration-200 hover:scale-102 cursor-pointer"
-            >
-              <span>{isHi ? 'ठोस अपशिष्ट प्रबंधन प्रकोष्ठ' : 'Solid Waste Management Cell'}</span>
-              <ArrowRight className="h-4 w-4 shrink-0" />
-            </Link>
-
-            {/* 2. Emerald Button -> Check Rent Page */}
+          <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center w-full max-w-[580px]">
             <Link
               to="/rental/check-status"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow-sm transition-all duration-200 cursor-pointer"
+              className="group relative flex flex-1 items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-xl border border-emerald-400/50 bg-gradient-to-r from-emerald-600/90 via-emerald-700/90 to-teal-700/90 px-5 py-3.5 text-sm font-bold text-white shadow-xl shadow-emerald-700/20 ring-1 ring-white/30 transition-all duration-300 hover:from-emerald-600 hover:via-emerald-700 hover:to-teal-700 hover:shadow-2xl active:scale-[0.99] cursor-pointer"
             >
-              <span>{isHi ? 'किराया जांचें' : 'Check Rent'}</span>
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/25 via-white/5 to-transparent" />
+              <span className="relative z-10 tracking-wide shrink-0">
+                {isHi ? 'किराया स्थिति जांचें' : 'Check Rent Status'}
+              </span>
+              <ArrowRight className="relative z-10 h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
+            </Link>
+
+            <Link
+              to="/safai-portal"
+              className="group relative flex flex-1 items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-xl border border-blue-400/40 bg-gradient-to-r from-blue-700/95 via-blue-800/95 to-[#0b1b36]/95 px-5 py-3.5 text-sm font-bold text-white shadow-xl shadow-blue-900/25 ring-1 ring-white/30 transition-all duration-300 hover:from-blue-600 hover:via-blue-700 hover:to-blue-900 hover:shadow-2xl active:scale-[0.99] cursor-pointer"
+            >
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/25 via-white/5 to-transparent" />
+              <span className="relative z-10 tracking-wide shrink-0">
+                {isHi ? 'ठोस अपशिष्ट प्रबंधन प्रकोष्ठ' : 'Solid Waste Management Cell'}
+              </span>
+              <ArrowRight className="relative z-10 h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
-};
+});
+
+HeroSimple.displayName = 'HeroSimple';
 
 export default HeroSimple;

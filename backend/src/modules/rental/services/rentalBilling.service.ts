@@ -1913,9 +1913,9 @@ export class RentalBillingService {
         }
 
         const overdueTenantsCount = defaulterMap.size;
-        const topDefaulters = Array.from(defaulterMap.values())
-          .sort((a, b) => b.outstandingAmount - a.outstandingAmount)
-          .slice(0, 8);
+        const topDefaulters = Array.from(defaulterMap.values()).sort(
+          (a, b) => b.outstandingAmount - a.outstandingAmount
+        );
 
         const complianceRate =
           allBills.length > 0 ? Math.round((paidBillsCount / allBills.length) * 100) : 0;

@@ -46,7 +46,7 @@ export class RentalAuthController {
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
         path: '/',
-        maxAge: 8 * 60 * 60 * 1000, // 8 hours
+        maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
       });
 
       return sendSuccess(res, result, 'Administrator logged in successfully');

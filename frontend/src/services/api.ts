@@ -13,8 +13,14 @@ async function apiCall<T>(
   options: RequestInit = {}
 ): Promise<T> {
   const method = (options.method || 'GET').toUpperCase();
+  const savedAdminToken =
+    typeof window !== 'undefined' && endpoint.startsWith('/rental')
+      ? localStorage.getItem('zp_rental_admin_token')
+      : null;
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    ...(savedAdminToken ? { Authorization: `Bearer ${savedAdminToken}` } : {}),
     ...(options.headers as Record<string, string>),
   };
 
@@ -31,14 +37,21 @@ async function apiCall<T>(
 
   if (!response.ok) {
     if (typeof window !== 'undefined') {
-      if (response.status === 503 && window.location.pathname !== '/maintenance') {
+      if (
+        response.status === 401 &&
+        window.location.pathname.startsWith('/rental/admin')
+      ) {
+        localStorage.removeItem('zp_rental_auth_user');
+        localStorage.removeItem('zp_rental_admin_token');
+        window.location.href = '/rental/signin?role=admin';
+      } else if (response.status === 503 && window.location.pathname !== '/maintenance') {
         window.location.href = '/maintenance';
       } else if (response.status >= 500 && window.location.pathname !== '/500') {
         window.location.href = '/500';
       }
     }
     const error = await response.json().catch(() => ({ error: 'Network error' }));
-    const err: any = new Error(error.error || `Request failed: ${response.status}`);
+    const err: any = new Error(error.message || error.error || `Request failed: ${response.status}`);
     err.status = response.status;
     throw err;
   }
@@ -97,8 +110,13 @@ export const api = {
 
   upload: async <T>(endpoint: string, formData: FormData, method: string = 'POST'): Promise<T> => {
     getResponseCache.clear();
+    const savedAdminToken =
+      typeof window !== 'undefined' && endpoint.startsWith('/rental')
+        ? localStorage.getItem('zp_rental_admin_token')
+        : null;
     const response = await fetch(`${API_URL}${endpoint}`, {
       method,
+      headers: savedAdminToken ? { Authorization: `Bearer ${savedAdminToken}` } : undefined,
       body: formData,
       credentials: 'include',
     });

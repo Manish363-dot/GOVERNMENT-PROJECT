@@ -198,11 +198,23 @@ export const RentalCheckStatusPage: React.FC = () => {
         ? result.tenant.location
         : result?.pendingBills?.[0]?.location || 'अल्मोड़ा';
 
-    const bookNo = `B-${new Date().getFullYear()}/${resolvedShopNo}`;
-    const tenantCode = result?.tenant?.code || '';
+    const cleanShopNo = String(resolvedShopNo || '01')
+      .trim()
+      .replace(/^(?:दुकान\s*(?:सं०|संख्या)?\s*|shop\s*[-#:]?\s*)/i, '')
+      .trim() || '01';
+    const bookNo = `${new Date().getFullYear()}/${cleanShopNo}`;
     const tenantName = result?.tenant?.name || 'किरायेदार';
     const matchedBill = result?.allBills?.find((b) => b.billingMonth === month);
-    const billNo = matchedBill?.billNumber || `BL-${resolvedShopNo}-${month}`;
+    const rawBillNo = matchedBill?.billNumber || month || '01';
+    const billNo =
+      String(rawBillNo)
+        .trim()
+        .replace(/^BL-(?:SHOP-?)?\d+-?(?=\d{4}-\d{2})/i, '')
+        .replace(/^(?:BL|BILL|SHOP|MULTI|ZPA|ALM|RENT)-?/gi, '')
+        .replace(/^(?:SHOP-?)?\d+-?(?=\d{4}-\d{2})/i, '')
+        .replace(/^(\d{4}-\d{2})-[A-Za-z0-9]{4}$/, '$1')
+        .replace(/[A-Za-z]+-?/g, '')
+        .replace(/^-+|-+$/g, '') || '01';
     const isFull = matchedBill ? matchedBill.balanceDue <= 0 : true;
     const formattedDate = new Date().toLocaleDateString('en-IN', {
       day: '2-digit',
@@ -281,7 +293,7 @@ export const RentalCheckStatusPage: React.FC = () => {
     ctx.fillText('मांग रजिस्टर संख्या', padX, row2Y);
     ctx.textAlign = 'right';
     ctx.fillText('से', W - padX, row2Y);
-    const tenantLine = `${tenantCode ? `${tenantCode}, ` : ''}${tenantName} (दुकान सं० ${resolvedShopNo}, ${resolvedLocation})`;
+    const tenantLine = `${tenantName} (दुकान सं० ${cleanShopNo}, ${resolvedLocation})`;
     drawLine(padX + 122, W - padX - 24, row2Y + 4);
     ctx.textAlign = 'left';
     ctx.font = `bold 13.5px ${fontBase}`;
@@ -311,7 +323,7 @@ export const RentalCheckStatusPage: React.FC = () => {
     const matchedRent = Number(matchedBill?.rentAmount || 0);
     const receiptHead =
       matchedGst > 0
-        ? `वाणिज्यिक दुकान किराया (₹${matchedRent.toLocaleString('en-IN')} + 18% GST ₹${matchedGst.toLocaleString('en-IN')})`
+        ? `वाणिज्यिक दुकान किराया (₹${matchedRent.toLocaleString('en-IN')} + 18% जीएसटी ₹${matchedGst.toLocaleString('en-IN')})`
         : 'वाणिज्यिक दुकान किराया';
     ctx.textAlign = 'right';
     ctx.font = `bold 14px ${fontBase}`;

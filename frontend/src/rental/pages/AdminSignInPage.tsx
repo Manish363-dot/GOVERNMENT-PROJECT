@@ -70,6 +70,11 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
 
     try {
       const res = await rentalAuthApi.adminLogin(cleanMobile, password);
+      if (res.data?.token) {
+        try {
+          localStorage.setItem('zp_rental_admin_token', res.data.token);
+        } catch {}
+      }
       const adminData = res.data?.admin;
       if (adminData) {
         const isSuper =

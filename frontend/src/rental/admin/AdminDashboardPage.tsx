@@ -10,7 +10,11 @@ import {
   DashboardAnalytics,
   DashboardAuditPaymentItem,
 } from '../services/rentalBilling.service';
-import { YearlyTargetGraphChart, Yearly3DBarChart } from './components/RentalCharts';
+import {
+  YearlyTargetGraphChart,
+  Yearly3DBarChart,
+  PropertyOccupancyDonutChart,
+} from './components/RentalCharts';
 import { OfficialStatutoryReceipt } from '../components/OfficialStatutoryReceipt';
 import { formatAdminDisplayName } from '../utils/transliterate';
 import { RefreshCw, Download, ArrowRight } from 'lucide-react';
@@ -368,23 +372,19 @@ export const AdminDashboardPage: React.FC = () => {
           />
         </div>
 
-        {/* ── 4. PENDING RENT LIST + PAYMENT MODES (Zero Repeated Shop Counts, Pure Black Data) ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-          {/* Pending Rent Tenants List (8 columns) */}
-          <div className="lg:col-span-8 bg-white border border-slate-300 rounded-xl shadow-2xs overflow-hidden flex flex-col">
-            <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900">
-                  {isHi ? 'बकाया किराया सूची' : 'Pending Rent List'}
-                </h3>
-              </div>
-              <NavLink
-                to="/rental/admin/billing"
-                className="text-xs font-bold text-slate-900 hover:underline inline-flex items-center gap-1 shrink-0"
-              >
-                <span>{isHi ? 'सभी बिल देखें' : 'All Bills'}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </NavLink>
+        {/* ── 4. PENDING RENT LIST + PROPERTY OCCUPANCY DONUT + PAYMENT MODES ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-12 gap-4 sm:gap-5">
+          {/* Pending Rent Tenants List (5 columns on xl) */}
+          <div className="lg:col-span-2 xl:col-span-5 bg-white border border-slate-300 rounded-xl shadow-2xs overflow-hidden flex flex-col">
+            <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+              <h3 className="text-sm font-bold text-slate-900">
+                {isHi ? 'बकाया किराया सूची' : 'Pending Rent List'}
+              </h3>
+              <span className="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-xs font-bold text-slate-900">
+                {isHi
+                  ? `कुल बकाया किरायेदार: ${analytics?.overdueTenantsCount ?? defaulters.length}`
+                  : `Pending Tenants: ${analytics?.overdueTenantsCount ?? defaulters.length}`}
+              </span>
             </div>
 
             {defaulters.length === 0 ? (
@@ -398,101 +398,70 @@ export const AdminDashboardPage: React.FC = () => {
             ) : (
               <>
                 {/* Mobile Responsive Cards (<md) */}
-                <div className="md:hidden divide-y divide-slate-200">
+                <div className="md:hidden divide-y divide-slate-200 max-h-80 overflow-y-auto">
                   {defaulters.map((d) => (
-                    <div key={d.tenantId} className="p-4 space-y-2.5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="text-sm font-bold text-slate-900 break-words">
-                            {d.tenantName}
-                          </div>
-                          <div className="text-xs font-mono text-slate-600 mt-0.5">
-                            {d.mobile}
-                          </div>
-                          <div className="text-xs text-slate-700 mt-1 break-words">
-                            <span className="font-mono font-bold text-slate-900">{d.shopNumber}</span>
-                            {d.location ? ` • ${d.location}` : ''}
-                          </div>
+                    <div
+                      key={d.tenantId}
+                      className="p-4 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="text-sm font-bold text-slate-900 break-words">
+                          {d.tenantName}
                         </div>
-
-                        <div className="text-right shrink-0">
-                          <div className="text-sm font-mono font-black text-slate-900">
+                        <div className="flex items-center gap-2 text-xs text-slate-700">
+                          <span className="font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-900 border border-slate-300">
+                            {d.unpaidMonthsCount}{' '}
+                            {isHi ? 'माह' : d.unpaidMonthsCount === 1 ? 'Month' : 'Months'}
+                          </span>
+                          <span className="font-mono font-black text-slate-900">
                             {formatCurrency(d.outstandingAmount)}
-                          </div>
-                          <span className="inline-block font-mono font-bold text-[10.5px] px-2 py-0.5 rounded bg-slate-100 text-slate-900 border border-slate-300 mt-1">
-                            {d.unpaidMonthsCount} {isHi ? 'माह' : 'mo'}
                           </span>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 pt-1">
-                        <NavLink
-                          to={`/rental/admin/ledger?tenantId=${d.tenantId}`}
-                          className="py-2 px-3 rounded-lg bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-semibold text-center transition"
-                        >
-                          {isHi ? 'बहीखाता' : 'Ledger'}
-                        </NavLink>
-                        <button
-                          type="button"
-                          onClick={() => navigate(`/rental/admin/collect-multi/${d.tenantId}`)}
-                          className="py-2 px-3 rounded-lg bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold text-center transition cursor-pointer"
-                        >
-                          {isHi ? 'वसूली करें' : 'Collect'}
-                        </button>
-                      </div>
+                      <NavLink
+                        to={`/rental/admin/ledger?tenantId=${d.tenantId}`}
+                        className="px-3 py-1.5 rounded-lg bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold text-center transition shrink-0"
+                      >
+                        {isHi ? 'विवरण देखें' : 'View Details'}
+                      </NavLink>
                     </div>
                   ))}
                 </div>
 
                 {/* Desktop Table View (>=md) */}
-                <div className="hidden md:block overflow-x-auto">
+                <div className="hidden md:block overflow-x-auto max-h-80 overflow-y-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
                       <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-800 font-bold uppercase text-[11px]">
-                        <th className="py-2.5 px-4">{isHi ? 'किरायेदार व मोबाइल' : 'Tenant & Mobile'}</th>
-                        <th className="py-2.5 px-3">{isHi ? 'दुकान व बाजार' : 'Shop & Market'}</th>
-                        <th className="py-2.5 px-3 text-center">{isHi ? 'बाकी माह' : 'Months Due'}</th>
+                        <th className="py-2.5 px-4">{isHi ? 'किरायेदार का नाम' : 'Tenant Name'}</th>
+                        <th className="py-2.5 px-3 text-center">{isHi ? 'कुल माह' : 'Total Months'}</th>
                         <th className="py-2.5 px-3 text-right">{isHi ? 'बकाया राशि' : 'Pending Amount'}</th>
-                        <th className="py-2.5 px-4 text-right">{isHi ? 'कार्यवाही' : 'Action'}</th>
+                        <th className="py-2.5 px-4 text-right">{isHi ? 'विवरण' : 'Details'}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200">
                       {defaulters.map((d) => (
                         <tr key={d.tenantId} className="hover:bg-slate-50/80 transition">
-                          <td className="py-2.5 px-4">
-                            <div className="font-bold text-slate-900">{d.tenantName}</div>
-                            <div className="text-[11px] font-mono text-slate-600">{d.mobile}</div>
-                          </td>
-                          <td className="py-2.5 px-3">
-                            <div className="font-mono font-bold text-slate-900">{d.shopNumber}</div>
-                            <div className="text-[11px] text-slate-600 truncate max-w-[160px]">
-                              {d.location}
-                            </div>
+                          <td className="py-2.5 px-4 font-bold text-slate-900">
+                            {d.tenantName}
                           </td>
                           <td className="py-2.5 px-3 text-center">
-                            <span className="inline-block font-mono font-bold text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-900 border border-slate-300">
-                              {d.unpaidMonthsCount} {isHi ? 'माह' : 'mo'}
+                            <span className="inline-block font-mono font-bold text-[11px] px-2.5 py-0.5 rounded bg-slate-100 text-slate-900 border border-slate-300">
+                              {d.unpaidMonthsCount}{' '}
+                              {isHi ? 'माह' : d.unpaidMonthsCount === 1 ? 'Month' : 'Months'}
                             </span>
                           </td>
                           <td className="py-2.5 px-3 text-right font-mono font-black text-slate-900">
                             {formatCurrency(d.outstandingAmount)}
                           </td>
                           <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                            <div className="inline-flex items-center gap-1.5">
-                              <NavLink
-                                to={`/rental/admin/ledger?tenantId=${d.tenantId}`}
-                                className="px-2.5 py-1 rounded bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-[11px] font-semibold transition"
-                              >
-                                {isHi ? 'बहीखाता' : 'Ledger'}
-                              </NavLink>
-                              <button
-                                type="button"
-                                onClick={() => navigate(`/rental/admin/collect-multi/${d.tenantId}`)}
-                                className="px-2.5 py-1 rounded bg-[#0B3B60] hover:bg-slate-900 text-white text-[11px] font-bold transition cursor-pointer"
-                              >
-                                {isHi ? 'वसूली करें' : 'Collect'}
-                              </button>
-                            </div>
+                            <NavLink
+                              to={`/rental/admin/ledger?tenantId=${d.tenantId}`}
+                              className="inline-block px-3 py-1.5 rounded-md bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold transition"
+                            >
+                              {isHi ? 'विवरण देखें' : 'View Details'}
+                            </NavLink>
                           </td>
                         </tr>
                       ))}
@@ -503,8 +472,18 @@ export const AdminDashboardPage: React.FC = () => {
             )}
           </div>
 
-          {/* Payment Mode Summary (4 columns — Non-duplicated, Pure Black) */}
-          <div className="lg:col-span-4 bg-white border border-slate-300 rounded-xl shadow-2xs overflow-hidden flex flex-col justify-between">
+          {/* Property Occupancy Donut Chart (4 columns on xl) */}
+          <div className="lg:col-span-1 xl:col-span-4 flex flex-col">
+            <PropertyOccupancyDonutChart
+              occupied={analytics?.allottedProperties ?? 0}
+              vacant={analytics?.vacantProperties ?? 0}
+              total={analytics?.totalProperties ?? 0}
+              isHi={isHi}
+            />
+          </div>
+
+          {/* Payment Mode Summary (3 columns on xl — Pure Black) */}
+          <div className="lg:col-span-1 xl:col-span-3 bg-white border border-slate-300 rounded-xl shadow-2xs overflow-hidden flex flex-col justify-between">
             <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-slate-900">

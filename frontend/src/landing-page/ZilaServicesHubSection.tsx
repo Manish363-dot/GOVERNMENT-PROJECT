@@ -26,7 +26,7 @@ export const ZilaServicesHubSection = React.memo(() => {
             {isHi ? 'डिजिटल पोर्टल' : 'Digital Portals'}
           </h2>
           <div className="h-1 w-20 bg-amber-400 rounded-full mt-3 mb-6" />
-        
+
         </div>
 
         {/* 2 Primary Featured Portal Cards */}
@@ -49,18 +49,19 @@ export const ZilaServicesHubSection = React.memo(() => {
               </p>
             </div>
 
-            {/* Middle Feature Image from S3 - Vertically & Horizontally Centered */}
-            <div className="flex-1 flex flex-col justify-center my-4 sm:my-5">
-              <div className="w-full rounded-xl overflow-hidden border border-emerald-500/25 bg-emerald-950/40 shadow-inner group/img relative">
+            {/* Middle Feature Image from S3 - Aligned with Rental Card Preview */}
+            <div className="flex-1 flex flex-col justify-end my-4 sm:my-5">
+              <Link
+                to="/safai-portal"
+                className="block w-full rounded-xl overflow-hidden border border-emerald-500/25 bg-emerald-950/40 shadow-inner group/img relative"
+              >
                 <img
                   src={SAFAI_PORTAL_CARD_IMG}
                   alt={isHi ? 'ठोस अपशिष्ट प्रबंधन एवं सफाई पोर्टल' : 'Safai Portal Preview'}
-                  className="w-full h-40 sm:h-48 object-cover [object-position:32%_center] max-sm:[object-position:20%_center]"
+                  className="w-full h-40 sm:h-48 object-cover [object-position:32%_center] max-sm:[object-position:20%_center] transition-transform duration-300 group-hover/img:scale-[1.01]"
                   loading="lazy"
-                  onError={(e) => {
-                  }}
                 />
-              </div>
+              </Link>
             </div>
 
             {/* Quick Actions */}
@@ -75,7 +76,7 @@ export const ZilaServicesHubSection = React.memo(() => {
             </div>
           </div>
 
-          {/* PORTAL 2: COMMERCIAL RENTAL & LEASE (Coming Soon Mode) */}
+          {/* PORTAL 2: COMMERCIAL RENTAL & LEASE */}
           <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 sm:p-8 border border-indigo-500/30 shadow-lg relative overflow-hidden flex flex-col justify-between group">
             <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
 
@@ -84,16 +85,75 @@ export const ZilaServicesHubSection = React.memo(() => {
                 <h3 className="text-xl sm:text-2xl font-bold text-white group-hover:text-indigo-300 transition-colors">
                   {isHi ? 'दुकान आवंटन, संपत्ति एवं किराया प्रबंधन पोर्टल' : 'Commercial Asset, Shop Allotment & Rental Management Portal'}
                 </h3>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-semibold">
-                  {isHi ? 'शीघ्र उपलब्ध' : 'Coming Soon'}
-                </span>
+
               </div>
 
-              <p className="text-slate-300 text-sm leading-relaxed mb-6">
+              <p className="text-slate-300 text-sm leading-relaxed mb-4">
                 {isHi
                   ? 'जिला पंचायत अल्मोड़ा की रिक्त दुकानों, भूमि, गैरेज एवं अन्य संपत्तियों को किराये पर उपलब्ध कराने, ऑनलाइन आवेदन, किरायेदारी प्रबंधन और किराया भुगतान की प्रक्रिया को सरल, पारदर्शी एवं सुविधाजनक बनाने के लिए एक डिजिटल पहल।'
                   : 'A digital initiative by the District Panchayat Almora to simplify, ensure transparency, and facilitate the process of renting out vacant shops, lands, garages, and other properties. It allows for online applications, tenancy management, and rent payments.'}
               </p>
+            </div>
+
+            {/* Middle Rental Hero Preview Banner (Matches Safai Portal Card Style) */}
+            <div className="flex-1 flex flex-col justify-end my-4 sm:my-5">
+              <Link
+                to="/rental-portal"
+                aria-label={isHi ? 'किराया प्रबंधन पोर्टल खोलें' : 'Open Rental Management Portal'}
+                className="block w-full h-40 sm:h-48 rounded-xl overflow-hidden border border-indigo-400/30 bg-white shadow-inner relative group/rental select-none"
+              >
+                {/* Right-anchored Rental Hero Background */}
+                <img
+                  src="/rental-hero-bg.webp"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (!img.src.endsWith('/rental-hero-bg.jpg')) {
+                      img.src = '/rental-hero-bg.jpg';
+                    }
+                  }}
+                  alt={isHi ? 'दुकान आवंटन एवं किराया प्रबंधन पोर्टल' : 'Rental Portal Preview'}
+                  loading="lazy"
+                  className="absolute right-0 inset-y-0 h-full w-full object-cover object-right transition-transform duration-300 group-hover/rental:scale-[1.01]"
+                />
+
+                {/* Smooth Left White Fog (Matches SWM & Rental Hero) */}
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      'linear-gradient(to right, #ffffff 0%, #ffffff 36%, rgba(255,255,255,0.95) 44%, rgba(255,255,255,0.62) 52%, rgba(255,255,255,0.15) 60%, transparent 67%)',
+                  }}
+                />
+
+                {/* Left-Aligned Mini Hero Content */}
+                <div className="relative z-10 h-full flex flex-col justify-center px-3.5 sm:px-5 max-w-[64%]">
+                  <div className="font-extrabold leading-[1.2] tracking-tight text-[#0b2447] text-[11px] sm:text-[13px] xl:text-[14.5px] mb-2.5 sm:mb-3">
+                    {isHi ? (
+                      <>
+                        <span className="block whitespace-nowrap">दुकान आवंटन, संपत्ति एवं</span>
+                        <span className="block whitespace-nowrap">किराया प्रबंधन पोर्टल</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="block whitespace-nowrap">Commercial Asset, Shop Allotment</span>
+                        <span className="block whitespace-nowrap">&amp; Rental Management Portal</span>
+                      </>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 sm:gap-2">
+                    <span className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md border border-emerald-400/50 bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 px-2 xl:px-2.5 py-1 xl:py-1.5 text-[7px] sm:text-[7.5px] xl:text-[8.5px] font-bold text-white shadow-sm">
+                      <span>{isHi ? 'किराया स्थिति जांचें' : 'Check Rent Status'}</span>
+                      <ArrowRight className="w-2.5 h-2.5 shrink-0" />
+                    </span>
+
+                    <span className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md border border-blue-400/40 bg-gradient-to-r from-blue-700 via-blue-800 to-[#0b1b36] px-2 xl:px-2.5 py-1 xl:py-1.5 text-[7px] sm:text-[7.5px] xl:text-[8.5px] font-bold text-white shadow-sm">
+                      <span>{isHi ? 'ठोस अपशिष्ट प्रबंधन प्रकोष्ठ' : 'Solid Waste Management Cell'}</span>
+                      <ArrowRight className="w-2.5 h-2.5 shrink-0" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
             </div>
             {/* Quick Actions */}
             <div className="pt-4 border-t border-indigo-800/60 flex flex-wrap items-center gap-3">

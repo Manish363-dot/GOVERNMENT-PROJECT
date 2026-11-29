@@ -99,7 +99,7 @@ export class RentalAuthService {
           permissions: admin.permissions,
         },
         env.JWT_SECRET,
-        { expiresIn: '8h' }
+        { expiresIn: '7d' }
       );
 
       return {

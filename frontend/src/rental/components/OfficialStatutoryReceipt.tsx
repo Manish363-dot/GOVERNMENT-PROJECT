@@ -1,7 +1,122 @@
 import React, { useState } from 'react';
 import { Download, Printer, X, FileText } from 'lucide-react';
 import { amountToHindiWords } from '../utils/hindiNumberWords';
-import { useLanguage } from '../context/LanguageContext';
+
+const HI_MONTHS = [
+  'जनवरी',
+  'फ़रवरी',
+  'मार्च',
+  'अप्रैल',
+  'मई',
+  'जून',
+  'जुलाई',
+  'अगस्त',
+  'सितंबर',
+  'अक्टूबर',
+  'नवंबर',
+  'दिसंबर',
+];
+
+const EN_TO_HI_MONTH_MAP: Record<string, string> = {
+  january: 'जनवरी',
+  jan: 'जनवरी',
+  february: 'फ़रवरी',
+  feb: 'फ़रवरी',
+  march: 'मार्च',
+  mar: 'मार्च',
+  april: 'अप्रैल',
+  apr: 'अप्रैल',
+  may: 'मई',
+  june: 'जून',
+  jun: 'जून',
+  july: 'जुलाई',
+  jul: 'जुलाई',
+  august: 'अगस्त',
+  aug: 'अगस्त',
+  september: 'सितंबर',
+  sept: 'सितंबर',
+  sep: 'सितंबर',
+  october: 'अक्टूबर',
+  oct: 'अक्टूबर',
+  november: 'नवंबर',
+  nov: 'नवंबर',
+  december: 'दिसंबर',
+  dec: 'दिसंबर',
+};
+
+/**
+ * Normalizes shop numbers like "SHOP-114" or "Shop 02" -> "114" / "02"
+ */
+const normalizeHindiShopNumber = (raw?: string): string => {
+  if (!raw) return '';
+  return String(raw)
+    .trim()
+    .replace(/^(?:दुकान\s*(?:सं०|संख्या)?\s*|shop\s*[-#:]?\s*)/i, '')
+    .trim();
+};
+
+/**
+ * Normalizes book number like "B-2026/SHOP-114" -> "2026/114" (Pure numeric/Hindi)
+ */
+const normalizeBookNumber = (rawBook?: string, cleanShop?: string): string => {
+  const year = new Date().getFullYear();
+  if (!rawBook) {
+    return `${year}/${cleanShop || '01'}`;
+  }
+  const cleaned = String(rawBook)
+    .trim()
+    .replace(/^B-/i, '')
+    .replace(/SHOP-?/gi, '')
+    .replace(/[A-Za-z]+-?/g, '')
+    .replace(/^\/+|\/+$/g, '');
+  return cleaned || `${year}/${cleanShop || '01'}`;
+};
+
+/**
+ * Strips English prefixes like "BL-SHOP-114-" / "BL-" / trailing hex IDs from bill numbers
+ * e.g. "BL-SHOP-114-2026-11" -> "2026-11"
+ */
+const normalizeBillNumber = (rawBill?: string): string => {
+  if (!rawBill) return '—';
+  let cleaned = String(rawBill).trim();
+  // Remove BL-SHOP-<num>- or BL-<num>- prefix when followed by YYYY-MM
+  cleaned = cleaned.replace(/^BL-(?:SHOP-?)?\d+-?(?=\d{4}-\d{2})/i, '');
+  // Remove any remaining leading English prefix like BL-, MULTI-, SHOP-
+  cleaned = cleaned.replace(/^(?:BL|BILL|SHOP|MULTI|ZPA|ALM|RENT)-?/gi, '');
+  cleaned = cleaned.replace(/^(?:SHOP-?)?\d+-?(?=\d{4}-\d{2})/i, '');
+  // Remove random 4-char alphanumeric assignment suffix after YYYY-MM (e.g. 2026-11-A1B2 -> 2026-11)
+  cleaned = cleaned.replace(/^(\d{4}-\d{2})-[A-Za-z0-9]{4}$/, '$1');
+  // Strip any leftover English letters
+  cleaned = cleaned.replace(/[A-Za-z]+-?/g, '').replace(/^-+|-+$/g, '');
+  return cleaned || '01';
+};
+
+/**
+ * Converts any month string ("November 2026", "Nov 2026", "2026-11", "2026-10, 2026-11") into pure Hindi
+ */
+const toHindiMonthLabel = (rawMonth?: string): string => {
+  if (!rawMonth) return '';
+  return String(rawMonth)
+    .split(',')
+    .map((part) => {
+      const trimmed = part.trim();
+      if (!trimmed) return '';
+      const ymMatch = /^(\d{4})-(\d{1,2})$/.exec(trimmed);
+      if (ymMatch) {
+        const y = ymMatch[1];
+        const mIdx = parseInt(ymMatch[2], 10) - 1;
+        if (mIdx >= 0 && mIdx <= 11) {
+          return `${HI_MONTHS[mIdx]} ${y}`;
+        }
+      }
+      return trimmed.replace(
+        /\b(january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\b/gi,
+        (matched) => EN_TO_HI_MONTH_MAP[matched.toLowerCase()] || matched
+      );
+    })
+    .filter(Boolean)
+    .join(', ');
+};
 
 /**
  * Helper to load an image URL into an HTMLImageElement for canvas rendering
@@ -19,7 +134,6 @@ const loadImage = (src: string): Promise<HTMLImageElement | null> =>
  * Wraps a JPEG Uint8Array into a valid single-page PDF Blob (Zero external dependencies)
  */
 const jpegToPdfBlob = (jpegBytes: Uint8Array, imgWidth: number, imgHeight: number): Blob => {
-  // A4 landscape-ish / statutory slip proportion in PDF points (72 dpi)
   const pdfW = 595.28;
   const pdfH = Math.round((imgHeight / imgWidth) * pdfW * 100) / 100;
 
@@ -103,20 +217,45 @@ interface Props {
 }
 
 export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClose }) => {
-  const { language } = useLanguage();
-  const isHi = language === 'hi';
   const [downloading, setDownloading] = useState(false);
   const amountInWords = amountToHindiWords(data.amount);
-  const formattedDate = data.dateStr || new Date().toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
-  });
+  const formattedDate =
+    data.dateStr ||
+    new Date().toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
 
-  // Extract numeric serial number (e.g. 286480)
+  // Extract numeric serial number (e.g. 286482)
   const rawReceipt = String(data.receiptNumber || '286480');
   const digitsOnly = rawReceipt.replace(/\D/g, '');
   const displayReceiptNumber = digitsOnly.length >= 3 ? digitsOnly.slice(-6) : rawReceipt;
+
+  // Normalized 100% pure Hindi / numeric display fields (removes ALM-RENT-..., SHOP-, BL-SHOP-, English months)
+  const cleanShop = normalizeHindiShopNumber(data.shopNumber);
+  const cleanBookNo = normalizeBookNumber(data.bookNumber, cleanShop);
+  const cleanBillNo = normalizeBillNumber(data.billNumber);
+  const hindiBillingMonth = toHindiMonthLabel(data.billingMonth);
+  const cleanPlace =
+    !data.place || /^almora$/i.test(data.place.trim()) ? 'अल्मोड़ा' : data.place;
+
+  const tenantDisplayLine = `${data.tenantName}${
+    cleanShop
+      ? ` (दुकान सं० ${cleanShop}${data.location ? `, ${data.location}` : ''})`
+      : data.location
+        ? ` (${data.location})`
+        : ''
+  }`;
+
+  const billDisplayLine = `${cleanBillNo}${
+    hindiBillingMonth ? ` (माह: ${hindiBillingMonth})` : ''
+  }`;
+
+  const hasGstBreakdown = Boolean(data.gstAmount && data.gstAmount > 0);
+  const rentHeadLabel = hasGstBreakdown
+    ? `वाणिज्यिक दुकान किराया (₹${Number(data.baseRentAmount || 0).toLocaleString('en-IN')} + 18% जीएसटी ₹${Number(data.gstAmount).toLocaleString('en-IN')})`
+    : 'वाणिज्यिक दुकान किराया';
 
   const handlePrint = () => {
     if (onPrint) {
@@ -191,7 +330,6 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
       ctx.lineTo(W - padX, 146);
       ctx.stroke();
 
-      // Helper to draw label + underlined value
       const drawLine = (x1: number, x2: number, y: number) => {
         ctx.beginPath();
         ctx.moveTo(x1, y);
@@ -204,10 +342,9 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
       ctx.textAlign = 'left';
       ctx.font = `bold 14px ${fontBase}`;
       ctx.fillText('बही संख्या', padX, row1Y);
-      const bookNoStr = data.bookNumber || `B-${new Date().getFullYear()}/${data.shopNumber || '01'}`;
       drawLine(padX + 68, 420, row1Y + 4);
       ctx.textAlign = 'center';
-      ctx.fillText(bookNoStr, (padX + 68 + 420) / 2, row1Y);
+      ctx.fillText(cleanBookNo, (padX + 68 + 420) / 2, row1Y);
 
       ctx.textAlign = 'left';
       ctx.font = `bold 24px monospace`;
@@ -217,7 +354,7 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
       ctx.fillText('रसीद संख्या', 565, row1Y);
       drawLine(642, W - padX, row1Y + 4);
 
-      // 4. Row 2: मांग रजिस्टर संख्या ... से
+      // 4. Row 2: मांग रजिस्टर संख्या [Tenant Name & Shop] से (No ALM-RENT code)
       const row2Y = 218;
       ctx.textAlign = 'left';
       ctx.font = `bold 14px ${fontBase}`;
@@ -225,12 +362,10 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
       ctx.textAlign = 'right';
       ctx.fillText('से', W - padX, row2Y);
 
-      const tenantLine = `${data.demandRegisterNumber ? `${data.demandRegisterNumber}, ` : ''}${data.tenantName}${data.shopNumber ? ` (दुकान सं० ${data.shopNumber}${data.location ? `, ${data.location}` : ''})` : ''
-        }`;
       drawLine(padX + 122, W - padX - 24, row2Y + 4);
       ctx.textAlign = 'left';
       ctx.font = `bold 13.5px ${fontBase}`;
-      ctx.fillText(tenantLine, padX + 128, row2Y, contentW - 160);
+      ctx.fillText(tenantDisplayLine, padX + 128, row2Y, contentW - 156);
 
       // 5. Row 3: __________________ रुपया (शब्दों में)
       const row3Y = 254;
@@ -247,10 +382,9 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
       ctx.font = `bold 14px ${fontBase}`;
       ctx.fillText('बिल संख्या', padX, row4Y);
 
-      const billInfo = `${data.billNumber}${data.billingMonth ? ` (माह: ${data.billingMonth})` : ''}`;
       drawLine(padX + 70, W - padX - 165, row4Y + 4);
       ctx.textAlign = 'center';
-      ctx.fillText(billInfo, (padX + 70 + (W - padX - 165)) / 2, row4Y, contentW - 250);
+      ctx.fillText(billDisplayLine, (padX + 70 + (W - padX - 165)) / 2, row4Y, contentW - 245);
 
       ctx.textAlign = 'right';
       const statusSuffix = data.isFullPayment ? 'के पूर्ण /आंशिक भुगतान' : 'के पूर्ण/ आंशिक भुगतान';
@@ -258,10 +392,6 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
 
       // 7. Row 5: वाणिज्यिक दुकान किराया ... के मद प्राप्त हुआ।
       const row5Y = 326;
-      const hasGstBreakdown = Boolean(data.gstAmount && data.gstAmount > 0);
-      const rentHeadLabel = hasGstBreakdown
-        ? `वाणिज्यिक दुकान किराया (₹${Number(data.baseRentAmount || 0).toLocaleString('en-IN')} + 18% GST ₹${Number(data.gstAmount).toLocaleString('en-IN')})`
-        : 'वाणिज्यिक दुकान किराया (Commercial Shop Rent)';
       ctx.textAlign = 'right';
       ctx.font = `bold 14px ${fontBase}`;
       ctx.fillText('के मद प्राप्त हुआ।', W - padX, row5Y);
@@ -287,7 +417,7 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
       ctx.fillText('स्थान', padX, placeY);
       drawLine(padX + 44, 370, placeY + 4);
       ctx.textAlign = 'center';
-      ctx.fillText(data.place || 'अल्मोड़ा', (padX + 44 + 370) / 2, placeY);
+      ctx.fillText(cleanPlace, (padX + 44 + 370) / 2, placeY);
 
       ctx.textAlign = 'right';
       ctx.fillText('कर समाहर्ता (टैक्स कलेक्टर)', W - padX, placeY + 22);
@@ -324,7 +454,6 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
         596
       );
 
-      // Convert canvas to JPEG bytes and wrap in a real PDF
       const dataUrl = canvas.toDataURL('image/jpeg', 0.98);
       const base64 = dataUrl.split(',')[1];
       const binaryStr = atob(base64);
@@ -351,14 +480,38 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
 
   return (
     <div className="space-y-3">
-      {/* Official Toolbar — Aligned to Receipt Width (Hidden when printing) */}
+      <style>{`
+        @media print {
+          body * {
+            visibility: hidden !important;
+          }
+          #official-statutory-receipt-print,
+          #official-statutory-receipt-print * {
+            visibility: visible !important;
+          }
+          #official-statutory-receipt-print {
+            position: fixed !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 8mm !important;
+            background: #ffffff !important;
+            box-shadow: none !important;
+          }
+          .no-print {
+            display: none !important;
+          }
+        }
+      `}</style>
+
+      {/* Official Toolbar — Pure Hindi (Hidden when printing) */}
       <div className="max-w-2xl mx-auto no-print bg-white border border-slate-300 rounded-lg px-4 py-2.5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 min-w-0">
           <FileText className="w-4 h-4 text-slate-700 shrink-0" />
           <span className="text-xs font-bold text-slate-800 truncate">
-            {isHi
-              ? 'शासकीय किराया रसीद'
-              : 'Official Rent Receipt'}
+            शासकीय किराया रसीद
           </span>
         </div>
 
@@ -370,15 +523,7 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
             className="px-3.5 py-1.5 bg-white hover:bg-slate-50 disabled:opacity-60 text-slate-800 border border-slate-300 rounded-md text-xs font-bold transition shadow-2xs cursor-pointer inline-flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5 text-slate-700" />
-            <span>
-              {downloading
-                ? isHi
-                  ? 'डाउनलोड...'
-                  : 'Downloading...'
-                : isHi
-                  ? 'PDF डाउनलोड'
-                  : 'Download PDF'}
-            </span>
+            <span>{downloading ? 'डाउनलोड हो रहा है...' : 'पीडीएफ डाउनलोड'}</span>
           </button>
 
           <button
@@ -387,27 +532,27 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
             className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white border border-slate-900 rounded-md text-xs font-bold transition shadow-2xs cursor-pointer inline-flex items-center gap-1.5"
           >
             <Printer className="w-3.5 h-3.5" />
-            <span>{isHi ? 'प्रिंट करें' : 'Print Receipt'}</span>
+            <span>प्रिंट करें</span>
           </button>
 
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              title={isHi ? 'बंद करें' : 'Close'}
+              title="बंद करें"
               className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-md text-xs font-bold transition cursor-pointer inline-flex items-center gap-1"
             >
               <X className="w-3.5 h-3.5" />
-              <span>{isHi ? 'बंद करें' : 'Close'}</span>
+              <span>बंद करें</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* ════════ 100% IDENTICAL STATUTORY FORM 5 (NO OUTER BORDER / EXACT PAPER LAYOUT) ════════ */}
+      {/* ════════ 100% PURE HINDI STATUTORY FORM 5 RECEIPT ════════ */}
       <div
         id="official-statutory-receipt-print"
-        className="bg-white text-black p-6 sm:p-10 max-w-2xl mx-auto text-sm print:m-0 print:p-4 print:max-w-none"
+        className="printable-receipt bg-white text-black p-6 sm:p-10 max-w-2xl mx-auto text-sm print:m-0 print:p-4 print:max-w-none"
         style={{
           fontFamily: "'Noto Sans Devanagari', 'Segoe UI', Arial, sans-serif",
           color: '#000000',
@@ -419,7 +564,7 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
         <div className="flex items-center justify-between gap-4">
           <img
             src="/assets/logo1.webp"
-            alt="Emblem of Uttarakhand"
+            alt="उत्तराखण्ड शासन"
             className="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0"
             onError={(e) => {
               (e.target as HTMLElement).style.display = 'none';
@@ -430,9 +575,7 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
             <h1 className="text-lg sm:text-xl font-bold text-black tracking-normal">
               जिला पंचायत/क्षेत्र समिति प्रपत्र संख्या 5
             </h1>
-            <p className="text-sm font-semibold text-black">
-              (नियम 41 देखिये)
-            </p>
+            <p className="text-sm font-semibold text-black">(नियम 41 देखिये)</p>
             <p className="text-xs text-black">
               (&ldquo;डबल साइडेड कार्बन पेपर&rdquo; पर अमिट पेन्सिल से लिखा जायेगा)
             </p>
@@ -440,7 +583,7 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
 
           <img
             src="/assets/logo2.webp"
-            alt="Panchayati Raj Logo"
+            alt="पंचायती राज"
             className="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0"
             onError={(e) => {
               (e.target as HTMLElement).style.display = 'none';
@@ -460,12 +603,12 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
         </div>
         <div className="border-b border-black mb-3"></div>
 
-        {/* 3. Row 1: बही संख्या & 286480 रसीद संख्या */}
+        {/* 3. Row 1: बही संख्या & रसीद संख्या */}
         <div className="flex items-end justify-between text-sm py-1">
           <div className="flex items-baseline gap-2 flex-1">
             <span className="font-bold text-black shrink-0">बही संख्या</span>
             <span className="border-b border-black font-bold text-black px-2 flex-1 min-w-[100px] text-center">
-              {data.bookNumber || `B-${new Date().getFullYear()}/${data.shopNumber || '01'}`}
+              {cleanBookNo}
             </span>
           </div>
 
@@ -481,8 +624,8 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
         {/* 4. Row 2: मांग रजिस्टर संख्या __________________ से */}
         <div className="flex items-baseline gap-2 text-sm py-1.5">
           <span className="font-bold text-black shrink-0">मांग रजिस्टर संख्या</span>
-          <span className="border-b border-black font-bold text-black px-2 flex-1 truncate">
-            {data.demandRegisterNumber ? `${data.demandRegisterNumber}, ` : ''}{data.tenantName} {data.shopNumber ? `(दुकान सं० ${data.shopNumber}${data.location ? `, ${data.location}` : ''})` : ''}
+          <span className="border-b border-black font-bold text-black px-2 flex-1 break-words">
+            {tenantDisplayLine}
           </span>
           <span className="font-bold text-black shrink-0">से</span>
         </div>
@@ -498,13 +641,15 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
         {/* 6. Row 4: बिल संख्या __________________ के पूर्ण/आंशिक भुगतान */}
         <div className="flex items-baseline gap-2 text-sm py-1.5">
           <span className="font-bold text-black shrink-0">बिल संख्या</span>
-          <span className="border-b border-black font-bold text-black font-mono px-2 flex-1 text-center">
-            {data.billNumber} {data.billingMonth ? `(माह: ${data.billingMonth})` : ''}
+          <span className="border-b border-black font-bold text-black px-2 flex-1 text-center">
+            {billDisplayLine}
           </span>
           <span className="font-bold text-black shrink-0 flex items-center gap-1">
             के{' '}
             <span className="font-bold underline">{data.isFullPayment ? 'पूर्ण' : 'आंशिक'}</span>
-            <span className="text-slate-400 line-through text-xs">{data.isFullPayment ? '/आंशिक' : 'पूर्ण/'}</span>{' '}
+            <span className="text-slate-400 line-through text-xs">
+              {data.isFullPayment ? '/आंशिक' : 'पूर्ण/'}
+            </span>{' '}
             भुगतान
           </span>
         </div>
@@ -512,9 +657,7 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
         {/* 7. Row 5: __________________ के मद प्राप्त हुआ। */}
         <div className="flex items-baseline gap-2 text-sm py-1.5">
           <span className="border-b border-black font-bold text-black px-2 flex-1">
-            {data.gstAmount && data.gstAmount > 0
-              ? `वाणिज्यिक दुकान किराया (₹${Number(data.baseRentAmount || 0).toLocaleString('en-IN')} + 18% GST ₹${Number(data.gstAmount).toLocaleString('en-IN')})`
-              : 'वाणिज्यिक दुकान किराया (Commercial Shop Rent)'}
+            {rentHeadLabel}
           </span>
           <span className="font-bold text-black shrink-0">के मद प्राप्त हुआ।</span>
         </div>
@@ -534,7 +677,7 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
               <div className="flex items-baseline gap-2">
                 <span className="font-bold text-black shrink-0">स्थान</span>
                 <span className="border-b border-black font-bold text-black px-2 flex-1 text-center">
-                  {data.place || 'अल्मोड़ा'}
+                  {cleanPlace}
                 </span>
               </div>
 
@@ -545,33 +688,21 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
                 </span>
               </div>
 
-              <div className="pt-3 font-bold text-black text-center">
-                रोकड़िया
-              </div>
+              <div className="pt-3 font-bold text-black text-center">रोकड़िया</div>
             </div>
 
             {/* Right Sub-column (Staggered Signatures as in original receipt) */}
             <div className="space-y-6 text-right font-bold text-black pr-2">
-              <div className="pt-1">
-                मुख्य अधिकारी/खण्ड विकास अधिकारी
-              </div>
-              <div className="pt-2">
-                कर समाहर्ता (टैक्स कलेक्टर)
-              </div>
+              <div className="pt-1">मुख्य अधिकारी/खण्ड विकास अधिकारी</div>
+              <div className="pt-2">कर समाहर्ता (टैक्स कलेक्टर)</div>
             </div>
           </div>
 
           {/* Bottom Signatures Row */}
           <div className="pt-6 flex items-end justify-between text-xs sm:text-sm font-bold text-black">
-            <div className="w-1/4 text-left">
-              लेखाकार
-            </div>
-            <div className="w-2/4 text-center">
-              मांग तथा वसूली का प्रभारी लिपिक
-            </div>
-            <div className="w-1/4 text-right">
-              कर अधिकारी
-            </div>
+            <div className="w-1/4 text-left">लेखाकार</div>
+            <div className="w-2/4 text-center">मांग तथा वसूली का प्रभारी लिपिक</div>
+            <div className="w-1/4 text-right">कर अधिकारी</div>
           </div>
         </div>
 

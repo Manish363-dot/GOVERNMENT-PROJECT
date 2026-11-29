@@ -123,8 +123,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             localStorage.setItem(STORAGE_KEY, JSON.stringify(backendUser));
           } catch {}
         }
-      } catch {
-        // Not logged in or session expired
+      } catch (err: any) {
+        if (err?.status === 401 || err?.status === 403) {
+          setUser(null);
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem('zp_rental_admin_token');
+          } catch {}
+          if (
+            typeof window !== 'undefined' &&
+            window.location.pathname.startsWith('/rental/admin')
+          ) {
+            navigate('/rental/signin?role=admin');
+          }
+        }
       }
     };
 
@@ -146,6 +158,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('zp_rental_admin_token');
       window.dispatchEvent(new Event('rental-auth-change'));
     } catch (e) {
       console.error('Failed to remove auth from localStorage', e);
