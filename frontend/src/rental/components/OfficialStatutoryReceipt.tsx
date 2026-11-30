@@ -507,7 +507,7 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
       `}</style>
 
       {/* Official Toolbar — Pure Hindi (Hidden when printing) */}
-      <div className="max-w-2xl mx-auto no-print bg-white border border-slate-300 rounded-lg px-4 py-2.5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div className="max-w-2xl mx-auto no-print bg-white border border-slate-300 rounded-lg px-3 sm:px-4 py-2.5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex items-center gap-2 min-w-0">
           <FileText className="w-4 h-4 text-slate-700 shrink-0" />
           <span className="text-xs font-bold text-slate-800 truncate">
@@ -515,23 +515,23 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
           </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={handleDownload}
             disabled={downloading}
-            className="px-3.5 py-1.5 bg-white hover:bg-slate-50 disabled:opacity-60 text-slate-800 border border-slate-300 rounded-md text-xs font-bold transition shadow-2xs cursor-pointer inline-flex items-center gap-1.5"
+            className="flex-1 sm:flex-none justify-center px-2.5 sm:px-3.5 py-1.5 bg-white hover:bg-slate-50 disabled:opacity-60 text-slate-800 border border-slate-300 rounded-md text-xs font-bold transition shadow-2xs cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Download className="w-3.5 h-3.5 text-slate-700" />
+            <Download className="w-3.5 h-3.5 text-slate-700 shrink-0" />
             <span>{downloading ? 'डाउनलोड हो रहा है...' : 'पीडीएफ डाउनलोड'}</span>
           </button>
 
           <button
             type="button"
             onClick={handlePrint}
-            className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white border border-slate-900 rounded-md text-xs font-bold transition shadow-2xs cursor-pointer inline-flex items-center gap-1.5"
+            className="flex-1 sm:flex-none justify-center px-2.5 sm:px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white border border-slate-900 rounded-md text-xs font-bold transition shadow-2xs cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Printer className="w-3.5 h-3.5" />
+            <Printer className="w-3.5 h-3.5 shrink-0" />
             <span>प्रिंट करें</span>
           </button>
 
@@ -540,9 +540,9 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
               type="button"
               onClick={onClose}
               title="बंद करें"
-              className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-md text-xs font-bold transition cursor-pointer inline-flex items-center gap-1"
+              className="flex-1 sm:flex-none justify-center px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-md text-xs font-bold transition cursor-pointer inline-flex items-center gap-1 whitespace-nowrap"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3.5 h-3.5 shrink-0" />
               <span>बंद करें</span>
             </button>
           )}
@@ -552,7 +552,7 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
       {/* ════════ 100% PURE HINDI STATUTORY FORM 5 RECEIPT ════════ */}
       <div
         id="official-statutory-receipt-print"
-        className="printable-receipt bg-white text-black p-6 sm:p-10 max-w-2xl mx-auto text-sm print:m-0 print:p-4 print:max-w-none"
+        className="printable-receipt bg-white text-black p-3.5 min-[400px]:p-5 sm:p-10 max-w-2xl mx-auto text-xs sm:text-sm print:m-0 print:p-4 print:max-w-none print:text-sm"
         style={{
           fontFamily: "'Noto Sans Devanagari', 'Segoe UI', Arial, sans-serif",
           color: '#000000',
@@ -561,22 +561,22 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
         }}
       >
         {/* 1. Header (Centered with Left & Right Official Logos) */}
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-2 sm:gap-4 print:gap-4">
           <img
             src="/assets/logo1.webp"
             alt="उत्तराखण्ड शासन"
-            className="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0"
+            className="w-9 h-9 min-[400px]:w-11 min-[400px]:h-11 sm:w-14 sm:h-14 print:w-14 print:h-14 object-contain shrink-0"
             onError={(e) => {
               (e.target as HTMLElement).style.display = 'none';
             }}
           />
 
-          <div className="text-center space-y-0.5 flex-1">
-            <h1 className="text-lg sm:text-xl font-bold text-black tracking-normal">
+          <div className="text-center space-y-0.5 flex-1 min-w-0">
+            <h1 className="text-sm min-[400px]:text-base sm:text-xl print:text-xl font-bold text-black tracking-normal leading-snug">
               जिला पंचायत/क्षेत्र समिति प्रपत्र संख्या 5
             </h1>
-            <p className="text-sm font-semibold text-black">(नियम 41 देखिये)</p>
-            <p className="text-xs text-black">
+            <p className="text-xs sm:text-sm print:text-sm font-semibold text-black">(नियम 41 देखिये)</p>
+            <p className="text-[10.5px] sm:text-xs print:text-xs text-black">
               (&ldquo;डबल साइडेड कार्बन पेपर&rdquo; पर अमिट पेन्सिल से लिखा जायेगा)
             </p>
           </div>
@@ -584,7 +584,7 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
           <img
             src="/assets/logo2.webp"
             alt="पंचायती राज"
-            className="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0"
+            className="w-9 h-9 min-[400px]:w-11 min-[400px]:h-11 sm:w-14 sm:h-14 print:w-14 print:h-14 object-contain shrink-0"
             onError={(e) => {
               (e.target as HTMLElement).style.display = 'none';
             }}
@@ -594,57 +594,59 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
         {/* 2. Parallel Horizontal Lines with Rubber Stamp */}
         <div className="border-t border-black my-2"></div>
         <div className="text-center py-0.5">
-          <div className="text-xs text-black font-semibold">
+          <div className="text-[11px] sm:text-xs print:text-xs text-black font-semibold">
             जिला पंचायत/जिले के नाम सहित क्षेत्र समिति के नाम का रबड़ स्टाम्प
           </div>
-          <div className="text-sm font-bold text-black tracking-wide">
+          <div className="text-xs sm:text-sm print:text-sm font-bold text-black tracking-wide">
             कार्यालय जिला पंचायत अल्मोड़ा (उत्तराखण्ड)
           </div>
         </div>
         <div className="border-b border-black mb-3"></div>
 
         {/* 3. Row 1: बही संख्या & रसीद संख्या */}
-        <div className="flex items-end justify-between text-sm py-1">
-          <div className="flex items-baseline gap-2 flex-1">
+        <div className="flex flex-col min-[520px]:flex-row print:flex-row min-[520px]:items-end print:items-end justify-between gap-2 text-xs sm:text-sm print:text-sm py-1">
+          <div className="flex items-baseline gap-2 flex-1 min-w-0">
             <span className="font-bold text-black shrink-0">बही संख्या</span>
-            <span className="border-b border-black font-bold text-black px-2 flex-1 min-w-[100px] text-center">
+            <span className="border-b border-black font-bold text-black px-2 flex-1 min-w-[60px] sm:min-w-[100px] text-center">
               {cleanBookNo}
             </span>
           </div>
 
-          <div className="flex items-baseline gap-2 pl-4">
-            <span className="font-mono font-bold text-2xl text-black tracking-wider">
+          <div className="flex items-baseline justify-between min-[520px]:justify-end gap-2 min-[520px]:pl-4 print:pl-4">
+            <span className="font-mono font-bold text-xl sm:text-2xl print:text-2xl text-black tracking-wider">
               {displayReceiptNumber}
             </span>
-            <span className="font-bold text-black shrink-0">रसीद संख्या</span>
-            <span className="border-b border-black w-14 inline-block"></span>
+            <div className="flex items-baseline gap-1.5">
+              <span className="font-bold text-black shrink-0">रसीद संख्या</span>
+              <span className="border-b border-black w-10 sm:w-14 inline-block"></span>
+            </div>
           </div>
         </div>
 
         {/* 4. Row 2: मांग रजिस्टर संख्या __________________ से */}
-        <div className="flex items-baseline gap-2 text-sm py-1.5">
+        <div className="flex items-baseline gap-2 text-xs sm:text-sm print:text-sm py-1.5">
           <span className="font-bold text-black shrink-0">मांग रजिस्टर संख्या</span>
-          <span className="border-b border-black font-bold text-black px-2 flex-1 break-words">
+          <span className="border-b border-black font-bold text-black px-2 flex-1 min-w-0 break-words">
             {tenantDisplayLine}
           </span>
           <span className="font-bold text-black shrink-0">से</span>
         </div>
 
         {/* 5. Row 3: __________________ रुपया (शब्दों में) */}
-        <div className="flex items-baseline gap-2 text-sm py-1.5">
-          <span className="border-b border-black font-bold text-black px-2 flex-1">
+        <div className="flex items-baseline gap-2 text-xs sm:text-sm print:text-sm py-1.5">
+          <span className="border-b border-black font-bold text-black px-2 flex-1 min-w-0 break-words">
             {amountInWords}
           </span>
           <span className="font-bold text-black shrink-0">रुपया (शब्दों में)</span>
         </div>
 
         {/* 6. Row 4: बिल संख्या __________________ के पूर्ण/आंशिक भुगतान */}
-        <div className="flex items-baseline gap-2 text-sm py-1.5">
+        <div className="flex flex-wrap sm:flex-nowrap print:flex-nowrap items-baseline gap-x-2 gap-y-1 text-xs sm:text-sm print:text-sm py-1.5">
           <span className="font-bold text-black shrink-0">बिल संख्या</span>
-          <span className="border-b border-black font-bold text-black px-2 flex-1 text-center">
+          <span className="border-b border-black font-bold text-black px-2 flex-1 min-w-[120px] text-center break-words">
             {billDisplayLine}
           </span>
-          <span className="font-bold text-black shrink-0 flex items-center gap-1">
+          <span className="font-bold text-black shrink-0 flex items-center gap-1 ml-auto">
             के{' '}
             <span className="font-bold underline">{data.isFullPayment ? 'पूर्ण' : 'आंशिक'}</span>
             <span className="text-slate-400 line-through text-xs">
@@ -655,20 +657,20 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
         </div>
 
         {/* 7. Row 5: __________________ के मद प्राप्त हुआ। */}
-        <div className="flex items-baseline gap-2 text-sm py-1.5">
-          <span className="border-b border-black font-bold text-black px-2 flex-1">
+        <div className="flex flex-wrap sm:flex-nowrap print:flex-nowrap items-baseline gap-x-2 gap-y-1 text-xs sm:text-sm print:text-sm py-1.5">
+          <span className="border-b border-black font-bold text-black px-2 flex-1 min-w-[140px] break-words">
             {rentHeadLabel}
           </span>
-          <span className="font-bold text-black shrink-0">के मद प्राप्त हुआ।</span>
+          <span className="font-bold text-black shrink-0 ml-auto">के मद प्राप्त हुआ।</span>
         </div>
 
         {/* 8. Lower Section: Amount, Place, Date & Staggered Signatures */}
-        <div className="pt-4 pb-2 text-sm">
-          <div className="grid grid-cols-2 gap-6 items-start">
+        <div className="pt-4 pb-2 text-xs sm:text-sm print:text-sm">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 print:grid-cols-2 gap-4 sm:gap-6 print:gap-6 items-start">
             {/* Left Sub-column */}
             <div className="space-y-3">
               <div className="flex items-baseline gap-2">
-                <span className="border-b border-black font-mono font-bold text-base text-black px-3 flex-1 text-center">
+                <span className="border-b border-black font-mono font-bold text-sm sm:text-base print:text-base text-black px-2 sm:px-3 flex-1 text-center">
                   ₹ {data.amount.toLocaleString('en-IN')}/-
                 </span>
                 <span className="font-bold text-black shrink-0">रुपया</span>
@@ -692,14 +694,14 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
             </div>
 
             {/* Right Sub-column (Staggered Signatures as in original receipt) */}
-            <div className="space-y-6 text-right font-bold text-black pr-2">
+            <div className="space-y-4 sm:space-y-6 text-right font-bold text-black pr-1 sm:pr-2">
               <div className="pt-1">मुख्य अधिकारी/खण्ड विकास अधिकारी</div>
               <div className="pt-2">कर समाहर्ता (टैक्स कलेक्टर)</div>
             </div>
           </div>
 
           {/* Bottom Signatures Row */}
-          <div className="pt-6 flex items-end justify-between text-xs sm:text-sm font-bold text-black">
+          <div className="pt-6 flex items-end justify-between gap-2 text-[11px] sm:text-sm print:text-sm font-bold text-black">
             <div className="w-1/4 text-left">लेखाकार</div>
             <div className="w-2/4 text-center">मांग तथा वसूली का प्रभारी लिपिक</div>
             <div className="w-1/4 text-right">कर अधिकारी</div>

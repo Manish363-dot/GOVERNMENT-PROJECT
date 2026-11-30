@@ -46,10 +46,10 @@ export const NoticesSection: React.FC = () => {
   };
 
   return (
-    <section id="notices" className="py-14 sm:py-20 bg-white border-b border-slate-200 scroll-mt-20">
+    <section id="notices" className="py-10 sm:py-20 bg-white border-b border-slate-200 scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="pt-2 sm:pt-4 mb-8 sm:mb-10">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight font-poppins">
+        <div className="pt-2 sm:pt-4 mb-6 sm:mb-10">
+          <h2 className="text-xl min-[375px]:text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug font-poppins">
             {t.notices.title}
           </h2>
           <div className="h-1 w-20 bg-emerald-400 rounded-full mt-3 mb-4" />
@@ -73,15 +73,15 @@ export const NoticesSection: React.FC = () => {
             notices.map((item) => (
               <div
                 key={item.id}
-                className="bg-slate-50 hover:bg-slate-100/80 rounded-xl p-4 sm:p-5 border border-slate-200 transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                className="bg-slate-50 hover:bg-slate-100/80 rounded-xl p-4 sm:p-5 border border-slate-200 transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 sm:gap-4"
               >
-                <div className="space-y-1.5 flex-1 min-w-0">
+                <div className="space-y-1.5 flex-1 min-w-0 w-full">
                   <div className="inline-flex items-center gap-1.5 text-slate-500 text-xs font-medium">
-                    <Calendar className="w-3.5 h-3.5" />
+                    <Calendar className="w-3.5 h-3.5 shrink-0" />
                     <span>{formatNoticeDate(item.publishedAt)}</span>
                   </div>
 
-                  <p className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed whitespace-pre-line break-words">
+                  <p className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]">
                     {item.message || item.title}
                   </p>
                 </div>
@@ -92,7 +92,7 @@ export const NoticesSection: React.FC = () => {
                       href={item.attachmentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 text-[#0b1b36] border border-slate-300 font-semibold px-3.5 py-2 rounded-lg text-xs shadow-xs transition"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 text-[#0b1b36] border border-slate-300 font-semibold px-3.5 py-2.5 sm:py-2 rounded-lg text-xs shadow-xs transition"
                     >
                       <Paperclip className="w-3.5 h-3.5 text-[#0B3B60]" />
                       <span>{isHi ? 'संलग्न फ़ाइल देखें' : 'Attachment'}</span>

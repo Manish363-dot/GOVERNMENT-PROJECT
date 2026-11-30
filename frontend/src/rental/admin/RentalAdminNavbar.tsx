@@ -38,15 +38,15 @@ export const RentalAdminNavbar: React.FC<RentalAdminNavbarProps> = ({
           Sticky Header - Official Government Strip
       ──────────────────────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-30 w-full select-none flex flex-col shadow-xs">
-        <div className="bg-navy-900 text-slate-200 text-[11px] py-1.5 px-4 sm:px-6 border-b border-navy-800 shadow-sm">
-          <div className="max-w-[1700px] mx-auto flex items-center justify-between">
-            {/* Left: State Badge & Department (Mobile-only drawer toggle) */}
-            <div className="flex items-center gap-2 font-medium">
+        <div className="bg-navy-900 text-slate-200 text-[11px] py-1.5 px-2.5 sm:px-4 lg:px-6 border-b border-navy-800 shadow-sm">
+          <div className="max-w-[1700px] mx-auto flex items-center justify-between gap-2">
+            {/* Left: State Badge & Department (Drawer toggle on <lg) */}
+            <div className="flex items-center gap-1.5 sm:gap-2 font-medium min-w-0">
               {showMobileToggle && (
                 <button
                   type="button"
                   onClick={onMobileMenuToggle}
-                  className="md:hidden p-1 rounded hover:bg-navy-800 text-slate-300 mr-1 cursor-pointer"
+                  className="lg:hidden p-1 rounded hover:bg-navy-800 text-slate-300 mr-0.5 shrink-0 cursor-pointer"
                   title={isHi ? 'मेनू' : 'Menu'}
                 >
                   <Menu className="w-4 h-4 text-amber-400" />
@@ -56,18 +56,18 @@ export const RentalAdminNavbar: React.FC<RentalAdminNavbarProps> = ({
                 <button
                   type="button"
                   onClick={onDesktopSidebarExpand}
-                  className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-navy-800 hover:bg-navy-700 text-amber-300 border border-amber-400/40 text-[11px] font-bold transition cursor-pointer mr-1"
+                  className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-navy-800 hover:bg-navy-700 text-amber-300 border border-amber-400/40 text-[11px] font-bold transition cursor-pointer mr-1 shrink-0"
                   title={isHi ? 'साइडबार खोलें' : 'Open Menu'}
                 >
                   <PanelLeftOpen className="w-3.5 h-3.5 text-amber-400" />
                   <span>{isHi ? 'मेनू खोलें' : 'Open Menu'}</span>
                 </button>
               )}
-              <span className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded bg-ukgreen-900/60 text-emerald-300 text-[10px] font-semibold tracking-wide uppercase border border-emerald-700/40">
+              <span className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded bg-ukgreen-900/60 text-emerald-300 text-[10px] font-semibold tracking-wide uppercase border border-emerald-700/40 whitespace-nowrap truncate max-w-[130px] min-[380px]:max-w-none">
                 {t('nav.govBadgeHi', 'उत्तराखण्ड शासन')}
               </span>
-              <span className="hidden md:inline text-slate-300">|</span>
-              <span className="hidden sm:inline text-slate-300 font-semibold">
+              <span className="hidden xl:inline text-slate-300">|</span>
+              <span className="hidden sm:inline text-slate-300 font-semibold truncate">
                 {!showPortalSwitch
                   ? isHi
                     ? 'एडमिन पैनल (Admin Panel)'
@@ -79,15 +79,15 @@ export const RentalAdminNavbar: React.FC<RentalAdminNavbarProps> = ({
             </div>
 
             {/* Right: Switch Portal + Language Switcher + Logout Button */}
-            <div className="flex items-center gap-2.5 text-slate-300">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 text-slate-300 shrink-0">
               {showPortalSwitch && (
                 <Link
                   to="/portal-select"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-navy-800/80 hover:bg-navy-700 text-amber-300 border border-slate-700/70 text-[11px] font-bold transition"
+                  className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-md bg-navy-800/80 hover:bg-navy-700 text-amber-300 border border-slate-700/70 text-[11px] font-bold transition whitespace-nowrap"
                   title={isHi ? 'पोर्टल चुनें (SWM / Rental)' : 'Switch Portal (SWM / Rental)'}
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">
+                  <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden md:inline">
                     {isHi ? 'पोर्टल बदलें' : 'Switch Portal'}
                   </span>
                 </Link>
@@ -96,11 +96,11 @@ export const RentalAdminNavbar: React.FC<RentalAdminNavbarProps> = ({
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-red-900/70 hover:bg-red-800 text-red-100 border border-red-700/70 text-[11px] font-bold transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1 rounded-md bg-red-900/70 hover:bg-red-800 text-red-100 border border-red-700/70 text-[11px] font-bold transition cursor-pointer whitespace-nowrap"
                   title={isHi ? 'लॉगआउट' : 'Logout'}
                 >
-                  <LogOut className="w-3.5 h-3.5 text-red-300" />
-                  <span>{isHi ? 'लॉगआउट' : 'Logout'}</span>
+                  <LogOut className="w-3.5 h-3.5 text-red-300 shrink-0" />
+                  <span className="hidden min-[400px]:inline">{isHi ? 'लॉगआउट' : 'Logout'}</span>
                 </button>
               )}
               <LanguageSwitcher />

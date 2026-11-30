@@ -28,18 +28,18 @@ export const AvailableShopsSection: React.FC = () => {
   return (
     <section
       id="available-shops"
-      className="py-14 sm:py-20 bg-white border-b border-slate-200 scroll-mt-20"
+      className="py-10 sm:py-20 bg-white border-b border-slate-200 scroll-mt-20"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="pt-2 sm:pt-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight font-poppins">
+              <h2 className="text-xl min-[375px]:text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug font-poppins">
                 {isHi
                   ? 'आवंटन हेतु उपलब्ध दुकानें एवं परिसर'
                   : 'Available Commercial Shops for Allotment'}
               </h2>
-              <div className="h-1 w-20 bg-emerald-400 rounded-full mt-3 mb-6" />
+              <div className="h-1 w-20 bg-emerald-400 rounded-full mt-3 mb-3 sm:mb-6" />
             </div>
 
             {availableCount !== null && (
@@ -51,7 +51,7 @@ export const AvailableShopsSection: React.FC = () => {
             )}
           </div>
 
-          <div className="bg-slate-50/70 rounded-2xl border border-slate-200/90 p-6 sm:p-8 text-slate-700 text-sm sm:text-base leading-relaxed space-y-4">
+          <div className="bg-slate-50/70 rounded-2xl border border-slate-200/90 p-4 min-[380px]:p-5 sm:p-8 text-slate-700 text-sm sm:text-base leading-relaxed space-y-4">
             {isHi ? (
               <>
                 <p>
@@ -81,14 +81,14 @@ export const AvailableShopsSection: React.FC = () => {
             <div className="pt-2">
               <Link
                 to="/rental/available-shops"
-                className="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-[#0B3B60] hover:bg-slate-900 text-white text-sm font-bold shadow-sm transition group"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-4 sm:px-6 py-3 rounded-xl bg-[#0B3B60] hover:bg-slate-900 text-white text-xs min-[375px]:text-sm font-bold shadow-sm transition group"
               >
                 <span>
                   {isHi
                     ? 'उपलब्ध दुकानों की संपूर्ण सूची देखें'
                     : 'View Available Shops Directory'}
                 </span>
-                <ArrowRight className="w-4 h-4 text-amber-300 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-4 h-4 shrink-0 text-amber-300 group-hover:translate-x-1 transition-transform" />
               </Link>
             </div>
           </div>

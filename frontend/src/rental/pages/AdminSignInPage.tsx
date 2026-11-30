@@ -126,7 +126,7 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 font-sans">
+    <div className="min-h-screen flex flex-col bg-slate-50 w-full overflow-x-clip font-sans">
       {/* 🏛️ Official Panoramic Top Header Banner */}
       <div className="bg-[#faf8f5] border-b border-slate-200">
         <TopBarLogos variant="public" />
@@ -136,7 +136,7 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
       <div className="uk-tricolor-line" />
 
       {/* Floating Warning Banner (Matches SWM Portal) */}
-      <div className="bg-red-600 text-white text-sm font-medium py-1.5 overflow-hidden w-full flex shadow-xs">
+      <div className="bg-red-600 text-white text-xs sm:text-sm font-medium py-1.5 overflow-hidden w-full flex shadow-xs">
         <style>{`
           @keyframes scroll-text-rental {
             0% { transform: translateX(0); }
@@ -165,7 +165,7 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
         <div className="w-full max-w-[960px] grid lg:grid-cols-5 gap-0 items-stretch bg-white shadow-2xl rounded-2xl overflow-hidden border border-slate-300">
           
           {/* 🟦 Left Side: Context / Official Branding Sidebar */}
-          <div className="hidden lg:flex flex-col justify-between bg-navy-900 text-white p-8 xl:p-10 col-span-2 relative overflow-hidden">
+          <div className="hidden lg:flex flex-col justify-between bg-navy-900 text-white p-8 xl:p-10 lg:col-span-2 relative overflow-hidden">
             {/* Background Image with Fade (Matches SWM Portal) */}
             <div
               className="absolute inset-0 bg-cover bg-center opacity-40 scale-105 pointer-events-none"
@@ -200,26 +200,29 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
           </div>
 
           {/* 📝 Right Side: Login Form */}
-          <div className="p-6 sm:p-10 lg:p-12 col-span-3 flex flex-col justify-center relative bg-white">
+          <div className="p-4 min-[380px]:p-6 sm:p-10 lg:p-12 lg:col-span-3 flex flex-col justify-center relative bg-white">
             
             {/* Top Navigation Row: Link back to main public site */}
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-5 sm:mb-6">
               <a
                 href={PUBLIC_WEBSITE_URL}
                 className="text-slate-500 hover:text-[#0b1b36] flex items-center gap-1.5 text-xs sm:text-sm font-bold transition-colors"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft className="w-4 h-4 shrink-0" />
                 <span>{isHi ? 'सार्वजनिक पोर्टल' : 'Public Portal'}</span>
               </a>
             </div>
 
             {/* Heading */}
-            <div className="mb-6">
-              <div className="flex items-center gap-2 mb-1.5">
+            <div className="mb-5 sm:mb-6">
+              <div className="flex items-center gap-2 mb-1">
                 <h2 className="text-xl sm:text-2xl font-extrabold text-[#0b1b36] tracking-tight">
                   {isHi ? 'अधिकारी लॉगिन' : 'Admin Login'}
                 </h2>
               </div>
+              <p className="lg:hidden text-xs font-semibold text-slate-500">
+                {isHi ? 'जिला पंचायत अल्मोड़ा • वाणिज्यिक परिसंपत्ति एवं किराया प्रकोष्ठ' : 'Zila Panchayat Almora • Commercial Asset & Rental Cell'}
+              </p>
             </div>
 
             {/* Alert / Error / Success Message */}
@@ -251,7 +254,7 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
                   <div className="absolute left-3 flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-600 select-none pointer-events-none">
                     <span>🇮🇳</span>
                     <span>+91</span>
-                    <span className="text-slate-300 ml-1">|</span>
+                    <span className="text-slate-300">|</span>
                   </div>
                   <input
                     id="login-identifier"
@@ -261,7 +264,7 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
                     placeholder="987654XYZ"
                     value={identifier}
                     onChange={handleMobileChange}
-                    className="w-full pl-20 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm font-semibold tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0b1b36] focus:bg-white transition-all"
+                    className="w-full pl-[5.5rem] pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-base sm:text-sm font-semibold tracking-wider text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0b1b36] focus:bg-white transition-all"
                     required
                   />
                   {identifier.length === 10 && /^[6-9]\d{9}$/.test(identifier) && (
@@ -290,13 +293,13 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
                     }
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0b1b36] focus:bg-white pr-10 transition-all"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0b1b36] focus:bg-white pr-11 transition-all"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#0b1b36] transition-colors cursor-pointer"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-[#0b1b36] transition-colors cursor-pointer"
                     aria-label="Toggle password visibility"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

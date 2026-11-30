@@ -431,7 +431,7 @@ export const TenantProfilePage: React.FC = () => {
     >
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Top Header Navigation & Action Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
           <button
             type="button"
             onClick={() => navigate('/rental/admin/tenants')}
@@ -488,7 +488,7 @@ export const TenantProfilePage: React.FC = () => {
         {!isEditMode ? (
           <div className="space-y-6">
             {/* Tenant Overview Banner */}
-            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
               {tenant.profile_photo_url ? (
                 <div
                   className="relative group cursor-pointer shrink-0"
@@ -515,23 +515,23 @@ export const TenantProfilePage: React.FC = () => {
                 </div>
               )}
 
-              <div className="flex-1 text-center sm:text-left min-w-0">
-                <h1 className="text-xl sm:text-2xl font-extrabold text-navy-950 truncate">
+              <div className="flex-1 w-full text-center sm:text-left min-w-0">
+                <h1 className="text-lg sm:text-2xl font-extrabold text-navy-950 break-words">
                   {tenant.full_name || tenant.fullName}
                 </h1>
 
-                <div className="text-xs text-slate-500 mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                <div className="text-xs text-slate-500 mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1.5">
                   <span className="flex items-center gap-1 font-mono">
-                    <Phone className="w-3.5 h-3.5 text-slate-400" />
+                    <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     {tenant.mobile}
                   </span>
                   {tenant.email && (
-                    <span className="flex items-center gap-1">
-                      <Mail className="w-3.5 h-3.5 text-slate-400" />
+                    <span className="flex items-center gap-1 break-all">
+                      <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                       {tenant.email}
                     </span>
                   )}
-                  <span>•</span>
+                  <span className="hidden sm:inline">•</span>
                   <span>
                     कुल बकाया:{' '}
                     <strong className="text-rose-600 font-bold">
@@ -543,25 +543,25 @@ export const TenantProfilePage: React.FC = () => {
             </div>
 
             {/* Official Assigned Property */}
-            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs">
               <h2 className="text-sm font-extrabold uppercase tracking-wider text-navy-950 mb-4 flex items-center gap-2">
                 <span>{isHi ? 'आवंटित दुकान / संपत्ति विवरण' : 'Allocated Commercial Shop / Asset'}</span>
               </h2>
 
               {activeAssignment?.property ? (
-                <div className="space-y-4 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
+                <div className="space-y-4 bg-slate-50 p-3.5 sm:p-5 rounded-xl border border-slate-200">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="min-w-0">
                       <span className="text-xs text-slate-500 font-medium block">{isHi ? 'दुकान संख्या:' : 'Shop Number:'}</span>
-                      <span className="text-sm font-extrabold text-navy-950 font-mono inline-block bg-blue-50 text-blue-800 border border-blue-200 px-2 py-0.5 rounded mt-0.5">
+                      <span className="text-sm font-extrabold text-navy-950 font-mono inline-block bg-blue-50 text-blue-800 border border-blue-200 px-2 py-0.5 rounded mt-0.5 break-all">
                         {activeAssignment.property.property_number || activeAssignment.property.property_id}
                       </span>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-xs text-slate-500 font-medium block">{isHi ? 'बाजार / स्थान:' : 'Market Location:'}</span>
-                      <span className="text-sm font-bold text-slate-800 block mt-0.5">{activeAssignment.property.location}</span>
+                      <span className="text-sm font-bold text-slate-800 block mt-0.5 break-words">{activeAssignment.property.location}</span>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-xs text-slate-500 font-medium block">{isHi ? 'मासिक किराया दर:' : 'Monthly Rent:'}</span>
                       <span className="text-sm font-extrabold text-emerald-700 block mt-0.5">
                         ₹{Number(activeAssignment.monthly_rent || activeAssignment.property.base_monthly_rent || 0).toLocaleString('en-IN')}/माह
@@ -608,42 +608,42 @@ export const TenantProfilePage: React.FC = () => {
             </div>
 
             {/* Address & Identity Information */}
-            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs">
               <h2 className="text-sm font-extrabold uppercase tracking-wider text-navy-950 mb-4 flex items-center gap-2">
                 <span>{isHi ? 'पता एवं पहचान विवरण' : 'Address & Identification'}</span>
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs mb-4">
-                <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                <div className="p-3.5 sm:p-4 bg-slate-50 rounded-xl border border-slate-100 min-w-0">
                   <span className="text-slate-500 block font-semibold mb-1">{isHi ? 'स्थायी पता:' : 'Permanent Address:'}</span>
-                  <span className="font-bold text-slate-900 leading-relaxed block">{tenant.permanent_address || tenant.permanentAddress || '—'}</span>
+                  <span className="font-bold text-slate-900 leading-relaxed block break-words">{tenant.permanent_address || tenant.permanentAddress || '—'}</span>
                 </div>
-                <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                <div className="p-3.5 sm:p-4 bg-slate-50 rounded-xl border border-slate-100 min-w-0">
                   <span className="text-slate-500 block font-semibold mb-1">{isHi ? 'वर्तमान पता:' : 'Current Address:'}</span>
-                  <span className="font-bold text-slate-900 leading-relaxed block">
+                  <span className="font-bold text-slate-900 leading-relaxed block break-words">
                     {tenant.current_address || tenant.currentAddress || tenant.permanent_address || '—'}
                   </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 min-w-0">
                   <span className="text-slate-500 block font-semibold">{isHi ? 'आधार संख्या:': 'Aadhaar Number:'}</span>
-                  <span className="font-mono font-bold text-slate-900 text-sm mt-0.5 block">{tenant.aadhaar_masked || 'XXXX-XXXX-****'}</span>
+                  <span className="font-mono font-bold text-slate-900 text-sm mt-0.5 block break-all">{tenant.aadhaar_masked || 'XXXX-XXXX-****'}</span>
                 </div>
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 min-w-0">
                   <span className="text-slate-500 block font-semibold">{isHi ? 'पैन संख्या:' : 'PAN Number:'}</span>
-                  <span className="font-mono font-bold text-slate-900 text-sm mt-0.5 block">{tenant.pan_masked || 'XXXXX****X'}</span>
+                  <span className="font-mono font-bold text-slate-900 text-sm mt-0.5 block break-all">{tenant.pan_masked || 'XXXXX****X'}</span>
                 </div>
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 min-w-0">
                   <span className="text-slate-500 block font-semibold">GSTIN:</span>
-                  <span className="font-mono font-bold text-slate-900 text-sm mt-0.5 block">{tenant.gst_number || 'N/A'}</span>
+                  <span className="font-mono font-bold text-slate-900 text-sm mt-0.5 block break-all">{tenant.gst_number || 'N/A'}</span>
                 </div>
               </div>
             </div>
 
             {/* Uploaded Verification Documents */}
-            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs">
               <h2 className="text-sm font-extrabold uppercase tracking-wider text-navy-950 mb-4 flex items-center gap-2">
                 <span>{isHi ? 'अपलोड किए गए पहचान व अनुबंध दस्तावेज़' : 'Uploaded Verification Documents'}</span>
               </h2>
@@ -698,14 +698,14 @@ export const TenantProfilePage: React.FC = () => {
           /* ── 2. FULL EDITABLE PROFILE FORM (EDIT MODE) ── */
           <form onSubmit={handleSaveProfile} className="space-y-6">
             {/* Section 1: Basic & Personal Info */}
-            <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-              <h4 className="text-xs font-black uppercase text-navy-950  flex items-center gap-2">
+            <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+              <h4 className="text-xs font-black uppercase text-navy-950 flex items-center gap-2">
                 <span>{isHi ? '1. व्यक्तिगत विवरण' : '1. Personal Details'}</span>
               </h4>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {/* Full Name with Hindi Transliteration */}
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-xs font-bold text-slate-700">
                       {isHi ? 'पूरा नाम' : 'Full Name'}
@@ -776,7 +776,7 @@ export const TenantProfilePage: React.FC = () => {
             </div>
 
             {/* Section 2: Address Information */}
-            <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+            <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
               <h4 className="text-xs font-black uppercase text-navy-950 flex items-center gap-2">
                 <span>{isHi ? '2. पता विवरण' : '2. Address Details'}</span>
               </h4>
@@ -846,16 +846,16 @@ export const TenantProfilePage: React.FC = () => {
             </div>
 
             {/* Section 3: Identity & Tax Details */}
-            <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+            <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
               <h4 className="text-xs font-black uppercase text-navy-950 flex items-center gap-2">
               
                 <span>{isHi ? '3. पहचान एवं कर विवरण' : '3. Identity & Tax Details'}</span>
               </h4>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {/* Aadhaar Number */}
-                <div>
-                  <div className="flex items-center justify-between mb-1">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
                     <label className="text-xs font-bold text-slate-700">
                       {isHi ? 'आधार संख्या' : 'Aadhaar Number'}
                     </label>
@@ -879,8 +879,8 @@ export const TenantProfilePage: React.FC = () => {
                 </div>
 
                 {/* PAN Number */}
-                <div>
-                  <div className="flex items-center justify-between mb-1">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
                     <label className="text-xs font-bold text-slate-700">
                       {isHi ? 'पैन संख्या' : 'PAN Number'}
                     </label>
@@ -904,7 +904,7 @@ export const TenantProfilePage: React.FC = () => {
                 </div>
 
                 {/* GST Number */}
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-xs font-bold text-slate-700">
                       {isHi ? 'जीएसटी नंबर' : 'GST Number'} <span className="text-slate-400 font-normal">({isHi ? 'वैकल्पिक' : 'Optional'})</span>
@@ -928,21 +928,21 @@ export const TenantProfilePage: React.FC = () => {
             </div>
 
             {/* Section 4: Shop Allotment & Monthly Rent */}
-            <div className="bg-amber-50/60 p-5 sm:p-6 rounded-2xl border border-amber-200 shadow-xs space-y-4">
+            <div className="bg-amber-50/60 p-4 sm:p-6 rounded-2xl border border-amber-200 shadow-xs space-y-4">
               <h4 className="text-xs font-black uppercase text-amber-950 flex items-center gap-2">
                 <span>{isHi ? '4. दुकान आवंटन एवं मासिक किराया' : '4. Shop Allotment & Rent'}</span>
               </h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Property / Shop Selector */}
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     {isHi ? 'आवंटित दुकान / संपत्ति' : 'Allocated Shop / Property'}
                   </label>
                   <select
                     value={editFormData.propertyId}
                     onChange={(e) => handlePropertyChange(e.target.value)}
-                    className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white rounded-xl border border-amber-300 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 font-bold text-slate-900"
+                    className="w-full min-w-0 max-w-full truncate px-3.5 py-2 text-xs sm:text-sm bg-white rounded-xl border border-amber-300 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 font-bold text-slate-900"
                   >
                     <option value="">{isHi ? '-- कोई दुकान आवंटित नहीं --' : '-- No Shop Allocated --'}</option>
 
@@ -974,7 +974,7 @@ export const TenantProfilePage: React.FC = () => {
                 </div>
 
                 {/* Monthly Rent */}
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     {isHi ? 'मासिक किराया (₹)' : 'Monthly Rent (₹)'}
                   </label>
@@ -985,14 +985,14 @@ export const TenantProfilePage: React.FC = () => {
                       min="0"
                       value={editFormData.monthlyRent}
                       onChange={(e) => setEditFormData({ ...editFormData, monthlyRent: e.target.value })}
-                      className="w-full pl-8 pr-3.5 py-2 text-xs sm:text-sm bg-white rounded-xl border border-amber-300 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 font-extrabold text-slate-900"
+                      className="w-full min-w-0 pl-8 pr-3.5 py-2 text-xs sm:text-sm bg-white rounded-xl border border-amber-300 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 font-extrabold text-slate-900"
                       placeholder="e.g. 2500"
                     />
                   </div>
                 </div>
 
                 {/* Shop Allotment Date (From) */}
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     {isHi ? 'दुकान आवंटन तिथि' : 'Shop Allotment Date'}
                   </label>
@@ -1000,12 +1000,12 @@ export const TenantProfilePage: React.FC = () => {
                     type="date"
                     value={editFormData.allotmentDate}
                     onChange={(e) => setEditFormData({ ...editFormData, allotmentDate: e.target.value })}
-                    className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white rounded-xl border border-amber-300 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 font-semibold text-slate-900"
+                    className="w-full min-w-0 max-w-full px-3.5 py-2 text-xs sm:text-sm bg-white rounded-xl border border-amber-300 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 font-semibold text-slate-900"
                   />
                 </div>
 
                 {/* Shop Allotment End Date (Until) */}
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-xs font-bold text-slate-700">
                       {isHi ? 'समाप्ति तिथि' : 'End Date'}
@@ -1025,7 +1025,7 @@ export const TenantProfilePage: React.FC = () => {
                     min={editFormData.allotmentDate || undefined}
                     value={editFormData.leaseEndDate}
                     onChange={(e) => setEditFormData({ ...editFormData, leaseEndDate: e.target.value })}
-                    className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white rounded-xl border border-amber-300 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 font-semibold text-slate-900"
+                    className="w-full min-w-0 max-w-full px-3.5 py-2 text-xs sm:text-sm bg-white rounded-xl border border-amber-300 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 font-semibold text-slate-900"
                   />
                   <p className="text-[10px] text-amber-700 font-medium mt-1">
                     {isHi ? 'खाली छोड़ने पर अनिश्चितकालीन माना जाएगा।' : 'Leave empty if open-ended.'}
@@ -1035,25 +1035,25 @@ export const TenantProfilePage: React.FC = () => {
             </div>
 
             {/* Section 5: Documents & File Vault */}
-            <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+            <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-black uppercase text-navy-950 flex items-center gap-2">
                   <span>{isHi ? '5. दस्तावेज बदलें या नया अपलोड करें' : '5. Documents Vault & Updates'}</span>
                 </h4>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                 {/* Profile Photo (Any Image -> Auto WebP, max 5MB) */}
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col justify-between">
-                  <div>
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col justify-between min-w-0 overflow-hidden">
+                  <div className="min-w-0">
                     <label className="block text-[11px] font-bold text-slate-700 mb-0.5">
                       {isHi ? 'प्रोफ़ाइल फोटो' : 'Profile Photo'}
                     </label>
-                   <p className="text-[10px] text-slate-500 mb-1.5">
+                    <p className="text-[10px] text-slate-500 mb-1.5">
                       {isHi ? 'अधिकतम 5 MB' : 'Max 5 MB'}
                     </p>
                     {editFormData.profilePhotoFile && (
-                      <div className="mb-2 flex items-center gap-2 p-1.5 bg-white rounded border border-slate-200">
+                      <div className="mb-2 flex items-center gap-2 p-1.5 bg-white rounded border border-slate-200 min-w-0">
                         {profilePhotoPreview && (
                           <img
                             src={profilePhotoPreview}
@@ -1061,7 +1061,7 @@ export const TenantProfilePage: React.FC = () => {
                             className="w-10 h-10 rounded object-cover border border-slate-300 shrink-0"
                           />
                         )}
-                        <div className="text-[10px] truncate flex-1">
+                        <div className="text-[10px] min-w-0 flex-1">
                           <p className="font-semibold text-slate-800 truncate">{editFormData.profilePhotoFile.name}</p>
                           <div className="flex items-center justify-between text-slate-500 mt-0.5">
                             <span>{formatFileSize(editFormData.profilePhotoFile.size)}</span>
@@ -1084,13 +1084,13 @@ export const TenantProfilePage: React.FC = () => {
                     type="file"
                     accept="image/*,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp"
                     onChange={(e) => handleImageFileChange('profilePhotoFile', e)}
-                    className="w-full text-[11px] file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[10px] file:font-bold file:bg-navy-50 file:text-navy-700 hover:file:bg-navy-100 cursor-pointer"
+                    className="w-full min-w-0 max-w-full text-[11px] file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[10px] file:font-bold file:bg-navy-50 file:text-navy-700 hover:file:bg-navy-100 cursor-pointer"
                   />
                 </div>
 
                 {/* Shop Photo (Any Image -> Auto WebP, max 5MB) */}
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col justify-between">
-                  <div>
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col justify-between min-w-0 overflow-hidden">
+                  <div className="min-w-0">
                     <label className="block text-[11px] font-bold text-slate-700 mb-0.5">
                       {isHi ? 'दुकान की फोटो' : 'Shop Photo'}
                     </label>
@@ -1098,7 +1098,7 @@ export const TenantProfilePage: React.FC = () => {
                       {isHi ? 'अधिकतम 5 MB' : 'Max 5 MB'}
                     </p>
                     {editFormData.shopPhotoFile && (
-                      <div className="mb-2 flex items-center gap-2 p-1.5 bg-white rounded border border-slate-200">
+                      <div className="mb-2 flex items-center gap-2 p-1.5 bg-white rounded border border-slate-200 min-w-0">
                         {shopPhotoPreview && (
                           <img
                             src={shopPhotoPreview}
@@ -1106,7 +1106,7 @@ export const TenantProfilePage: React.FC = () => {
                             className="w-10 h-10 rounded object-cover border border-slate-300 shrink-0"
                           />
                         )}
-                        <div className="text-[10px] truncate flex-1">
+                        <div className="text-[10px] min-w-0 flex-1">
                           <p className="font-semibold text-slate-800 truncate">{editFormData.shopPhotoFile.name}</p>
                           <div className="flex items-center justify-between text-slate-500 mt-0.5">
                             <span>{formatFileSize(editFormData.shopPhotoFile.size)}</span>
@@ -1129,13 +1129,13 @@ export const TenantProfilePage: React.FC = () => {
                     type="file"
                     accept="image/*,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp"
                     onChange={(e) => handleImageFileChange('shopPhotoFile', e)}
-                    className="w-full text-[11px] file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[10px] file:font-bold file:bg-navy-50 file:text-navy-700 hover:file:bg-navy-100 cursor-pointer"
+                    className="w-full min-w-0 max-w-full text-[11px] file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[10px] file:font-bold file:bg-navy-50 file:text-navy-700 hover:file:bg-navy-100 cursor-pointer"
                   />
                 </div>
 
                 {/* Aadhaar Card (ONLY PDF <= 2MB) */}
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col justify-between">
-                  <div>
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col justify-between min-w-0 overflow-hidden">
+                  <div className="min-w-0">
                     <label className="block text-[11px] font-bold text-slate-700 mb-0.5">
                       {isHi ? 'आधार कार्ड' : 'Aadhaar Card'}
                     </label>
@@ -1143,7 +1143,7 @@ export const TenantProfilePage: React.FC = () => {
                       {isHi ? 'केवल PDF फ़ाइल (अधिकतम 2 MB)' : 'PDF only (Max 2 MB)'}
                     </p>
                     {editFormData.aadhaarFile && (
-                      <div className="mb-2 p-1.5 bg-white rounded border border-slate-200 text-[10px]">
+                      <div className="mb-2 p-1.5 bg-white rounded border border-slate-200 text-[10px] min-w-0">
                         <p className="font-semibold text-slate-800 truncate">{editFormData.aadhaarFile.name}</p>
                         <div className="flex items-center justify-between text-slate-500 mt-0.5">
                           <span>{formatFileSize(editFormData.aadhaarFile.size)}</span>
@@ -1162,13 +1162,13 @@ export const TenantProfilePage: React.FC = () => {
                     type="file"
                     accept="application/pdf,.pdf"
                     onChange={(e) => handlePdfDocChange('aadhaarFile', e)}
-                    className="w-full text-[11px] file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[10px] file:font-bold file:bg-blue-50 file:text-blue-800 hover:file:bg-blue-100 cursor-pointer"
+                    className="w-full min-w-0 max-w-full text-[11px] file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[10px] file:font-bold file:bg-blue-50 file:text-blue-800 hover:file:bg-blue-100 cursor-pointer"
                   />
                 </div>
 
                 {/* Domicile Certificate (ONLY PDF <= 2MB) */}
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col justify-between">
-                  <div>
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col justify-between min-w-0 overflow-hidden">
+                  <div className="min-w-0">
                     <label className="block text-[11px] font-bold text-slate-700 mb-0.5">
                       {isHi ? 'निवास प्रमाण पत्र' : 'Domicile Certificate'}
                     </label>
@@ -1176,7 +1176,7 @@ export const TenantProfilePage: React.FC = () => {
                       {isHi ? 'केवल PDF फ़ाइल (अधिकतम 2 MB)' : 'PDF only (Max 2 MB)'}
                     </p>
                     {editFormData.domicileFile && (
-                      <div className="mb-2 p-1.5 bg-white rounded border border-slate-200 text-[10px]">
+                      <div className="mb-2 p-1.5 bg-white rounded border border-slate-200 text-[10px] min-w-0">
                         <p className="font-semibold text-slate-800 truncate">{editFormData.domicileFile.name}</p>
                         <div className="flex items-center justify-between text-slate-500 mt-0.5">
                           <span>{formatFileSize(editFormData.domicileFile.size)}</span>
@@ -1195,18 +1195,18 @@ export const TenantProfilePage: React.FC = () => {
                     type="file"
                     accept="application/pdf,.pdf"
                     onChange={(e) => handlePdfDocChange('domicileFile', e)}
-                    className="w-full text-[11px] file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[10px] file:font-bold file:bg-blue-50 file:text-blue-800 hover:file:bg-blue-100 cursor-pointer"
+                    className="w-full min-w-0 max-w-full text-[11px] file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[10px] file:font-bold file:bg-blue-50 file:text-blue-800 hover:file:bg-blue-100 cursor-pointer"
                   />
                 </div>
               </div>
             </div>
 
             {/* Form Footer Action Buttons */}
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between gap-3">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setIsEditMode(false)}
-                className="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm hover:bg-slate-200 transition-colors cursor-pointer"
+                className="w-full sm:w-auto text-center px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm hover:bg-slate-200 transition-colors cursor-pointer"
               >
                 {isHi ? 'रद्द करें' : 'Cancel'}
               </button>
@@ -1214,7 +1214,7 @@ export const TenantProfilePage: React.FC = () => {
               <button
                 type="submit"
                 disabled={savingChanges}
-                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-bold text-xs sm:text-sm flex items-center gap-2 hover:from-emerald-700 hover:to-teal-800 shadow-md shadow-emerald-600/20 disabled:opacity-50 transition-all cursor-pointer"
+                className="w-full sm:w-auto justify-center px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white font-bold text-xs sm:text-sm flex items-center gap-2 hover:from-emerald-700 hover:to-teal-800 shadow-md shadow-emerald-600/20 disabled:opacity-50 transition-all cursor-pointer"
               >
                 {savingChanges ? (
                   <>
@@ -1234,29 +1234,29 @@ export const TenantProfilePage: React.FC = () => {
         {/* ── 3. FULLSCREEN IMAGE LIGHTBOX PREVIEW ── */}
         {previewImage && (
           <div
-            className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 transition-all"
+            className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 transition-all"
             onClick={() => setPreviewImage(null)}
           >
             <div
-              className="relative max-w-4xl max-h-[90vh] bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden shadow-2xl flex flex-col w-full"
+              className="relative max-w-4xl max-h-[90dvh] bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden shadow-2xl flex flex-col w-full"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="p-3.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between text-white shrink-0">
-                <span className="text-sm font-bold truncate max-w-md">{previewImage.title}</span>
+              <div className="p-3 sm:p-3.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-2 text-white shrink-0">
+                <span className="text-xs sm:text-sm font-bold min-w-0 flex-1 truncate">{previewImage.title}</span>
                 <button
                   type="button"
                   onClick={() => setPreviewImage(null)}
-                  className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer shrink-0"
                   title="Close"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <div className="p-4 flex items-center justify-center bg-black/70 overflow-auto max-h-[calc(90vh-70px)]">
+              <div className="p-3 sm:p-4 flex items-center justify-center bg-black/70 overflow-auto max-h-[calc(90dvh-70px)]">
                 <img
                   src={previewImage.url}
                   alt={previewImage.title}
-                  className="max-h-[75vh] w-auto max-w-full object-contain rounded-lg shadow-lg"
+                  className="max-h-[75dvh] w-auto max-w-full object-contain rounded-lg shadow-lg"
                 />
               </div>
             </div>

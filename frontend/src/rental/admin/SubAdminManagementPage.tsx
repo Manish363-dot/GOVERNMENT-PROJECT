@@ -430,7 +430,7 @@ export const SubAdminManagementPage: React.FC = () => {
                       })}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 pt-1">
+                    <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => openEditProfileModal(admin)}
@@ -460,9 +460,9 @@ export const SubAdminManagementPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => requestDeleteSubAdmin(admin)}
-                        className="col-span-2 px-3 py-2 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 text-xs font-bold transition cursor-pointer"
+                        className="min-[400px]:col-span-2 px-3 py-2 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 text-xs font-bold transition cursor-pointer"
                       >
-                        {isHi ? 'खाता हटाएं (Delete)' : 'Delete Account'}
+                        {isHi ? 'खाता हटाएं' : 'Delete Account'}
                       </button>
                     </div>
                   </div>
@@ -472,15 +472,15 @@ export const SubAdminManagementPage: React.FC = () => {
 
             {/* Desktop Table View */}
             <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="w-full min-w-[720px] text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-bold uppercase">
-                    <th className="py-3.5 px-4">{isHi ? 'अधिकारी का नाम' : 'Officer Name'}</th>
-                    <th className="py-3.5 px-4">{isHi ? 'मोबाइल नंबर' : 'Mobile'}</th>
-                    <th className="py-3.5 px-4">{isHi ? 'ईमेल' : 'Email'}</th>
-                    <th className="py-3.5 px-4">{isHi ? 'स्थिति' : 'Status'}</th>
-                    <th className="py-3.5 px-4">{isHi ? 'पंजीकरण तिथि' : 'Created Date'}</th>
-                    <th className="py-3.5 px-4 text-right">{isHi ? 'कार्यवाही' : 'Actions'}</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">{isHi ? 'अधिकारी का नाम' : 'Officer Name'}</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">{isHi ? 'मोबाइल नंबर' : 'Mobile'}</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">{isHi ? 'ईमेल' : 'Email'}</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">{isHi ? 'स्थिति' : 'Status'}</th>
+                    <th className="py-3.5 px-4 whitespace-nowrap">{isHi ? 'पंजीकरण तिथि' : 'Created Date'}</th>
+                    <th className="py-3.5 px-4 text-right whitespace-nowrap">{isHi ? 'कार्यवाही' : 'Actions'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -492,13 +492,13 @@ export const SubAdminManagementPage: React.FC = () => {
                         <td className="py-3.5 px-4 font-bold text-slate-900">
                           <div>{adminName}</div>
                         </td>
-                        <td className="py-3.5 px-4 font-semibold text-slate-800 tabular-nums">
+                        <td className="py-3.5 px-4 font-semibold text-slate-800 tabular-nums whitespace-nowrap">
                           {admin.mobile || '—'}
                         </td>
-                        <td className="py-3.5 px-4 text-slate-600">
+                        <td className="py-3.5 px-4 text-slate-600 max-w-[200px] truncate">
                           {admin.email || '—'}
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
                           <span
                             className={`inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                               admin.status === 'ACTIVE'
@@ -515,14 +515,14 @@ export const SubAdminManagementPage: React.FC = () => {
                                 : 'Suspended'}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-500 tabular-nums">
+                        <td className="py-3.5 px-4 text-slate-500 tabular-nums whitespace-nowrap">
                           {new Date(adminDateStr).toLocaleDateString('en-IN', {
                             day: '2-digit',
                             month: 'short',
                             year: 'numeric',
                           })}
                         </td>
-                        <td className="py-3.5 px-4 text-right">
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <div className="inline-flex items-center justify-end gap-2">
                             <button
                               type="button"
@@ -572,19 +572,19 @@ export const SubAdminManagementPage: React.FC = () => {
       {/* Edit Profile Modal */}
       {editModal.isOpen && editModal.admin && (
         <div
-          className="fixed inset-0 z-[70] bg-slate-950/75 backdrop-blur-xs flex items-start justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-[70] bg-slate-950/75 backdrop-blur-sm flex items-start justify-center p-3 sm:p-4 overflow-y-auto"
           onClick={closeEditProfileModal}
         >
           <div
             className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden my-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 bg-[#0b1b36] text-white flex items-center justify-between gap-3">
-              <div>
+            <div className="px-4 sm:px-5 py-4 bg-[#0b1b36] text-white flex items-center justify-between gap-3">
+              <div className="min-w-0">
                 <h3 className="text-sm sm:text-base font-bold">
                   {isHi ? 'उप-प्रशासक प्रोफ़ाइल संपादन' : 'Edit Sub-Admin Profile'}
                 </h3>
-                <p className="text-[11px] text-slate-300 mt-0.5">
+                <p className="text-[11px] text-slate-300 mt-0.5 truncate">
                   {getAdminName(editModal.admin)}
                 </p>
               </div>
@@ -696,13 +696,13 @@ export const SubAdminManagementPage: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   {isHi ? 'प्रशासनिक अधिकार' : 'Administrative Permissions'}
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {PERMISSION_OPTIONS.map((perm) => {
                     const checked = editModal.permissions.includes(perm.key);
                     return (
                       <label
                         key={perm.key}
-                        className={`px-3 py-2 rounded-xl border text-xs cursor-pointer transition flex items-center gap-2 select-none ${
+                        className={`px-3 py-2 rounded-xl border text-xs cursor-pointer transition flex items-center gap-2 select-none min-w-0 ${
                           checked
                             ? 'bg-slate-900/5 border-[#0B3B60] text-slate-900 font-semibold'
                             : 'bg-white border-slate-200 text-slate-600'

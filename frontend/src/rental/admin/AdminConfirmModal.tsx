@@ -109,7 +109,7 @@ export const AdminConfirmModal: React.FC<AdminConfirmModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150"
+      className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150"
       onClick={() => {
         if (!loading) onDeny();
       }}
@@ -122,33 +122,33 @@ export const AdminConfirmModal: React.FC<AdminConfirmModalProps> = ({
         <div className={`h-1.5 w-full ${variantConfig.topBorder}`} />
 
         {/* Modal Inner Container */}
-        <div className="p-6 sm:p-7 space-y-5">
+        <div className="p-4 min-[380px]:p-5 sm:p-7 space-y-4 sm:space-y-5">
           {/* Close button on top-right */}
           <button
             type="button"
             onClick={onDeny}
             disabled={loading}
-            className="absolute top-4 right-4 p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+            className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
             title="Close"
           >
             <X className="w-4 h-4" />
           </button>
 
           {/* 2. Side-by-side Layout: Circular Action Icon on Left + Title/Warning on Right */}
-          <div className="flex items-start gap-4">
+          <div className="flex items-start gap-3 sm:gap-4">
             {/* Left: Prominent Circular Icon Badge */}
             <div
-              className={`w-13 h-13 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shrink-0 ${variantConfig.badgeBg}`}
+              className={`w-11 h-11 min-[380px]:w-12 min-[380px]:h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shrink-0 ${variantConfig.badgeBg}`}
             >
-              <IconComponent className="w-6 h-6 sm:w-7 sm:h-7" />
+              <IconComponent className="w-5 h-5 sm:w-7 sm:h-7" />
             </div>
 
             {/* Right: Title & Warning Description */}
-            <div className="space-y-1.5 pt-0.5 flex-1 min-w-0 pr-4">
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+            <div className="space-y-1.5 pt-0.5 flex-1 min-w-0 pr-5">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-tight break-words">
                 {title}
               </h3>
-              <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed break-words">
                 {message}
               </p>
             </div>
@@ -166,13 +166,13 @@ export const AdminConfirmModal: React.FC<AdminConfirmModalProps> = ({
             </div>
           )}
 
-          {/* 4. Action Buttons (Centered with balanced, clean gap) */}
-          <div className="pt-3 flex items-center justify-center gap-4 w-full">
+          {/* 4. Action Buttons (Stacks cleanly on narrow phones, side-by-side on >=420px) */}
+          <div className="pt-2 sm:pt-3 flex flex-col-reverse min-[420px]:flex-row items-stretch min-[420px]:items-center justify-center gap-2.5 sm:gap-4 w-full">
             <button
               type="button"
               onClick={onDeny}
               disabled={loading}
-              className="min-w-[120px] px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50 text-center"
+              className="w-full min-[420px]:w-auto min-[420px]:min-w-[120px] px-4 sm:px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50 text-center"
             >
               {denyText}
             </button>
@@ -181,7 +181,7 @@ export const AdminConfirmModal: React.FC<AdminConfirmModalProps> = ({
               type="button"
               onClick={onConfirm}
               disabled={loading}
-              className={`min-w-[120px] px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 text-center ${variantConfig.confirmBtn}`}
+              className={`w-full min-[420px]:w-auto min-[420px]:min-w-[120px] px-4 sm:px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 text-center ${variantConfig.confirmBtn}`}
             >
               {loading && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
               <span>{confirmText}</span>

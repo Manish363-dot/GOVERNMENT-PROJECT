@@ -237,8 +237,8 @@ export const CollectRentPage: React.FC = () => {
           /* ════════ STAGE 2: BADGE SLIDES UP TO TOP BANNER + RECEIPT REVEALS FROM UNDERNEATH ════════ */
           <div className="space-y-4">
             {/* Sleek Top Banner (Aligned to Receipt Width) */}
-            <div className="max-w-2xl mx-auto no-print bg-emerald-50/90 border border-emerald-300/80 rounded-lg px-4 py-3 flex items-center justify-between shadow-2xs transition-all duration-700 ease-out animate-in fade-in slide-in-from-top-4">
-              <div className="flex items-center gap-3.5">
+            <div className="max-w-2xl mx-auto no-print bg-emerald-50/90 border border-emerald-300/80 rounded-lg px-3.5 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-2xs transition-all duration-700 ease-out animate-in fade-in slide-in-from-top-4">
+              <div className="flex items-center gap-3 min-w-0">
                 <PaymentSuccessIllustration size={42} className="shrink-0" />
                 <h4 className="text-xs sm:text-sm font-bold text-emerald-950">
                   {isHi ? 'वसूली सफलतापूर्वक दर्ज की गई!' : 'Payment Successfully Recorded!'}
@@ -308,11 +308,11 @@ export const CollectRentPage: React.FC = () => {
           /* ════════ MAIN DEDICATED OFFICIAL COLLECTION PAGE ════════ */
           <div className="bg-white border border-slate-300 rounded-xl shadow-sm overflow-hidden">
             {/* Government Official Header */}
-            <div className="bg-[#0B3B60] text-white p-6 relative">
-              <div className="flex items-center justify-between gap-4">
+            <div className="bg-[#0B3B60] text-white p-4 sm:p-6 relative">
+              <div className="flex items-center justify-between gap-3 sm:gap-4">
                 {/* Left: State Emblem */}
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 bg-white rounded-lg p-1 flex items-center justify-center shadow-xs shrink-0">
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                  <div className="w-11 h-11 sm:w-14 sm:h-14 bg-white rounded-lg p-1 flex items-center justify-center shadow-xs shrink-0">
                     <img
                       src="/assets/logo1.webp"
                       alt="Emblem of Uttarakhand"
@@ -323,14 +323,14 @@ export const CollectRentPage: React.FC = () => {
                     />
                   </div>
 
-                  <div>
-                    <div className="text-[11px] font-bold uppercase tracking-widest text-amber-300">
+                  <div className="min-w-0">
+                    <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-amber-300">
                       {isHi ? 'उत्तराखण्ड शासन • पंचायती राज विभाग' : 'Govt. of Uttarakhand • Panchayati Raj'}
                     </div>
                     <h2 className="text-base sm:text-xl font-extrabold tracking-wide text-white">
                       {isHi ? 'कार्यालय जिला पंचायत अल्मोड़ा' : 'Office of Zila Panchayat Almora'}
                     </h2>
-                    <p className="text-xs text-slate-200 font-medium">
+                    <p className="text-[11px] sm:text-xs text-slate-200 font-medium">
                       {isHi
                         ? 'वाणिज्यिक परिसंपत्ति एवं किराया वसूली प्रकोष्ठ'
                         : 'Commercial Asset & Rental Management Cell'}
@@ -365,10 +365,10 @@ export const CollectRentPage: React.FC = () => {
             </div>
 
             {/* Challan Metadata Strip */}
-            <div className="bg-slate-100 border-b border-slate-300 px-6 py-3 flex items-center justify-between flex-wrap gap-3 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="text-slate-600 font-semibold">{isHi ? 'मांग बिल संख्या:' : 'Bill No:'}</span>
-                <strong className="font-mono text-indigo-900 bg-white px-2 py-0.5 rounded border border-slate-300 font-bold">
+            <div className="bg-slate-100 border-b border-slate-300 px-4 sm:px-6 py-3 flex items-center justify-between flex-wrap gap-2.5 sm:gap-3 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-slate-600 font-semibold shrink-0">{isHi ? 'मांग बिल संख्या:' : 'Bill No:'}</span>
+                <strong className="font-mono text-indigo-900 bg-white px-2 py-0.5 rounded border border-slate-300 font-bold break-all">
                   {bill.billNumber || bill.bill_number}
                 </strong>
               </div>
@@ -388,52 +388,52 @@ export const CollectRentPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-6 sm:p-7 space-y-6">
+            <div className="p-4 sm:p-6 lg:p-7 space-y-5 sm:space-y-6">
               {/* भाग १: किरायेदार एवं आवंटित संपत्ति विवरण */}
               <div className="border border-slate-300 rounded-lg overflow-hidden shadow-2xs">
-                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-300 text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center justify-between">
+                <div className="bg-slate-50 px-3.5 sm:px-4 py-2.5 border-b border-slate-300 text-xs font-bold uppercase tracking-wider text-slate-800 flex flex-wrap items-center justify-between gap-1">
                   <span>{isHi ? '१. किरायेदार एवं आवंटित संपत्ति विवरण' : '1. Tenant & Property Particulars'}</span>
                   <span className="text-[11px] font-mono text-slate-500 font-normal">
                     {isHi ? 'पहचान सं.:' : 'ID:'} {tenant?.user_id || tenant?.userCode || '—'}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 text-xs">
-                  <div className="p-4 space-y-2.5">
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-500">{isHi ? 'किरायेदार का नाम:' : 'Tenant Name:'}</span>
-                      <strong className="text-slate-900 text-sm font-bold">
+                <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 text-xs">
+                  <div className="p-3.5 sm:p-4 space-y-2.5">
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-500 shrink-0">{isHi ? 'किरायेदार का नाम:' : 'Tenant Name:'}</span>
+                      <strong className="text-slate-900 text-sm font-bold min-w-0 break-words text-right">
                         {tenant?.full_name || tenant?.fullName || '—'}
                       </strong>
                     </div>
 
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-500">{isHi ? 'मोबाइल नंबर:' : 'Mobile Number:'}</span>
-                      <span className="font-mono text-slate-900 font-semibold">{tenant?.mobile || '—'}</span>
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-500 shrink-0">{isHi ? 'मोबाइल नंबर:' : 'Mobile Number:'}</span>
+                      <span className="font-mono text-slate-900 font-semibold text-right">{tenant?.mobile || '—'}</span>
                     </div>
 
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-500">{isHi ? 'किरायेदार पहचान कोड:' : 'Tenant Code:'}</span>
-                      <span className="font-mono font-bold text-slate-800">{tenant?.user_id || tenant?.userCode || '—'}</span>
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-500 shrink-0">{isHi ? 'किरायेदार पहचान कोड:' : 'Tenant Code:'}</span>
+                      <span className="font-mono font-bold text-slate-800 min-w-0 break-all text-right">{tenant?.user_id || tenant?.userCode || '—'}</span>
                     </div>
                   </div>
 
-                  <div className="p-4 space-y-2.5">
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-500">{isHi ? 'आवंटित दुकान / संपत्ति सं.:' : 'Shop / Property No:'}</span>
-                      <strong className="font-mono text-indigo-900 text-sm font-bold">
+                  <div className="p-3.5 sm:p-4 space-y-2.5">
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-500 shrink-0">{isHi ? 'आवंटित दुकान / संपत्ति सं.:' : 'Shop / Property No:'}</span>
+                      <strong className="font-mono text-indigo-900 text-sm font-bold min-w-0 break-words text-right">
                         {property?.property_number || property?.propertyNumber || '—'}
                       </strong>
                     </div>
 
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-500">{isHi ? 'बाजार / स्थान:' : 'Market / Location:'}</span>
-                      <span className="text-slate-900 font-semibold">{property?.location || '—'}</span>
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-500 shrink-0">{isHi ? 'बाजार / स्थान:' : 'Market / Location:'}</span>
+                      <span className="text-slate-900 font-semibold min-w-0 break-words text-right">{property?.location || '—'}</span>
                     </div>
 
-                    <div className="flex justify-between items-center">
-                      <span className="text-slate-500">{isHi ? 'अंतिम देय तिथि:' : 'Due Date:'}</span>
-                      <span className="font-mono text-slate-700">
+                    <div className="flex justify-between items-start gap-2">
+                      <span className="text-slate-500 shrink-0">{isHi ? 'अंतिम देय तिथि:' : 'Due Date:'}</span>
+                      <span className="font-mono text-slate-700 text-right">
                         {bill.dueDate ? new Date(bill.dueDate).toLocaleDateString('en-IN') : '—'}
                       </span>
                     </div>
@@ -443,7 +443,7 @@ export const CollectRentPage: React.FC = () => {
 
               {/* भाग २: मांग एवं अवशेष लेखा विवरण */}
               <div className="border border-slate-300 rounded-lg overflow-hidden shadow-2xs">
-                <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-300 text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center justify-between">
+                <div className="bg-slate-50 px-3.5 sm:px-4 py-2.5 border-b border-slate-300 text-xs font-bold uppercase tracking-wider text-slate-800 flex flex-wrap items-center justify-between gap-1">
                   <span>{isHi ? '२. मांग एवं अवशेष लेखा विवरण' : '2. Demand & Dues Assessment'}</span>
                   <span className="text-[11px] font-mono text-slate-600 font-semibold">
                     {formatMonthDisplay(bill.billingMonth || bill.billing_month, isHi)}
@@ -451,25 +451,25 @@ export const CollectRentPage: React.FC = () => {
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-xs text-left border-collapse">
+                  <table className="w-full min-w-[560px] text-xs text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-100/80 border-b border-slate-300 text-slate-700">
-                        <th className="p-3 font-semibold">{isHi ? 'मासिक किराया' : 'Monthly Rent'}</th>
-                        <th className="p-3 font-semibold">{isHi ? '18% GST' : '18% GST'}</th>
-                        <th className="p-3 font-semibold">{isHi ? 'पूर्व अवशेष बकाया' : 'Past Arrears'}</th>
-                        <th className="p-3 font-semibold">{isHi ? 'कुल मांग राशि' : 'Total Demand'}</th>
-                        <th className="p-3 font-semibold">{isHi ? 'पूर्व जमा' : 'Paid'}</th>
-                        <th className="p-3 font-bold text-right text-slate-950">{isHi ? 'वर्तमान अवशेष देय' : 'Current Due'}</th>
+                        <th className="p-3 font-semibold whitespace-nowrap">{isHi ? 'मासिक किराया' : 'Monthly Rent'}</th>
+                        <th className="p-3 font-semibold whitespace-nowrap">{isHi ? '18% GST' : '18% GST'}</th>
+                        <th className="p-3 font-semibold whitespace-nowrap">{isHi ? 'पूर्व अवशेष बकाया' : 'Past Arrears'}</th>
+                        <th className="p-3 font-semibold whitespace-nowrap">{isHi ? 'कुल मांग राशि' : 'Total Demand'}</th>
+                        <th className="p-3 font-semibold whitespace-nowrap">{isHi ? 'पूर्व जमा' : 'Paid'}</th>
+                        <th className="p-3 font-bold text-right text-slate-950 whitespace-nowrap">{isHi ? 'वर्तमान अवशेष देय' : 'Current Due'}</th>
                       </tr>
                     </thead>
                     <tbody className="font-mono divide-y divide-slate-200">
                       <tr>
-                        <td className="p-3 font-medium">₹{Number(bill.rentAmount || 0).toLocaleString('en-IN')}</td>
-                        <td className="p-3 font-medium text-slate-700">₹{Number(bill.gstAmount || 0).toLocaleString('en-IN')}</td>
-                        <td className="p-3 font-medium text-amber-800">₹{Number(bill.arrearsAmount || 0).toLocaleString('en-IN')}</td>
-                        <td className="p-3 font-bold text-slate-900">₹{Number(bill.totalAmountDue || 0).toLocaleString('en-IN')}</td>
-                        <td className="p-3 font-medium text-emerald-800">₹{Number(bill.amountPaid || 0).toLocaleString('en-IN')}</td>
-                        <td className="p-3 text-right">
+                        <td className="p-3 font-medium whitespace-nowrap">₹{Number(bill.rentAmount || 0).toLocaleString('en-IN')}</td>
+                        <td className="p-3 font-medium text-slate-700 whitespace-nowrap">₹{Number(bill.gstAmount || 0).toLocaleString('en-IN')}</td>
+                        <td className="p-3 font-medium text-amber-800 whitespace-nowrap">₹{Number(bill.arrearsAmount || 0).toLocaleString('en-IN')}</td>
+                        <td className="p-3 font-bold text-slate-900 whitespace-nowrap">₹{Number(bill.totalAmountDue || 0).toLocaleString('en-IN')}</td>
+                        <td className="p-3 font-medium text-emerald-800 whitespace-nowrap">₹{Number(bill.amountPaid || 0).toLocaleString('en-IN')}</td>
+                        <td className="p-3 text-right whitespace-nowrap">
                           <span className={`inline-block px-3 py-1 rounded font-black text-sm border ${currentBalance > 0
                               ? 'bg-red-50 text-red-700 border-red-200'
                               : 'bg-emerald-50 text-emerald-800 border-emerald-300'
@@ -485,14 +485,14 @@ export const CollectRentPage: React.FC = () => {
 
               {/* भाग ३: काउंटर वसूली प्रविष्टि फॉर्म */}
               <form onSubmit={handleRecordPayment} className="space-y-5">
-                <div className="border border-slate-300 rounded-lg p-5 bg-slate-50/70 space-y-4 shadow-2xs">
+                <div className="border border-slate-300 rounded-lg p-3.5 sm:p-5 bg-slate-50/70 space-y-4 shadow-2xs">
                   <div className="text-xs font-bold uppercase tracking-wider text-slate-800 border-b border-slate-300 pb-2">
                     {isHi ? '३. काउंटर वसूली प्रविष्टि' : '3. Counter Payment Entry'}
                   </div>
 
                   {/* ── MONTH SELECTION DROPDOWN (As Requested by User) ── */}
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 flex items-center justify-between">
+                  <div className="min-w-0">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 flex flex-wrap items-center justify-between gap-1">
                       <span>{isHi ? 'किस माह का किराया जमा करना है *' : 'Select Billing Month to Pay *'}</span>
                       {tenantBills.length > 0 && (
                         <span className="text-[11px] font-normal text-slate-500">
@@ -505,7 +505,7 @@ export const CollectRentPage: React.FC = () => {
                       <select
                         value={bill.id}
                         onChange={(e) => handleBillMonthChange(e.target.value)}
-                        className="w-full px-3.5 py-2.5 bg-white border-2 border-indigo-200 focus:border-indigo-600 rounded-lg text-sm font-bold text-slate-900 shadow-2xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                        className="w-full min-w-0 max-w-full truncate px-3.5 py-2.5 bg-white border-2 border-indigo-200 focus:border-indigo-600 rounded-lg text-xs sm:text-sm font-bold text-slate-900 shadow-2xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
                       >
                         {tenantBills.map((b) => (
                           <option key={b.id} value={b.id}>
@@ -514,7 +514,7 @@ export const CollectRentPage: React.FC = () => {
                         ))}
                       </select>
                     ) : (
-                      <div className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm font-bold text-slate-900 flex items-center justify-between shadow-2xs">
+                      <div className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-lg text-sm font-bold text-slate-900 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
                         <span className="text-indigo-950 font-bold font-mono">
                           {formatMonthDisplay(bill.billingMonth || bill.billing_month, isHi)}
                         </span>
@@ -603,11 +603,11 @@ export const CollectRentPage: React.FC = () => {
                 </div>
 
                 {/* Bottom Action Buttons */}
-                <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-3 border-t border-slate-200">
                   <button
                     type="button"
                     onClick={() => navigate('/rental/admin/billing')}
-                    className="px-5 py-2.5 border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-bold transition shadow-2xs cursor-pointer"
+                    className="w-full sm:w-auto text-center px-5 py-2.5 border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-bold transition shadow-2xs cursor-pointer"
                   >
                     {isHi ? 'रद्द करें' : 'Cancel'}
                   </button>
@@ -615,7 +615,7 @@ export const CollectRentPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={!isVerified || submitting || currentBalance <= 0 || paymentAmount <= 0}
-                    className="px-6 py-2.5 bg-[#0B3B60] hover:bg-[#072942] text-white rounded-lg text-xs font-bold transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer uppercase tracking-wider"
+                    className="w-full sm:w-auto text-center px-6 py-2.5 bg-[#0B3B60] hover:bg-[#072942] text-white rounded-lg text-xs font-bold transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer uppercase tracking-wider"
                   >
                     {submitting
                       ? isHi ? 'वसूली दर्ज हो रही है...' : 'Recording...'

@@ -762,7 +762,7 @@ export const YearlyTargetGraphChart: React.FC<YearlyTargetGraphProps> = ({
   const renderGraphSvg = (heightClass = 'h-64', gradientSuffix = 'main') => (
     <div className={`${heightClass} w-full`}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={chartData} margin={{ top: 14, right: 16, bottom: 4, left: 4 }}>
+        <AreaChart data={chartData} margin={{ top: 16, right: 10, bottom: 4, left: 0 }}>
           <defs>
             <linearGradient id={`collectionGreenArea-${gradientSuffix}`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor="#059669" stopOpacity={0.18} />
@@ -772,13 +772,15 @@ export const YearlyTargetGraphChart: React.FC<YearlyTargetGraphProps> = ({
           <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#e2e8f0" />
           <XAxis
             dataKey="displayLabel"
-            interval={0}
+            interval="preserveStartEnd"
+            minTickGap={4}
             tickLine={false}
             axisLine={{ stroke: '#cbd5e1' }}
             tickMargin={8}
-            tick={{ fill: '#0f172a', fontSize: 11.5, fontWeight: 600 }}
+            tick={{ fill: '#0f172a', fontSize: 10.5, fontWeight: 600 }}
           />
           <YAxis
+            width={44}
             domain={[
               0,
               (dataMax: number) => {
@@ -795,7 +797,7 @@ export const YearlyTargetGraphChart: React.FC<YearlyTargetGraphProps> = ({
                   ? `₹${(val / 1000).toFixed(0)}k`
                   : `₹${val}`
             }
-            tick={{ fill: '#334155', fontSize: 11 }}
+            tick={{ fill: '#334155', fontSize: 10.5 }}
           />
           <Tooltip
             cursor={{ stroke: '#94a3b8', strokeWidth: 1, strokeDasharray: '3 3' }}
@@ -803,7 +805,7 @@ export const YearlyTargetGraphChart: React.FC<YearlyTargetGraphProps> = ({
               if (!active || !payload?.length) return null;
               const row = payload[0]?.payload as (typeof chartData)[number];
               return (
-                <div className="rounded-lg bg-white text-slate-900 p-3 shadow-lg border border-slate-300 text-xs space-y-1.5 min-w-[210px]">
+                <div className="rounded-lg bg-white text-slate-900 p-2.5 sm:p-3 shadow-lg border border-slate-300 text-xs space-y-1.5 min-w-[175px] sm:min-w-[210px]">
                   <div className="font-bold text-slate-900 border-b border-slate-200 pb-1 flex items-center justify-between gap-3">
                     <span>{row.displayFullLabel}</span>
                     {!row.isFutureMonth && effectiveTarget > 0 && (
@@ -913,17 +915,17 @@ export const YearlyTargetGraphChart: React.FC<YearlyTargetGraphProps> = ({
     <>
       <div className="bg-white border border-slate-300 rounded-xl shadow-2xs overflow-hidden flex flex-col justify-between">
         {/* Official Header with Year Selector + Present + PDF Download */}
-        <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
-          <h3 className="text-[13px] sm:text-sm font-bold text-slate-900 truncate min-w-0">
+        <div className="px-3 py-3 sm:px-5 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+          <h3 className="text-[13px] sm:text-sm font-bold text-slate-900 leading-snug min-w-0">
             {isHi ? 'मासिक लक्ष्य बनाम वसूली ग्राफ' : 'Monthly Target vs Collection'}
           </h3>
 
-          <div className="flex items-center justify-end gap-1.5 flex-nowrap whitespace-nowrap shrink-0 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center justify-end gap-1.5 w-full sm:w-auto">
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
               aria-label={isHi ? 'वर्ष चुनें' : 'Select Year'}
-              className="px-2 py-1.5 rounded-md bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:outline-hidden focus:border-slate-600 cursor-pointer shrink-0"
+              className="px-2 py-1.5 rounded-md bg-white border border-slate-300 text-[11px] sm:text-xs font-bold text-slate-900 focus:outline-hidden focus:border-slate-600 cursor-pointer shrink-0"
             >
               {yearsList.map((yr) => (
                 <option key={yr} value={yr}>
@@ -935,7 +937,7 @@ export const YearlyTargetGraphChart: React.FC<YearlyTargetGraphProps> = ({
             <button
               type="button"
               onClick={() => setIsPresenting(true)}
-              className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-md bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold transition cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-md bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-[11px] sm:text-xs font-bold transition cursor-pointer shrink-0 whitespace-nowrap"
             >
               <Maximize2 className="w-3.5 h-3.5 shrink-0" />
               <span>{isHi ? 'प्रस्तुत' : 'Present'}</span>
@@ -945,7 +947,7 @@ export const YearlyTargetGraphChart: React.FC<YearlyTargetGraphProps> = ({
               type="button"
               onClick={handleDownloadYearlyPdf}
               disabled={downloadingPdf}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer disabled:opacity-60 shrink-0"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-md bg-[#0B3B60] hover:bg-slate-900 text-white text-[11px] sm:text-xs font-bold transition cursor-pointer disabled:opacity-60 shrink-0 whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
               <span>
@@ -997,15 +999,15 @@ export const YearlyTargetGraphChart: React.FC<YearlyTargetGraphProps> = ({
       {/* ── FULL-SCREEN OFFICIAL PRESENTATION & REPORT MODAL ── */}
       {isPresenting && (
         <div
-          className="fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-6 flex flex-col items-center"
+          className="fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-2.5 sm:p-6 flex flex-col items-center"
           onClick={() => setIsPresenting(false)}
         >
           {/* Top Action Bar (Hidden in Print) */}
           <div
-            className="no-print w-full max-w-5xl bg-white rounded-t-xl border border-b-0 border-slate-300 px-5 py-3 flex items-center justify-between gap-3 flex-wrap"
+            className="no-print w-full max-w-5xl bg-white rounded-t-xl border border-b-0 border-slate-300 px-3.5 py-2.5 sm:px-5 sm:py-3 flex items-center justify-between gap-2.5 sm:gap-3 flex-wrap"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wide">
                 {isHi ? 'आधिकारिक प्रस्तुति एवं वार्षिक प्रतिवेदन' : 'Official Presentation & Annual Report'}
               </span>
@@ -1022,30 +1024,30 @@ export const YearlyTargetGraphChart: React.FC<YearlyTargetGraphProps> = ({
               </select>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={handleDownloadYearlyPdf}
                 disabled={downloadingPdf}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer disabled:opacity-60 whitespace-nowrap"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5 shrink-0" />
                 <span>{isHi ? 'पीडीएफ डाउनलोड करें' : 'Download PDF'}</span>
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold transition cursor-pointer whitespace-nowrap"
               >
-                <Printer className="w-3.5 h-3.5" />
+                <Printer className="w-3.5 h-3.5 shrink-0" />
                 <span>{isHi ? 'प्रिंट करें' : 'Print'}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setIsPresenting(false)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition cursor-pointer whitespace-nowrap"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3.5 h-3.5 shrink-0" />
                 <span>{isHi ? 'बंद करें' : 'Close'}</span>
               </button>
             </div>
@@ -1054,24 +1056,24 @@ export const YearlyTargetGraphChart: React.FC<YearlyTargetGraphProps> = ({
           {/* Printable / Presentable Official Sheet */}
           <div
             id="official-yearly-graph-report-print"
-            className="w-full max-w-5xl bg-white border border-slate-300 rounded-b-xl p-6 sm:p-8 shadow-2xl space-y-6 text-slate-900"
+            className="w-full max-w-5xl bg-white border border-slate-300 rounded-b-xl p-4 sm:p-8 print:p-0 shadow-2xl space-y-5 sm:space-y-6 text-slate-900"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Official Government Header */}
-            <div className="border-b-2 border-slate-900 pb-4 flex items-center justify-between gap-4">
+            <div className="border-b-2 border-slate-900 pb-4 flex items-center justify-between gap-2 sm:gap-4 print:gap-4">
               <img
                 src="/assets/logo1.webp"
                 alt="Uttarakhand Emblem"
-                className="w-14 h-14 object-contain shrink-0"
+                className="w-10 h-10 sm:w-14 sm:h-14 print:w-14 print:h-14 object-contain shrink-0"
               />
-              <div className="text-center flex-1">
-                <p className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+              <div className="text-center flex-1 min-w-0">
+                <p className="text-[11px] sm:text-xs font-bold text-slate-800 uppercase tracking-wider">
                   {isHi ? 'उत्तराखण्ड शासन • पंचायती राज विभाग' : 'Govt. of Uttarakhand • Panchayati Raj Department'}
                 </p>
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
+                <h2 className="text-base sm:text-2xl print:text-2xl font-black text-slate-900 mt-0.5">
                   {isHi ? 'कार्यालय जिला पंचायत अल्मोड़ा' : 'Office of Zila Panchayat Almora'}
                 </h2>
-                <p className="text-sm font-bold text-slate-900 mt-1">
+                <p className="text-xs sm:text-sm font-bold text-slate-900 mt-1">
                   {isHi
                     ? `वार्षिक किराया लक्ष्य एवं माहवार वसूली प्रगति प्रतिवेदन — वर्ष ${selectedYear}`
                     : `Annual Rent Target & Monthly Collection Progress Report — Year ${selectedYear}`}
@@ -1080,29 +1082,29 @@ export const YearlyTargetGraphChart: React.FC<YearlyTargetGraphProps> = ({
               <img
                 src="/assets/logo2.webp"
                 alt="Panchayati Raj Emblem"
-                className="w-14 h-14 object-contain shrink-0"
+                className="w-10 h-10 sm:w-14 sm:h-14 print:w-14 print:h-14 object-contain shrink-0"
               />
             </div>
 
             {/* Summary Strip (Monochrome Black Text) */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 border border-slate-900 divide-y sm:divide-y-0 sm:divide-x divide-slate-900 text-xs">
-              <div className="p-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-slate-900 border border-slate-900 text-xs">
+              <div className="p-3 bg-white">
                 <p className="font-bold text-slate-600">{isHi ? 'चयनित वर्ष' : 'Selected Year'}</p>
-                <p className="text-base font-black font-mono text-slate-900 mt-0.5">{selectedYear}</p>
+                <p className="text-sm sm:text-base font-black font-mono text-slate-900 mt-0.5">{selectedYear}</p>
               </div>
-              <div className="p-3">
+              <div className="p-3 bg-white">
                 <p className="font-bold text-slate-600">{isHi ? 'मासिक निर्धारित लक्ष्य' : 'Monthly Target'}</p>
-                <p className="text-base font-black font-mono text-slate-900 mt-0.5">{fmt(effectiveTarget)}</p>
+                <p className="text-sm sm:text-base font-black font-mono text-slate-900 mt-0.5">{fmt(effectiveTarget)}</p>
               </div>
-              <div className="p-3">
+              <div className="p-3 bg-white">
                 <p className="font-bold text-slate-600">{isHi ? 'वर्ष में कुल वसूली' : 'Total Collected'}</p>
-                <p className="text-base font-black font-mono text-slate-900 mt-0.5">
+                <p className="text-sm sm:text-base font-black font-mono text-slate-900 mt-0.5">
                   {fmt(summary.totalCollectedInYear)}
                 </p>
               </div>
-              <div className="p-3">
+              <div className="p-3 bg-white">
                 <p className="font-bold text-slate-600">{isHi ? 'लक्ष्य पूर्ण माह' : 'Target Achieved'}</p>
-                <p className="text-base font-black font-mono text-slate-900 mt-0.5">
+                <p className="text-sm sm:text-base font-black font-mono text-slate-900 mt-0.5">
                   {summary.achievedMonthsCount} / {summary.elapsedMonthsCount}{' '}
                   {isHi ? 'माह' : 'months'}
                 </p>
@@ -1139,7 +1141,7 @@ export const YearlyTargetGraphChart: React.FC<YearlyTargetGraphProps> = ({
                   : `2. Month-wise Rent Target & Collection Statement (Jan – Dec ${selectedYear})`}
               </h4>
               <div className="overflow-x-auto">
-                <table className="w-full text-xs border-collapse border border-slate-900 text-slate-900">
+                <table className="w-full min-w-[560px] print:min-w-0 text-xs border-collapse border border-slate-900 text-slate-900">
                   <thead>
                     <tr className="bg-slate-100 border-b border-slate-900 font-bold">
                       <th className="border border-slate-900 py-2 px-3 text-center w-12">
@@ -1213,7 +1215,7 @@ export const YearlyTargetGraphChart: React.FC<YearlyTargetGraphProps> = ({
             </div>
 
             {/* Official Signatures */}
-            <div className="pt-8 flex items-end justify-between text-xs text-slate-900">
+            <div className="pt-6 sm:pt-8 flex flex-col sm:flex-row print:flex-row sm:items-end justify-between gap-4 text-xs text-slate-900">
               <div>
                 <p className="font-bold">
                   {isHi ? 'प्रभारी किराया एवं संपत्ति प्रकोष्ठ' : 'In-Charge, Rent & Asset Cell'}
@@ -1392,17 +1394,19 @@ const Stacked3DPrismBar = (props: any) => {
             stroke="rgba(255,255,255,0.65)"
             strokeWidth={1}
           />
-          <text
-            x={bx + bw / 2 + dx / 2}
-            y={by - dy - 6}
-            textAnchor="middle"
-            fill="#0f172a"
-            fontSize={9.5}
-            fontWeight={700}
-            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-          >
-            {compactTotal}
-          </text>
+          {bw >= 15 && (
+            <text
+              x={bx + bw / 2 + dx / 2}
+              y={by - dy - 6}
+              textAnchor="middle"
+              fill="#0f172a"
+              fontSize={9.5}
+              fontWeight={700}
+              fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+            >
+              {compactTotal}
+            </text>
+          )}
         </>
       )}
     </g>
@@ -1985,7 +1989,7 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={chartData}
-          margin={{ top: 24, right: 18, bottom: 4, left: 2 }}
+          margin={{ top: 22, right: 10, bottom: 4, left: 0 }}
         >
           <defs>
             <linearGradient id={`prismFront-collected-${gradPrefix}`} x1="0" y1="0" x2="0" y2="1">
@@ -2004,13 +2008,15 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
           <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#e2e8f0" />
           <XAxis
             dataKey="displayLabel"
-            interval={0}
+            interval="preserveStartEnd"
+            minTickGap={4}
             tickLine={false}
             axisLine={{ stroke: '#cbd5e1' }}
             tickMargin={8}
-            tick={{ fill: '#0f172a', fontSize: 11.5, fontWeight: 600 }}
+            tick={{ fill: '#0f172a', fontSize: 10.5, fontWeight: 600 }}
           />
           <YAxis
+            width={44}
             domain={[0, axisScale.max]}
             ticks={axisScale.ticks}
             tickLine={false}
@@ -2022,7 +2028,7 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
                   ? `₹${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}k`
                   : `₹${val}`
             }
-            tick={{ fill: '#334155', fontSize: 11 }}
+            tick={{ fill: '#334155', fontSize: 10.5 }}
           />
           <Tooltip
             cursor={{ fill: 'rgba(241, 245, 249, 0.65)' }}
@@ -2030,7 +2036,7 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
               if (!active || !payload?.length) return null;
               const row = payload[0]?.payload as (typeof chartData)[number];
               return (
-                <div className="rounded-lg bg-white text-slate-900 p-3 shadow-lg border border-slate-300 text-xs space-y-1.5 min-w-[205px]">
+                <div className="rounded-lg bg-white text-slate-900 p-2.5 sm:p-3 shadow-lg border border-slate-300 text-xs space-y-1.5 min-w-[175px] sm:min-w-[205px]">
                   <div className="font-bold text-slate-900 border-b border-slate-200 pb-1 flex items-center justify-between gap-3">
                     <span>{row.displayFullLabel}</span>
                     {!row.isFutureMonth && row.totalDemand > 0 && (
@@ -2086,7 +2092,7 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
           <Bar
             dataKey="collected"
             stackId="rent3d"
-            barSize={barWidth}
+            maxBarSize={barWidth}
             isAnimationActive={false}
             shape={(barProps: any) => (
               <Stacked3DPrismBar
@@ -2099,7 +2105,7 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
           <Bar
             dataKey="remaining"
             stackId="rent3d"
-            barSize={barWidth}
+            maxBarSize={barWidth}
             isAnimationActive={false}
             shape={(barProps: any) => (
               <Stacked3DPrismBar
@@ -2112,7 +2118,7 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
           <Bar
             dataKey="overdue"
             stackId="rent3d"
-            barSize={barWidth}
+            maxBarSize={barWidth}
             isAnimationActive={false}
             shape={(barProps: any) => (
               <Stacked3DPrismBar
@@ -2131,17 +2137,17 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
     <>
       <div className="bg-white border border-slate-300 rounded-xl shadow-2xs overflow-hidden flex flex-col justify-between">
         {/* Official Header with Year Selector + Present + PDF Download */}
-        <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
-          <h3 className="text-[13px] sm:text-sm font-bold text-slate-900 truncate min-w-0">
+        <div className="px-3 py-3 sm:px-5 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+          <h3 className="text-[13px] sm:text-sm font-bold text-slate-900 leading-snug min-w-0">
             {isHi ? 'माहवार वसूली, शेष एवं ओवरड्यू' : 'Collected, Remaining & Overdue'}
           </h3>
 
-          <div className="flex items-center justify-end gap-1.5 flex-nowrap whitespace-nowrap shrink-0 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center justify-end gap-1.5 w-full sm:w-auto">
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
               aria-label={isHi ? 'वर्ष चुनें' : 'Select Year'}
-              className="px-2 py-1.5 rounded-md bg-white border border-slate-300 text-xs font-bold text-slate-900 focus:outline-hidden focus:border-slate-600 cursor-pointer shrink-0"
+              className="px-2 py-1.5 rounded-md bg-white border border-slate-300 text-[11px] sm:text-xs font-bold text-slate-900 focus:outline-hidden focus:border-slate-600 cursor-pointer shrink-0"
             >
               {yearsList.map((yr) => (
                 <option key={yr} value={yr}>
@@ -2153,7 +2159,7 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
             <button
               type="button"
               onClick={() => setIsPresenting(true)}
-              className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-md bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold transition cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-md bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-[11px] sm:text-xs font-bold transition cursor-pointer shrink-0 whitespace-nowrap"
             >
               <Maximize2 className="w-3.5 h-3.5 shrink-0" />
               <span>{isHi ? 'प्रस्तुत' : 'Present'}</span>
@@ -2163,7 +2169,7 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
               type="button"
               onClick={handleDownload3DPdf}
               disabled={downloadingPdf}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer disabled:opacity-60 shrink-0"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-md bg-[#0B3B60] hover:bg-slate-900 text-white text-[11px] sm:text-xs font-bold transition cursor-pointer disabled:opacity-60 shrink-0 whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
               <span>
@@ -2221,14 +2227,14 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
       {/* ── FULL-SCREEN OFFICIAL PRESENTATION & REPORT MODAL FOR 3D BAR CHART ── */}
       {isPresenting && (
         <div
-          className="fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-6 flex flex-col items-center"
+          className="fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-sm overflow-y-auto p-2.5 sm:p-6 flex flex-col items-center"
           onClick={() => setIsPresenting(false)}
         >
           <div
-            className="no-print w-full max-w-5xl bg-white rounded-t-xl border border-b-0 border-slate-300 px-5 py-3 flex items-center justify-between gap-3 flex-wrap"
+            className="no-print w-full max-w-5xl bg-white rounded-t-xl border border-b-0 border-slate-300 px-3.5 py-2.5 sm:px-5 sm:py-3 flex items-center justify-between gap-2.5 sm:gap-3 flex-wrap"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <span className="text-xs font-extrabold text-slate-900 uppercase tracking-wide">
                 {isHi ? 'आधिकारिक 3D स्तंभ प्रतिवेदन' : 'Official 3D Column Presentation & Report'}
               </span>
@@ -2245,30 +2251,30 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
               </select>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={handleDownload3DPdf}
                 disabled={downloadingPdf}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer disabled:opacity-60 whitespace-nowrap"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5 shrink-0" />
                 <span>{isHi ? 'पीडीएफ डाउनलोड करें' : 'Download PDF'}</span>
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-xs font-bold transition cursor-pointer whitespace-nowrap"
               >
-                <Printer className="w-3.5 h-3.5" />
+                <Printer className="w-3.5 h-3.5 shrink-0" />
                 <span>{isHi ? 'प्रिंट करें' : 'Print'}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setIsPresenting(false)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold transition cursor-pointer whitespace-nowrap"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3.5 h-3.5 shrink-0" />
                 <span>{isHi ? 'बंद करें' : 'Close'}</span>
               </button>
             </div>
@@ -2276,26 +2282,26 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
 
           <div
             id="official-yearly-3dbar-report-print"
-            className="w-full max-w-5xl bg-white border border-slate-300 rounded-b-xl p-6 sm:p-8 shadow-2xl space-y-6 text-slate-900"
+            className="w-full max-w-5xl bg-white border border-slate-300 rounded-b-xl p-4 sm:p-8 print:p-0 shadow-2xl space-y-5 sm:space-y-6 text-slate-900"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Official Letterhead */}
-            <div className="border-b-2 border-slate-900 pb-4 flex items-center justify-between gap-4">
+            <div className="border-b-2 border-slate-900 pb-4 flex items-center justify-between gap-2 sm:gap-4 print:gap-4">
               <img
                 src="/assets/logo1.webp"
                 alt="Uttarakhand Emblem"
-                className="w-14 h-14 object-contain shrink-0"
+                className="w-10 h-10 sm:w-14 sm:h-14 print:w-14 print:h-14 object-contain shrink-0"
               />
-              <div className="text-center flex-1">
-                <p className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+              <div className="text-center flex-1 min-w-0">
+                <p className="text-[11px] sm:text-xs font-bold text-slate-800 uppercase tracking-wider">
                   {isHi
                     ? 'उत्तराखण्ड शासन • पंचायती राज विभाग'
                     : 'Govt. of Uttarakhand • Panchayati Raj Department'}
                 </p>
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
+                <h2 className="text-base sm:text-2xl print:text-2xl font-black text-slate-900 mt-0.5">
                   {isHi ? 'कार्यालय जिला पंचायत अल्मोड़ा' : 'Office of Zila Panchayat Almora'}
                 </h2>
-                <p className="text-sm font-bold text-slate-900 mt-1">
+                <p className="text-xs sm:text-sm font-bold text-slate-900 mt-1">
                   {isHi
                     ? `माहवार वसूली, चालू शेष एवं ओवरड्यू 3D प्रतिवेदन — वर्ष ${selectedYear}`
                     : `Monthly Collected, Remaining & Overdue 3D Report — Year ${selectedYear}`}
@@ -2304,31 +2310,31 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
               <img
                 src="/assets/logo2.webp"
                 alt="Panchayati Raj Emblem"
-                className="w-14 h-14 object-contain shrink-0"
+                className="w-10 h-10 sm:w-14 sm:h-14 print:w-14 print:h-14 object-contain shrink-0"
               />
             </div>
 
             {/* Summary Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 border border-slate-900 divide-y sm:divide-y-0 sm:divide-x divide-slate-900 text-xs">
-              <div className="p-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-slate-900 border border-slate-900 text-xs">
+              <div className="p-3 bg-white">
                 <p className="font-bold text-slate-600">{isHi ? 'चयनित वर्ष' : 'Selected Year'}</p>
-                <p className="text-base font-black font-mono text-slate-900 mt-0.5">{selectedYear}</p>
+                <p className="text-sm sm:text-base font-black font-mono text-slate-900 mt-0.5">{selectedYear}</p>
               </div>
-              <div className="p-3">
+              <div className="p-3 bg-white">
                 <p className="font-bold text-slate-600">{isHi ? 'कुल प्राप्त वसूली' : 'Total Collected'}</p>
-                <p className="text-base font-black font-mono text-slate-900 mt-0.5">
+                <p className="text-sm sm:text-base font-black font-mono text-slate-900 mt-0.5">
                   {fmt(summary.totalCollected)}
                 </p>
               </div>
-              <div className="p-3">
+              <div className="p-3 bg-white">
                 <p className="font-bold text-slate-600">{isHi ? 'चालू शेष किराया' : 'Current Remaining'}</p>
-                <p className="text-base font-black font-mono text-slate-900 mt-0.5">
+                <p className="text-sm sm:text-base font-black font-mono text-slate-900 mt-0.5">
                   {fmt(summary.totalRemaining)}
                 </p>
               </div>
-              <div className="p-3">
+              <div className="p-3 bg-white">
                 <p className="font-bold text-slate-600">{isHi ? 'ओवरड्यू बकाया' : 'Past Overdue'}</p>
-                <p className="text-base font-black font-mono text-slate-900 mt-0.5">
+                <p className="text-sm sm:text-base font-black font-mono text-slate-900 mt-0.5">
                   {fmt(summary.totalOverdue)}
                 </p>
               </div>
@@ -2368,7 +2374,7 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
                   : `2. Month-wise Rent Collection, Remaining & Overdue Statement (Jan – Dec ${selectedYear})`}
               </h4>
               <div className="overflow-x-auto">
-                <table className="w-full text-xs border-collapse border border-slate-900 text-slate-900">
+                <table className="w-full min-w-[560px] print:min-w-0 text-xs border-collapse border border-slate-900 text-slate-900">
                   <thead>
                     <tr className="bg-slate-100 border-b border-slate-900 font-bold">
                       <th className="border border-slate-900 py-2 px-3 text-center w-12">
@@ -2451,7 +2457,7 @@ export const Yearly3DBarChart: React.FC<Yearly3DBarChartProps> = ({
             </div>
 
             {/* Official Signatures */}
-            <div className="pt-8 flex items-end justify-between text-xs text-slate-900">
+            <div className="pt-6 sm:pt-8 flex flex-col sm:flex-row print:flex-row sm:items-end justify-between gap-4 text-xs text-slate-900">
               <div>
                 <p className="font-bold">
                   {isHi ? 'प्रभारी किराया एवं संपत्ति प्रकोष्ठ' : 'In-Charge, Rent & Asset Cell'}
@@ -2554,20 +2560,39 @@ export const PropertyOccupancyDonutChart: React.FC<PropertyOccupancyDonutProps> 
           className="h-44 w-full relative"
           onMouseLeave={() => setHoveredKey(null)}
         >
-          {/* Center Occupancy Rate (Always visible) */}
+          {/* Center Occupancy Rate (Shows hovered detail inline on ultra-narrow <sm screens to avoid overlap) */}
           <div className="absolute inset-0 z-0 flex flex-col items-center justify-center pointer-events-none text-center px-2">
-            <span className="text-2xl font-black font-mono text-slate-900 leading-none">
-              {occupancyRate}%
-            </span>
-            <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wide mt-1">
-              {isHi ? 'आवंटन दर' : 'Occupancy Rate'}
-            </span>
+            {hoveredItem ? (
+              <>
+                <span className="sm:hidden text-lg font-black font-mono text-slate-900 leading-none">
+                  {hoveredItem.value} ({hoveredItem.pct}%)
+                </span>
+                <span className="sm:hidden text-[9.5px] font-bold text-slate-700 leading-tight mt-1 max-w-[84px]">
+                  {hoveredItem.name}
+                </span>
+                <span className="hidden sm:inline text-2xl font-black font-mono text-slate-900 leading-none">
+                  {occupancyRate}%
+                </span>
+                <span className="hidden sm:inline text-[10px] font-bold text-slate-600 uppercase tracking-wide mt-1">
+                  {isHi ? 'आवंटन दर' : 'Occupancy Rate'}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="text-2xl font-black font-mono text-slate-900 leading-none">
+                  {occupancyRate}%
+                </span>
+                <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wide mt-1">
+                  {isHi ? 'आवंटन दर' : 'Occupancy Rate'}
+                </span>
+              </>
+            )}
           </div>
 
-          {/* Left-anchored detail on Green (Vacant) hover; Right-anchored detail on Blue (Occupied) hover */}
+          {/* Left-anchored detail on Green (Vacant) hover; Right-anchored detail on Blue (Occupied) hover (Desktop/Tablet >=sm) */}
           {hoveredItem && (
             <div
-              className={`absolute top-1/2 -translate-y-1/2 z-30 pointer-events-none rounded-lg bg-white text-slate-900 px-2.5 py-2 shadow-lg border border-slate-300 text-xs max-w-[135px] ${
+              className={`hidden sm:block absolute top-1/2 -translate-y-1/2 z-30 pointer-events-none rounded-lg bg-white text-slate-900 px-2 py-1.5 shadow-lg border border-slate-300 text-[11px] max-w-[118px] ${
                 hoveredKey === 'vacant' ? 'left-0 text-left' : 'right-0 text-right'
               }`}
             >
@@ -2589,8 +2614,8 @@ export const PropertyOccupancyDonutChart: React.FC<PropertyOccupancyDonutProps> 
                   nameKey="name"
                   cx="50%"
                   cy="50%"
-                  innerRadius={48}
-                  outerRadius={70}
+                  innerRadius={45}
+                  outerRadius={66}
                   paddingAngle={safeOccupied > 0 && safeVacant > 0 ? 2 : 0}
                   stroke="#ffffff"
                   strokeWidth={2}

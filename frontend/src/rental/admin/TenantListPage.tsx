@@ -113,11 +113,11 @@ export const TenantListPage: React.FC = () => {
       <div className="space-y-5">
         {/* Top Header - Responsive */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => navigate('/rental/admin/register-tenant')}
-              className="px-4 py-2 rounded-lg bg-[#0b1b36] hover:bg-[#132c56] text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 transition shadow-xs cursor-pointer"
+              className="w-full sm:w-auto justify-center px-4 py-2.5 sm:py-2 rounded-lg bg-[#0b1b36] hover:bg-[#132c56] text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 transition shadow-xs cursor-pointer"
             >
               <span>{isHi ? 'नया किरायेदार पंजीकृत करें' : 'Register New Tenant'}</span>
             </button>
@@ -126,7 +126,7 @@ export const TenantListPage: React.FC = () => {
 
         {/* Filter & Search Bar - Responsive */}
         <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <form onSubmit={handleSearchSubmit} className="flex-1 flex items-center gap-2 max-w-lg">
+          <form onSubmit={handleSearchSubmit} className="flex-1 flex items-center gap-2 max-w-lg w-full min-w-0">
             <div className="relative flex-1 min-w-0">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <input
@@ -172,12 +172,12 @@ export const TenantListPage: React.FC = () => {
 
         {/* Error Banner */}
         {error && (
-          <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm flex items-center justify-between">
-            <span>{error}</span>
+          <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+            <span className="min-w-0 break-words">{error}</span>
             <button
               type="button"
               onClick={() => fetchTenants(true)}
-              className="font-bold underline text-xs ml-4 hover:text-red-950 cursor-pointer"
+              className="font-bold underline text-xs shrink-0 hover:text-red-950 cursor-pointer"
             >
               {isHi ? 'पुनः प्रयास करें' : 'Retry'}
             </button>
@@ -206,13 +206,13 @@ export const TenantListPage: React.FC = () => {
             <>
               {/* 🖥️ DESKTOP / TABLET VIEW: Streamlined Table */}
               <div className="hidden md:block overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                <table className="w-full min-w-[640px] text-left border-collapse text-xs sm:text-sm">
                   <thead>
-                    <tr className="bg-slate-50 text-slate-700 border-b border-slate-200 text-[16px] font-bold uppercase">
-                      <th className="px-4 py-3">{isHi ? 'किरायेदार' : 'Tenant'}</th>
-                      <th className="px-4 py-3">{isHi ? 'दुकान संख्या व पता' : 'Shop No. & Address'}</th>
-                      <th className="px-4 py-3">{isHi ? 'मासिक किराया' : 'Monthly Rent'}</th>
-                      <th className="px-4 py-3 text-right">{isHi ? 'कार्रवाई' : 'Actions'}</th>
+                    <tr className="bg-slate-50 text-slate-700 border-b border-slate-200 text-xs sm:text-sm font-bold uppercase">
+                      <th className="px-4 py-3 whitespace-nowrap">{isHi ? 'किरायेदार' : 'Tenant'}</th>
+                      <th className="px-4 py-3 whitespace-nowrap">{isHi ? 'दुकान संख्या व पता' : 'Shop No. & Address'}</th>
+                      <th className="px-4 py-3 whitespace-nowrap">{isHi ? 'मासिक किराया' : 'Monthly Rent'}</th>
+                      <th className="px-4 py-3 text-right whitespace-nowrap">{isHi ? 'कार्रवाई' : 'Actions'}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 font-medium text-slate-800">
@@ -260,7 +260,7 @@ export const TenantListPage: React.FC = () => {
                         </td>
 
                         {/* Column 3: Monthly Rent */}
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3 whitespace-nowrap">
                           <div className="font-bold text-slate-900 text-xs font-mono">
                             {t.assignedProperty ? `₹${t.assignedProperty.monthlyRent.toLocaleString('en-IN')}/माह` : '—'}
                           </div>
@@ -272,7 +272,7 @@ export const TenantListPage: React.FC = () => {
                         </td>
 
                         {/* Column 4: Actions - View & Delete */}
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               type="button"
@@ -327,8 +327,8 @@ export const TenantListPage: React.FC = () => {
                     </div>
 
                     {/* Info Grid: Shop No & Address, Monthly Rent */}
-                    <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                      <div>
+                    <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2.5 text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                      <div className="min-w-0 break-words">
                         <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
                           {isHi ? 'दुकान संख्या व पता' : 'Shop No & Address'}
                         </span>
@@ -348,7 +348,7 @@ export const TenantListPage: React.FC = () => {
                         )}
                       </div>
 
-                      <div>
+                      <div className="min-w-0 break-words">
                         <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">
                           {isHi ? 'मासिक किराया' : 'Monthly Rent'}
                         </span>
@@ -389,7 +389,7 @@ export const TenantListPage: React.FC = () => {
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-600">
+                <div className="px-4 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                   <span>
                     {isHi ? `पृष्ठ ${page} / ${totalPages}` : `Page ${page} of ${totalPages}`}
                   </span>

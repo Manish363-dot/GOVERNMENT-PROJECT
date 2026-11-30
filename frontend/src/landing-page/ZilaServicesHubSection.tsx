@@ -33,7 +33,7 @@ export const ZilaServicesHubSection = React.memo(() => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 mb-12">
 
           {/* PORTAL 1: SAFAI PORTAL (Active & Live) */}
-          <div className="bg-gradient-to-br from-emerald-900 via-teal-950 to-slate-900 text-white rounded-2xl p-6 sm:p-8 border border-emerald-500/30 shadow-lg relative overflow-hidden flex flex-col justify-between group">
+          <div className="bg-gradient-to-br from-emerald-900 via-teal-950 to-slate-900 text-white rounded-2xl p-4 min-[380px]:p-6 sm:p-8 border border-emerald-500/30 shadow-lg relative overflow-hidden flex flex-col justify-between group">
             <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
             <div>
               <div className="flex items-center gap-3 mb-3">
@@ -77,7 +77,7 @@ export const ZilaServicesHubSection = React.memo(() => {
           </div>
 
           {/* PORTAL 2: COMMERCIAL RENTAL & LEASE */}
-          <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 sm:p-8 border border-indigo-500/30 shadow-lg relative overflow-hidden flex flex-col justify-between group">
+          <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 min-[380px]:p-6 sm:p-8 border border-indigo-500/30 shadow-lg relative overflow-hidden flex flex-col justify-between group">
             <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
 
             <div>
@@ -100,7 +100,7 @@ export const ZilaServicesHubSection = React.memo(() => {
               <Link
                 to="/rental-portal"
                 aria-label={isHi ? 'किराया प्रबंधन पोर्टल खोलें' : 'Open Rental Management Portal'}
-                className="block w-full h-40 sm:h-48 rounded-xl overflow-hidden border border-indigo-400/30 bg-white shadow-inner relative group/rental select-none"
+                className="flex items-center w-full min-h-[10rem] h-auto py-3 sm:py-0 sm:h-48 rounded-xl overflow-hidden border border-indigo-400/30 bg-white shadow-inner relative group/rental select-none"
               >
                 {/* Right-anchored Rental Hero Background */}
                 <img
@@ -116,32 +116,28 @@ export const ZilaServicesHubSection = React.memo(() => {
                   className="absolute right-0 inset-y-0 h-full w-full object-cover object-right transition-transform duration-300 group-hover/rental:scale-[1.01]"
                 />
 
-                {/* Smooth Left White Fog (Matches SWM & Rental Hero) */}
+                {/* Smooth Left White Fog (Responsive on mobile/laptop/desktop) */}
                 <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background:
-                      'linear-gradient(to right, #ffffff 0%, #ffffff 36%, rgba(255,255,255,0.95) 44%, rgba(255,255,255,0.62) 52%, rgba(255,255,255,0.15) 60%, transparent 67%)',
-                  }}
+                  className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_right,#ffffff_0%,#ffffff_58%,rgba(255,255,255,0.92)_74%,rgba(255,255,255,0.48)_90%,rgba(255,255,255,0.18)_100%)] sm:bg-[linear-gradient(to_right,#ffffff_0%,#ffffff_36%,rgba(255,255,255,0.95)_44%,rgba(255,255,255,0.62)_52%,rgba(255,255,255,0.15)_60%,transparent_67%)] lg:max-xl:bg-[linear-gradient(to_right,#ffffff_0%,#ffffff_48%,rgba(255,255,255,0.94)_60%,rgba(255,255,255,0.55)_74%,transparent_88%)]"
                 />
 
                 {/* Left-Aligned Mini Hero Content */}
-                <div className="relative z-10 h-full flex flex-col justify-center px-3.5 sm:px-5 max-w-[64%]">
-                  <div className="font-extrabold leading-[1.2] tracking-tight text-[#0b2447] text-[11px] sm:text-[13px] xl:text-[14.5px] mb-2.5 sm:mb-3">
+                <div className="relative z-10 h-full flex flex-col justify-center px-3 sm:px-5 max-w-[84%] sm:max-w-[68%] xl:max-w-[64%]">
+                  <div className="font-extrabold leading-[1.2] tracking-tight text-[#0b2447] text-[10.5px] min-[380px]:text-[11.5px] sm:text-[13px] lg:max-xl:text-[12px] xl:text-[14.5px] mb-2 sm:mb-3">
                     {isHi ? (
                       <>
-                        <span className="block whitespace-nowrap">दुकान आवंटन, संपत्ति एवं</span>
-                        <span className="block whitespace-nowrap">किराया प्रबंधन पोर्टल</span>
+                        <span className="block min-[360px]:whitespace-nowrap">दुकान आवंटन, संपत्ति एवं</span>
+                        <span className="block min-[360px]:whitespace-nowrap">किराया प्रबंधन पोर्टल</span>
                       </>
                     ) : (
                       <>
-                        <span className="block whitespace-nowrap">Commercial Asset, Shop Allotment</span>
-                        <span className="block whitespace-nowrap">&amp; Rental Management Portal</span>
+                        <span className="block min-[360px]:whitespace-nowrap">Commercial Asset, Shop Allotment</span>
+                        <span className="block min-[360px]:whitespace-nowrap">&amp; Rental Management Portal</span>
                       </>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1.5 sm:gap-2">
+                  <div className="flex flex-col items-start gap-1 min-[480px]:flex-row min-[480px]:items-center sm:gap-2 lg:max-xl:flex-wrap">
                     <span className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md border border-emerald-400/50 bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 px-2 xl:px-2.5 py-1 xl:py-1.5 text-[7px] sm:text-[7.5px] xl:text-[8.5px] font-bold text-white shadow-sm">
                       <span>{isHi ? 'किराया स्थिति जांचें' : 'Check Rent Status'}</span>
                       <ArrowRight className="w-2.5 h-2.5 shrink-0" />

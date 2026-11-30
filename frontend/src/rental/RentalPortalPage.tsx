@@ -26,7 +26,7 @@ const RentalLandingContent: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f8fafc] w-full overflow-x-hidden font-sans">
+    <div className="min-h-screen flex flex-col bg-[#f8fafc] w-full overflow-x-clip font-sans">
       <RentalNavbar />
       {/* 🚀 Main Page Content */}
       <main className="flex-1 w-full">
