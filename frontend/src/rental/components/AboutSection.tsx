@@ -45,7 +45,7 @@ export const AboutSection: React.FC = React.memo(() => {
   }, []);
 
   return (
-    <section id="about" className="py-10 sm:py-20 bg-gradient-to-b from-white via-slate-50/70 to-blue-50/30 border-b border-slate-200 scroll-mt-20">
+    <section id="about" className="py-10 sm:py-20 bg-gradient-to-b from-white via-slate-50/70 to-blue-50/30 border-b border-slate-200 scroll-mt-24 sm:scroll-mt-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header & Introduction */}

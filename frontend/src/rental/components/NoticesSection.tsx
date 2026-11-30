@@ -46,7 +46,7 @@ export const NoticesSection: React.FC = () => {
   };
 
   return (
-    <section id="notices" className="py-10 sm:py-20 bg-white border-b border-slate-200 scroll-mt-20">
+    <section id="notices" className="py-10 sm:py-20 bg-white border-b border-slate-200 scroll-mt-24 sm:scroll-mt-28">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="pt-2 sm:pt-4 mb-6 sm:mb-10">
           <h2 className="text-xl min-[375px]:text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-snug font-poppins">

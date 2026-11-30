@@ -1,16 +1,42 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { X, ArrowLeft } from 'lucide-react';
 import { OfficialGovTopBar } from '@/components/OfficialGovTopBar';
 import { PANCHAYATI_RAJ_LOGO_URL } from '@/components/TopBarLogos';
 import { useLanguage } from '../context/LanguageContext';
 
+const RENTAL_LANDING_PATHS = ['/rental', '/rental-portal', '/rental-system'];
+
 export const RentalNavbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { pathname } = useLocation();
   const { i18n } = useTranslation();
   const { language } = useLanguage();
   const isHi = i18n.language === 'hi' || (language === 'hi' && !i18n.language?.startsWith('en'));
+
+  const isOnRentalLanding = RENTAL_LANDING_PATHS.includes(pathname.replace(/\/+$/, ''));
+
+  const handleHomeClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setMobileOpen(false);
+    if (isOnRentalLanding) {
+      e.preventDefault();
+      window.history.replaceState(null, '', '/rental');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleNoticesClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setMobileOpen(false);
+    if (isOnRentalLanding) {
+      e.preventDefault();
+      window.history.replaceState(null, '', '/rental#notices');
+      const el = document.getElementById('notices');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
 
   return (
     <OfficialGovTopBar>
@@ -53,6 +79,7 @@ export const RentalNavbar: React.FC = () => {
               </Link>
               <Link
                 to="/rental"
+                onClick={handleHomeClick}
                 className="px-2 2xl:px-3 py-2 text-[13px] 2xl:text-sm font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
               >
                 <span>{isHi ? 'मुख्य पृष्ठ' : 'Home'}</span>
@@ -71,6 +98,7 @@ export const RentalNavbar: React.FC = () => {
               </Link>
               <Link
                 to="/rental#notices"
+                onClick={handleNoticesClick}
                 className="px-2 2xl:px-3 py-2 text-[13px] 2xl:text-sm font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
               >
                 <span>{isHi ? 'सूचनाएं' : 'Notices'}</span>
@@ -115,7 +143,7 @@ export const RentalNavbar: React.FC = () => {
             </Link>
             <Link
               to="/rental"
-              onClick={() => setMobileOpen(false)}
+              onClick={handleHomeClick}
               className="block px-3 py-2.5 text-sm font-bold text-slate-700 hover:text-navy-900 hover:bg-slate-200 rounded-md"
             >
               {isHi ? 'मुख्य पृष्ठ' : 'Home'}
@@ -136,7 +164,7 @@ export const RentalNavbar: React.FC = () => {
             </Link>
             <Link
               to="/rental#notices"
-              onClick={() => setMobileOpen(false)}
+              onClick={handleNoticesClick}
               className="block px-3 py-2.5 text-sm font-bold text-slate-700 hover:text-navy-900 hover:bg-slate-200 rounded-md"
             >
               {isHi ? 'सूचनाएं' : 'Notices'}

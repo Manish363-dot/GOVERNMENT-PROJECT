@@ -1,29 +1,32 @@
 import React, { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { RentalNavbar } from './components/RentalNavbar';
 import { HeroSimple } from './components/HeroSection';
 import { AvailableShopsSection } from './components/AvailableShopsSection';
 import { AboutSection } from './components/AboutSection';
 import { NoticesSection } from './components/NoticesSection';
-import { LanguageProvider, useLanguage } from './context/LanguageContext';
-import { AuthProvider } from './context/AuthContext';
 import { Footer } from '@/components/Footer';
 
 const RentalLandingContent: React.FC = () => {
-  const { t, language } = useLanguage();
-  const isHi = language === 'hi';
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    // Check hash for smooth scrolling on initial load
-    if (window.location.hash) {
-      const id = window.location.hash.replace('#', '');
-      const el = document.getElementById(id);
-      if (el) {
-        setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 150);
-      }
+    if (hash) {
+      const id = hash.replace('#', '');
+      const scrollToTarget = () => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+      // Attempt immediately and once more after layout settles
+      scrollToTarget();
+      const timer = setTimeout(scrollToTarget, 150);
+      return () => clearTimeout(timer);
     } else {
       window.scrollTo(0, 0);
     }
-  }, []);
+  }, [pathname, hash]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f8fafc] w-full overflow-x-clip font-sans">
