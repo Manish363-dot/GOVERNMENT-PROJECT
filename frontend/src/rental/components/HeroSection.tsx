@@ -33,7 +33,11 @@ export const HeroSimple: React.FC = React.memo(() => {
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-7 sm:px-8 sm:py-10 md:py-12 lg:px-14">
         <div className="flex flex-col max-w-[640px] lg:max-w-[700px]">
           <h1
-            className="mb-5 sm:mb-6 font-extrabold leading-[1.2] sm:leading-[1.18] tracking-tight text-[#0b2447] text-[1.35rem] min-[375px]:text-[1.5rem] sm:text-[clamp(1.7rem,3.1vw,2.5rem)]"
+            className={`mb-5 sm:mb-6 font-extrabold text-[#0b2447] text-[1.35rem] min-[375px]:text-[1.5rem] sm:text-[clamp(1.7rem,3.1vw,2.5rem)] ${
+              isHi
+                ? 'leading-[1.42] sm:leading-[1.38] tracking-normal'
+                : 'leading-[1.25] sm:leading-[1.2] tracking-tight'
+            }`}
           >
             {isHi ? (
               <>
