@@ -238,12 +238,18 @@ export async function updateComplaintStatus(
       }
     });
 
+    const existingProfile = updatedBy
+      ? await prisma.profile
+          .findUnique({ where: { id: updatedBy }, select: { id: true } })
+          .catch(() => null)
+      : null;
+
     await prisma.complaintUpdate.create({
       data: {
         complaint_id: complaintId,
         status: status as any,
         remark,
-        updated_by: updatedBy
+        updated_by: existingProfile ? updatedBy : null
       }
     });
 

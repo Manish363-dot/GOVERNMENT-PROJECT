@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useState } from 'react';
+import { useAuth } from '@/rental/context/AuthContext';
+import { isAdminPortalHost } from '@/utils/domain';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -19,20 +20,14 @@ const navItems = [
 ];
 
 export function TopHeader() {
-  const { profile, signOut } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [now, setNow] = useState(new Date());
 
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const handleLogout = async () => {
-    await signOut();
-    navigate('/signin');
+  const handleLogout = () => {
+    logout();
+    navigate(isAdminPortalHost() ? '/' : '/login', { replace: true });
   };
 
   const isHi = i18n.language === 'hi';
@@ -72,16 +67,16 @@ export function TopHeader() {
             </div>
           </div>
 
-          {/* Right: Back to Safai Portal + Language Switcher + User */}
+          {/* Right: Switch Portal + Language Switcher + User */}
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            {/* Go Back to Safai Portal Button with Arrow */}
+            {/* Switch Portal Button (Back to 2-Portal Hub) */}
             <Link
-              to="/safai-portal"
+              to="/portal-select"
               className="h-8 px-2 sm:px-3 text-xs font-bold text-amber-300 hover:text-navy-950 bg-navy-800 hover:bg-amber-400 border border-amber-400/40 rounded-lg transition-all inline-flex items-center justify-center gap-1 sm:gap-1.5 shadow-2xs group cursor-pointer whitespace-nowrap shrink-0"
-              title={isHi ? 'सफाई पोर्टल पर वापस जाएं' : 'Back to Safai Portal'}
+              title={isHi ? 'पोर्टल चुनें (SWM / Rental)' : 'Switch Portal (SWM / Rental)'}
             >
               <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform shrink-0" />
-              <span className="text-[11px] sm:text-xs whitespace-nowrap">{isHi ? 'सफाई पोर्टल' : 'Safai Portal'}</span>
+              <span className="text-[11px] sm:text-xs whitespace-nowrap">{isHi ? 'पोर्टल बदलें' : 'Switch Portal'}</span>
             </Link>
 
             {/* Hindi / English Language Switcher */}
@@ -94,7 +89,7 @@ export function TopHeader() {
             {/* User Profile */}
             <div className="flex items-center gap-1 sm:gap-3 shrink-0">
               <div className="hidden md:block text-right">
-                <p className="text-[11px] font-bold text-white leading-none whitespace-nowrap">{profile?.full_name || (isHi ? 'प्रशासनिक अधिकारी' : 'Admin Officer')}</p>
+                <p className="text-[11px] font-bold text-white leading-none whitespace-nowrap">{user?.name || (isHi ? 'प्रशासनिक अधिकारी' : 'Admin Officer')}</p>
               </div>
               <div className="w-8 h-8 rounded bg-navy-800 border border-navy-700 text-amber-400 hidden sm:flex items-center justify-center shrink-0">
                 <User className="w-4 h-4" />
@@ -167,13 +162,13 @@ export function TopHeader() {
             {/* Nav Links */}
             <nav className="flex flex-col py-2 flex-1">
               <Link
-                to="/safai-portal"
+                to="/portal-select"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center gap-3 px-5 py-3 text-xs font-bold text-amber-300 bg-navy-900 border-l-4 border-amber-400 mb-2 hover:bg-navy-800 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" />
                 <span className="tracking-wide uppercase text-xs font-bold">
-                  {isHi ? 'सफाई पोर्टल पर वापस जाएं' : 'Back to Safai Portal'}
+                  {isHi ? 'पोर्टल बदलें (SWM / Rental)' : 'Switch Portal'}
                 </span>
               </Link>
 

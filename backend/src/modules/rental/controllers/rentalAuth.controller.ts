@@ -26,6 +26,18 @@ const subAdminUpdateSchema = z.object({
   permissions: z.array(z.string()).optional(),
 });
 
+const getAdminCookieOptions = (req: AuthenticatedRentalRequest) => {
+  const host = (req.hostname || req.headers.host || '').toLowerCase();
+  const isProdDomain = host.endsWith('zilapanchayatalmora.in');
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production' || isProdDomain,
+    sameSite: 'lax' as const,
+    path: '/',
+    ...(isProdDomain ? { domain: '.zilapanchayatalmora.in' } : {}),
+  };
+};
+
 export class RentalAuthController {
   /**
    * POST /api/rental/auth/admin/login
@@ -42,10 +54,7 @@ export class RentalAuthController {
       const result = await rentalAuthService.adminLogin(parsed.data.identifier, parsed.data.password, clientIp);
 
       res.cookie('rental_admin_token', result.token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/',
+        ...getAdminCookieOptions(req),
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
       });
 
@@ -60,12 +69,7 @@ export class RentalAuthController {
    * Clear admin session cookie
    */
   async adminLogout(req: AuthenticatedRentalRequest, res: Response) {
-    res.clearCookie('rental_admin_token', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-    });
+    res.clearCookie('rental_admin_token', getAdminCookieOptions(req));
     res.clearCookie('rental_admin_token');
     return sendSuccess(res, null, 'Administrator logged out successfully');
   }

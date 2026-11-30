@@ -1,11 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { X, Download, Printer, RefreshCw, Search } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { X, Download, Printer, RefreshCw, Search, Check } from 'lucide-react';
 import { TenantListItem } from '../services/rentalUser.service';
 import {
   rentalBillingApi,
   BillListItem,
   RentManagementMonthlyRecord,
 } from '../services/rentalBilling.service';
+import { rentalNoticeApi } from '../services/rentalNotice.service';
 import { amountToHindiWords } from '../utils/hindiNumberWords';
 import { toAsciiDigits, transliterateToHindiManual } from '../utils/transliterate';
 
@@ -44,6 +45,7 @@ export interface Form20InitialData {
   recipientAddress?: string;
   district?: string;
   rows?: Form20DemandRow[];
+  autoDownload?: boolean;
 }
 
 interface DemandLetterForm20ModalProps {
@@ -52,9 +54,11 @@ interface DemandLetterForm20ModalProps {
   tenants: TenantListItem[];
   initialData?: Form20InitialData | null;
   isHi?: boolean;
+  saveRecordOnGenerate?: boolean;
+  onSavedRecord?: () => void;
 }
 
-const jpegToPdfBlob = (jpegBytes: Uint8Array, imgWidth: number, imgHeight: number): Blob => {
+export const jpegToPdfBlob = (jpegBytes: Uint8Array, imgWidth: number, imgHeight: number): Blob => {
   const pdfW = 595.28;
   const pdfH = Math.round((imgHeight / imgWidth) * pdfW * 100) / 100;
 
@@ -113,7 +117,7 @@ const jpegToPdfBlob = (jpegBytes: Uint8Array, imgWidth: number, imgHeight: numbe
   return new Blob(chunks as unknown as BlobPart[], { type: 'application/pdf' });
 };
 
-const wrapLines = (ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] => {
+export const wrapLines = (ctx: CanvasRenderingContext2D, text: string, maxW: number): string[] => {
   const paragraphs = (text || '').split(/\r?\n/);
   const lines: string[] = [];
   for (const para of paragraphs) {
@@ -218,13 +222,21 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
   tenants,
   initialData,
   isHi = true,
+  saveRecordOnGenerate = false,
+  onSavedRecord,
 }) => {
   const todayIso = new Date().toISOString().slice(0, 10);
+  const savedRecordKeyRef = useRef<string | null>(null);
+  const autoDownloadTriggeredRef = useRef(false);
+  const handleDownloadPdfRef = useRef<() => Promise<void>>(async () => {});
 
   const [selectedTenantId, setSelectedTenantId] = useState('');
   const [tenantSearch, setTenantSearch] = useState('');
   const [translatingSearch, setTranslatingSearch] = useState(false);
   const [loadingTenantDues, setLoadingTenantDues] = useState(false);
+  const [savingRecord, setSavingRecord] = useState(false);
+  const [savedRecordId, setSavedRecordId] = useState<string | null>(null);
+  const [formReadyForAutoDownload, setFormReadyForAutoDownload] = useState(false);
 
   // Official Letterhead constants (automatically filled)
   const panNo = 'AAALZ0285A';
@@ -313,45 +325,74 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
   };
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      savedRecordKeyRef.current = null;
+      autoDownloadTriggeredRef.current = false;
+      setSavedRecordId(null);
+      setFormReadyForAutoDownload(false);
+      return;
+    }
+
+    let cancelled = false;
+    savedRecordKeyRef.current = null;
+    autoDownloadTriggeredRef.current = false;
+    setSavedRecordId(null);
+    setFormReadyForAutoDownload(false);
     setTenantSearch('');
     setSerialNumber(getNextForm20Serial(initialData?.serialNumber));
     setIssueDate(initialData?.date || todayIso);
     setDistrictName(initialData?.district || 'अल्मोड़ा');
 
-    const targetTenantId = initialData?.tenantId || tenants[0]?.id || '';
-    if (targetTenantId) {
-      setSelectedTenantId(targetTenantId);
-      if (initialData?.tenantId === targetTenantId && initialData.recipientName) {
-        setRecipientName(initialData.recipientName);
-      }
-      if (initialData?.tenantId === targetTenantId && initialData.recipientAddress) {
-        setRecipientAddress(initialData.recipientAddress);
-      }
-      if (initialData?.tenantId === targetTenantId && initialData.rows && initialData.rows.length > 0) {
-        setRows(initialData.rows);
+    const hasCustomInitial =
+      initialData != null &&
+      !initialData.tenantId &&
+      Boolean(initialData.recipientName || (initialData.rows && initialData.rows.length > 0));
+    const targetTenantId = hasCustomInitial
+      ? ''
+      : initialData?.tenantId || tenants[0]?.id || '';
+
+    const hydrate = async () => {
+      if (targetTenantId) {
+        setSelectedTenantId(targetTenantId);
+        if (initialData?.tenantId === targetTenantId && initialData.recipientName) {
+          setRecipientName(initialData.recipientName);
+        }
+        if (initialData?.tenantId === targetTenantId && initialData.recipientAddress) {
+          setRecipientAddress(initialData.recipientAddress);
+        }
+        if (initialData?.tenantId === targetTenantId && initialData.rows && initialData.rows.length > 0) {
+          setRows(initialData.rows);
+        } else {
+          await loadTenantIntoForm(targetTenantId);
+        }
       } else {
-        loadTenantIntoForm(targetTenantId);
+        setSelectedTenantId('');
+        setRecipientName(initialData?.recipientName || '');
+        setRecipientAddress(initialData?.recipientAddress || '');
+        setRows(
+          initialData?.rows && initialData.rows.length > 0
+            ? initialData.rows
+            : [
+                {
+                  id: `row-${Date.now()}-1`,
+                  demandNo: '1',
+                  description: 'किराया @ ₹0 / माह',
+                  period: '—',
+                  rupees: '0',
+                  paise: '00',
+                },
+              ]
+        );
       }
-    } else {
-      setSelectedTenantId('');
-      setRecipientName(initialData?.recipientName || '');
-      setRecipientAddress(initialData?.recipientAddress || '');
-      setRows(
-        initialData?.rows && initialData.rows.length > 0
-          ? initialData.rows
-          : [
-              {
-                id: `row-${Date.now()}-1`,
-                demandNo: '1',
-                description: 'किराया @ ₹0 / माह',
-                period: '—',
-                rupees: '0',
-                paise: '00',
-              },
-            ]
-      );
-    }
+      if (!cancelled) {
+        setFormReadyForAutoDownload(true);
+      }
+    };
+
+    hydrate();
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen, initialData]);
 
   const normalizedTenantSearch = toAsciiDigits(tenantSearch).trim().toLowerCase();
@@ -389,9 +430,28 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
     };
   }, [rows]);
 
+  useEffect(() => {
+    if (
+      isOpen &&
+      initialData?.autoDownload &&
+      formReadyForAutoDownload &&
+      !loadingTenantDues &&
+      !autoDownloadTriggeredRef.current &&
+      (Boolean(selectedTenantId) || Boolean(recipientName.trim()))
+    ) {
+      autoDownloadTriggeredRef.current = true;
+      const timer = setTimeout(() => {
+        handleDownloadPdfRef.current();
+      }, 80);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen, initialData, formReadyForAutoDownload, loadingTenantDues, selectedTenantId, recipientName]);
+
   if (!isOpen) return null;
 
   const handleSelectTenant = (tid: string) => {
+    savedRecordKeyRef.current = null;
+    setSavedRecordId(null);
     setSelectedTenantId(tid);
     if (!tid) return;
     setSerialNumber(getNextForm20Serial());
@@ -443,9 +503,58 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
     ctx.drawImage(img, x, y, w, h);
   };
 
+  const saveManualNoticeRecordIfNeeded = async () => {
+    if (!saveRecordOnGenerate) return;
+    const recipientLabel = recipientName.trim();
+    if (!recipientLabel) return;
+    const cleanSerial = toAsciiDigits(serialNumber || '0001');
+    const recordKey = `${selectedTenantId || recipientLabel}:${cleanSerial}`;
+    if (savedRecordKeyRef.current === recordKey) return;
+
+    setSavingRecord(true);
+    try {
+      const breakdownLines = rows
+        .map((r, idx) => `${idx + 1}. ${r.period || '—'} — ${r.description} : ₹${r.rupees || '0'}`)
+        .join('\n');
+      const summaryMessage = [
+        'प्रपत्र संख्या - 20 (मांग का बिल / मैनुअल नोटिस)',
+        `क्रमांक: ${cleanSerial}`,
+        `दिनांक: ${formatDisplayDate(issueDate)}`,
+        `किरायेदार: ${recipientLabel}`,
+        `दुकान का पता: ${recipientAddress.trim() || '—'}`,
+        '',
+        'मासिक विवरण:',
+        breakdownLines,
+        '',
+        `कुल बकाया: ₹${totals.rupees.toLocaleString('en-IN')} (${totals.words})`,
+      ].join('\n');
+
+      const res = await rentalNoticeApi.createNotice({
+        title: `मैनुअल नोटिस (प्रपत्र-20 • क्र. ${cleanSerial})`,
+        message: summaryMessage,
+        category: 'INDIVIDUAL',
+        recipientUserId: selectedTenantId || undefined,
+        priority: 'NORMAL',
+        issueDate,
+        shopAddress: recipientAddress.trim() || undefined,
+        dueAmount: `₹${totals.rupees.toLocaleString('en-IN')}`,
+        skipWhatsApp: true,
+      });
+
+      savedRecordKeyRef.current = recordKey;
+      setSavedRecordId(res?.data?.id || recordKey);
+      onSavedRecord?.();
+    } catch (err) {
+      console.warn('Could not save manual Form 20 notice record:', err);
+    } finally {
+      setSavingRecord(false);
+    }
+  };
+
   const handleDownloadPdf = async () => {
     setDownloadingPdf(true);
     try {
+      await saveManualNoticeRecordIfNeeded();
       const [ukLogoImg, prLogoImg] = await Promise.all([
         loadImage('/assets/logo1.webp'),
         loadImage('/assets/logo2.webp'),
@@ -695,9 +804,21 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
       link.click();
       document.body.removeChild(link);
       setTimeout(() => URL.revokeObjectURL(url), 5000);
+      if (initialData?.autoDownload) {
+        setTimeout(() => {
+          onClose();
+        }, 250);
+      }
     } finally {
       setDownloadingPdf(false);
     }
+  };
+
+  handleDownloadPdfRef.current = handleDownloadPdf;
+
+  const handlePrintNotice = async () => {
+    await saveManualNoticeRecordIfNeeded();
+    window.print();
   };
 
   return (
@@ -720,6 +841,34 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
+            {saveRecordOnGenerate && (
+              <button
+                type="button"
+                onClick={saveManualNoticeRecordIfNeeded}
+                disabled={savingRecord || Boolean(savedRecordId) || !recipientName.trim()}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition cursor-pointer disabled:opacity-75 ${
+                  savedRecordId
+                    ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40'
+                    : 'bg-amber-500 hover:bg-amber-600 text-white'
+                }`}
+              >
+                <Check className="w-3.5 h-3.5" />
+                <span>
+                  {savedRecordId
+                    ? isHi
+                      ? 'रिकॉर्ड सेव हो गया'
+                      : 'Record Saved'
+                    : savingRecord
+                      ? isHi
+                        ? 'सेव हो रहा है...'
+                        : 'Saving...'
+                      : isHi
+                        ? 'रिकॉर्ड सेव करें'
+                        : 'Save Record'}
+                </span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handleDownloadPdf}
@@ -740,7 +889,7 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
 
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={handlePrintNotice}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />

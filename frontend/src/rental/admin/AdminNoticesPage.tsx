@@ -17,6 +17,9 @@ import {
 import {
   DemandLetterForm20Modal,
   Form20InitialData,
+  Form20DemandRow,
+  jpegToPdfBlob,
+  wrapLines,
 } from '../components/DemandLetterForm20Modal';
 import { toAsciiDigits, transliterateToHindiManual } from '../utils/transliterate';
 import {
@@ -33,6 +36,8 @@ import {
   X,
   Upload,
   Paperclip,
+  Download,
+  Eye,
 } from 'lucide-react';
 
 const formatNoticeDate = (isoDate: string): string => {
@@ -42,6 +47,54 @@ const formatNoticeDate = (isoDate: string): string => {
   const d = new Date(isoDate);
   if (Number.isNaN(d.getTime())) return isoDate;
   return d.toLocaleDateString('en-GB');
+};
+
+const isManualForm20Notice = (notice: NoticeItem): boolean =>
+  notice.title.includes('प्रपत्र-20') ||
+  notice.title.includes('मैनुअल नोटिस') ||
+  (notice.message || '').includes('प्रपत्र संख्या - 20');
+
+const extractRecipientDisplayName = (notice: NoticeItem): string => {
+  if (notice.recipient?.fullName) return notice.recipient.fullName;
+  const matched = /(?:किरायेदार|नाम)[:：\s]*([^\n\r]+)/i.exec(notice.message || '');
+  if (matched?.[1]?.trim()) return matched[1].trim();
+  return notice.title;
+};
+
+const extractRecipientAddress = (notice: NoticeItem): string => {
+  const parts = [
+    notice.recipient?.shopNumber ? `दुकान सं० ${toAsciiDigits(notice.recipient.shopNumber)}` : '',
+    notice.recipient?.address || '',
+  ].filter(Boolean);
+  if (parts.length > 0) return parts.join(' • ');
+  const matched = /दुकान का पता[:：\s]*([^\n\r]+)/i.exec(notice.message || '');
+  return matched?.[1]?.trim() || '';
+};
+
+const extractForm20Serial = (notice: NoticeItem): string => {
+  const matched = /(?:क्रमांक|क्र\.|Serial)[:：\s]*(\d{4})/i.exec(
+    `${notice.title}\n${notice.message || ''}`
+  );
+  return matched?.[1] || notice.noticeNumber;
+};
+
+const parseManualForm20Rows = (message: string): Form20DemandRow[] | undefined => {
+  const parsed: Form20DemandRow[] = [];
+  const lines = (message || '').split(/\r?\n/);
+  for (const line of lines) {
+    const m = /^(\d+)\.\s+(.+?)\s+—\s+(.+?)\s+:\s+₹([\d,]+)/.exec(line.trim());
+    if (m) {
+      parsed.push({
+        id: `row-parsed-${parsed.length + 1}`,
+        demandNo: m[1],
+        period: m[2].trim(),
+        description: m[3].trim(),
+        rupees: m[4].replace(/,/g, ''),
+        paise: '00',
+      });
+    }
+  }
+  return parsed.length > 0 ? parsed : undefined;
 };
 
 const HI_MONTH_NAMES = [
@@ -223,9 +276,12 @@ export const AdminNoticesPage: React.FC = () => {
   const [translatingPubMsg, setTranslatingPubMsg] = useState(false);
   const [submittingPub, setSubmittingPub] = useState(false);
 
-  // Manual Form 20 PDF Modal
+  // Manual Form 20 PDF Modal & Individual Notice Detail Modal
   const [form20Open, setForm20Open] = useState(false);
   const [form20Initial, setForm20Initial] = useState<Form20InitialData | null>(null);
+  const [form20SaveOnGenerate, setForm20SaveOnGenerate] = useState(false);
+  const [detailNotice, setDetailNotice] = useState<NoticeItem | null>(null);
+  const [downloadingNoticeId, setDownloadingNoticeId] = useState<string | null>(null);
 
   // Delete Confirmation Modal
   const [deleteModal, setDeleteModal] = useState<{
@@ -464,29 +520,197 @@ export const AdminNoticesPage: React.FC = () => {
 
   const handleOpenForm20Manual = async () => {
     await loadTenantsList();
+    setForm20SaveOnGenerate(true);
     setForm20Initial(null);
     setForm20Open(true);
   };
 
-  const handleOpenForm20ForNotice = async (notice: NoticeItem) => {
+  const handleOpenForm20ForNotice = async (notice: NoticeItem, autoDownload = false) => {
     await loadTenantsList();
+    setForm20SaveOnGenerate(false);
     const issueIso = notice.publishedAt
       ? new Date(notice.publishedAt).toISOString().slice(0, 10)
       : todayIso;
-    const addrParts = [
-      notice.recipient?.shopNumber ? `दुकान सं० ${toAsciiDigits(notice.recipient.shopNumber)}` : '',
-      notice.recipient?.address || '',
-    ].filter(Boolean);
 
     setForm20Initial({
       tenantId: notice.recipient?.id,
-      serialNumber: notice.noticeNumber,
+      serialNumber: extractForm20Serial(notice),
       date: issueIso,
-      recipientName: notice.recipient?.fullName || '',
-      recipientAddress: addrParts.join(', '),
+      recipientName: extractRecipientDisplayName(notice),
+      recipientAddress: extractRecipientAddress(notice),
       district: 'अल्मोड़ा',
+      rows: notice.recipient?.id ? undefined : parseManualForm20Rows(notice.message || ''),
+      autoDownload,
     });
     setForm20Open(true);
+  };
+
+  const loadPdfLogo = (src: string): Promise<HTMLImageElement | null> =>
+    new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+
+  const downloadOnlineNoticePdf = async (notice: NoticeItem) => {
+    setDownloadingNoticeId(notice.id);
+    try {
+      const [ukLogoImg, prLogoImg] = await Promise.all([
+        loadPdfLogo('/assets/logo1.webp'),
+        loadPdfLogo('/assets/logo2.webp'),
+      ]);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1240;
+      canvas.height = 1754;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const padX = 76;
+      const contentW = W - padX * 2;
+      const fontBase = '"Noto Sans Devanagari", "Nirmala UI", "Mangal", Arial, sans-serif';
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = '#0B3B60';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(32, 32, W - 64, H - 64);
+
+      const drawBoxLogo = (img: HTMLImageElement | null, x: number, y: number, size: number) => {
+        if (!img || !img.naturalWidth || !img.naturalHeight) return;
+        const ratio = Math.min(size / img.naturalWidth, size / img.naturalHeight);
+        const w = img.naturalWidth * ratio;
+        const h = img.naturalHeight * ratio;
+        ctx.drawImage(img, x + (size - w) / 2, y + (size - h) / 2, w, h);
+      };
+
+      drawBoxLogo(ukLogoImg, padX, 62, 88);
+      drawBoxLogo(prLogoImg, W - padX - 88, 62, 88);
+
+      ctx.fillStyle = '#0B3B60';
+      ctx.textAlign = 'center';
+      ctx.font = `bold 28px ${fontBase}`;
+      ctx.fillText('कार्यालय जिला पंचायत, अल्मोड़ा', W / 2, 95);
+      ctx.fillStyle = '#334155';
+      ctx.font = `600 17px ${fontBase}`;
+      ctx.fillText('उत्तराखण्ड शासन • व्यावसायिक परिसंपत्ति एवं किराया प्रबंधन प्रकोष्ठ', W / 2, 127);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `bold 21px ${fontBase}`;
+      ctx.fillText('आधिकारिक व्यक्तिगत सूचना / मांग नोटिस', W / 2, 168);
+
+      ctx.strokeStyle = '#0B3B60';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padX, 192);
+      ctx.lineTo(W - padX, 192);
+      ctx.stroke();
+
+      let curY = 232;
+      ctx.font = `bold 17px ${fontBase}`;
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'left';
+      ctx.fillText(`सूचना संदर्भ सं०: ${notice.noticeNumber}`, padX, curY);
+      ctx.textAlign = 'right';
+      ctx.fillText(`दिनांक: ${formatNoticeDate(notice.publishedAt)}`, W - padX, curY);
+
+      curY += 34;
+      const recipientName = extractRecipientDisplayName(notice);
+      const recipientAddr = extractRecipientAddress(notice);
+      const recipientMobile = notice.recipient?.mobile || '';
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(padX, curY, contentW, recipientMobile ? 128 : 100);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(padX, curY, contentW, recipientMobile ? 128 : 100);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'left';
+      ctx.font = `bold 18px ${fontBase}`;
+      ctx.fillText(`प्रति:  ${recipientName}`, padX + 20, curY + 34);
+      ctx.font = `600 16px ${fontBase}`;
+      ctx.fillStyle = '#334155';
+      ctx.fillText(`दुकान / पता:  ${recipientAddr || '—'}`, padX + 20, curY + 66);
+      if (recipientMobile) {
+        ctx.fillText(`मोबाइल:  +91 ${recipientMobile}`, padX + 20, curY + 98);
+      }
+
+      curY += (recipientMobile ? 128 : 100) + 42;
+      ctx.fillStyle = '#0B3B60';
+      ctx.font = `bold 20px ${fontBase}`;
+      const titleLines = wrapLines(ctx, `विषय: ${notice.title}`, contentW);
+      for (const tl of titleLines) {
+        ctx.fillText(tl, padX, curY);
+        curY += 30;
+      }
+
+      curY += 14;
+      ctx.fillStyle = '#1e293b';
+      ctx.font = `500 17px ${fontBase}`;
+      const paragraphs = (notice.message || '').split(/\r?\n/);
+      for (const para of paragraphs) {
+        if (!para.trim()) {
+          curY += 16;
+          continue;
+        }
+        const wrapped = wrapLines(ctx, para, contentW);
+        for (const wl of wrapped) {
+          if (curY > H - 200) break;
+          ctx.fillText(wl, padX, curY);
+          curY += 28;
+        }
+      }
+
+      const footerY = H - 120;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padX, footerY - 36);
+      ctx.lineTo(W - padX, footerY - 36);
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `bold 16px ${fontBase}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(`जारी दिनांक: ${formatNoticeDate(notice.publishedAt)}`, padX, footerY);
+      ctx.textAlign = 'right';
+      ctx.fillText('अपर मुख्य अधिकारी / कर अधिकारी', W - padX, footerY);
+      ctx.font = `600 15px ${fontBase}`;
+      ctx.fillText('जिला पंचायत, अल्मोड़ा', W - padX, footerY + 26);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+      const base64 = dataUrl.split(',')[1];
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      const pdfBlob = jpegToPdfBlob(bytes, W, H);
+      const url = URL.createObjectURL(pdfBlob);
+      const link = document.createElement('a');
+      const safeName = recipientName.replace(/[^a-zA-Z0-9\u0900-\u097F]+/g, '_').slice(0, 30);
+      link.href = url;
+      link.download = `Notice_${notice.noticeNumber}_${safeName}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } finally {
+      setDownloadingNoticeId(null);
+    }
+  };
+
+  const handleDownloadNoticePdf = async (notice: NoticeItem) => {
+    if (isManualForm20Notice(notice)) {
+      await handleOpenForm20ForNotice(notice, true);
+      return;
+    }
+    await downloadOnlineNoticePdf(notice);
   };
 
   const handleConfirmDeleteNotice = async () => {
@@ -791,152 +1015,180 @@ export const AdminNoticesPage: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {notices.map((notice) => (
-              <div
-                key={notice.id}
-                className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3 flex flex-col justify-between"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    {notice.category === 'INDIVIDUAL' ? (
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-[11px] font-bold text-[#0B3B60]">
-                            {notice.noticeNumber}
-                          </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase bg-amber-100 text-amber-800">
-                            {isHi ? 'व्यक्तिगत' : 'INDIVIDUAL'}
-                          </span>
-                          {notice.priority === 'URGENT' && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800">
-                              URGENT
+          <div
+            className={`grid gap-4 ${
+              activeTab === 'INDIVIDUAL'
+                ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+                : 'grid-cols-1 lg:grid-cols-2'
+            }`}
+          >
+            {notices.map((notice) => {
+              if (notice.category === 'INDIVIDUAL') {
+                const isManual = isManualForm20Notice(notice);
+                const recipientName = extractRecipientDisplayName(notice);
+                return (
+                  <div
+                    key={notice.id}
+                    onClick={() => setDetailNotice(notice)}
+                    className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs hover:border-[#0B3B60]/50 hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <h4 className="text-sm sm:text-base font-extrabold text-slate-900 truncate">
+                            {recipientName}
+                          </h4>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                isManual
+                                  ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                  : 'bg-sky-50 text-sky-800 border-sky-200'
+                              }`}
+                            >
+                              {isManual
+                                ? isHi
+                                  ? 'मैनुअल'
+                                  : 'Manual'
+                                : isHi
+                                  ? 'ऑनलाइन सूचना'
+                                  : 'Online Notice'}
                             </span>
-                          )}
+                            {notice.recipient?.shopNumber && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">
+                                दुकान {toAsciiDigits(notice.recipient.shopNumber)}
+                              </span>
+                            )}
+                          </div>
                         </div>
-                        <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-snug break-words">
-                          {notice.title}
-                        </h4>
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDeleteModal({
+                              isOpen: true,
+                              noticeId: notice.id,
+                              title: recipientName,
+                              loading: false,
+                            });
+                          }}
+                          className="p-1.5 text-slate-400 hover:text-red-600 rounded transition cursor-pointer shrink-0"
+                          title={isHi ? 'सूचना हटाएं' : 'Delete Notice'}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
-                    ) : (
+
+                      <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                        <span>
+                          {isHi ? 'दिनांक:' : 'Sent:'} {formatNoticeDate(notice.publishedAt)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setDetailNotice(notice)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px] transition cursor-pointer"
+                      >
+                        <span>{isHi ? 'जानकारी देखें' : 'View Info'}</span>
+                      </button>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadNoticePdf(notice)}
+                          disabled={downloadingNoticeId === notice.id}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-60 text-[#0B3B60] font-bold text-[11px] transition cursor-pointer"
+                          title={isHi ? 'नोटिस PDF डाउनलोड करें' : 'Download Notice PDF'}
+                        >
+                          {downloadingNoticeId === notice.id ? (
+                            <RefreshCw className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Download className="w-3 h-3" />
+                          )}
+                          <span>{isHi ? 'डाउनलोड' : 'Download'}</span>
+                        </button>
+
+                        {!isManual && notice.recipient?.mobile && (
+                          <button
+                            type="button"
+                            onClick={() => handleSendViaMetaApi(notice)}
+                            disabled={sendingWaId === notice.id}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-60 text-white font-bold text-[11px] transition cursor-pointer"
+                            title={isHi ? 'WhatsApp पर भेजें' : 'Send on WhatsApp'}
+                          >
+                            {sendingWaId === notice.id ? (
+                              <RefreshCw className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Send className="w-3 h-3" />
+                            )}
+                            <span>{isHi ? 'भेजें' : 'Send'}</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <div
+                  key={notice.id}
+                  className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3 flex flex-col justify-between"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-semibold text-slate-900 leading-relaxed whitespace-pre-line break-words min-w-0 flex-1">
                         {notice.message || notice.title}
                       </p>
-                    )}
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setDeleteModal({
-                          isOpen: true,
-                          noticeId: notice.id,
-                          title: notice.title,
-                          loading: false,
-                        })
-                      }
-                      className="p-1.5 text-slate-400 hover:text-red-600 rounded transition cursor-pointer shrink-0"
-                      title={isHi ? 'सूचना हटाएं' : 'Delete Notice'}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDeleteModal({
+                            isOpen: true,
+                            noticeId: notice.id,
+                            title: notice.title,
+                            loading: false,
+                          })
+                        }
+                        className="p-1.5 text-slate-400 hover:text-red-600 rounded transition cursor-pointer shrink-0"
+                        title={isHi ? 'सूचना हटाएं' : 'Delete Notice'}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
 
-                  {notice.category === 'INDIVIDUAL' && notice.recipient && (
-                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1">
-                      <div className="font-bold text-slate-900">
-                        {notice.recipient.fullName} ({notice.recipient.mobile})
-                      </div>
-                      {(notice.recipient.shopNumber || notice.recipient.address) && (
-                        <div className="text-slate-600">
-                          {notice.recipient.shopNumber ? `दुकान सं० ${notice.recipient.shopNumber}` : ''}
-                          {notice.recipient.shopNumber && notice.recipient.address ? ' • ' : ''}
-                          {notice.recipient.address || ''}
-                        </div>
+                  <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <div className="inline-flex items-center gap-1.5">
+                      <span>{formatNoticeDate(notice.publishedAt)}</span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {notice.attachmentUrl && (
+                        <a
+                          href={notice.attachmentUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#0B3B60] font-bold text-[11px] transition"
+                        >
+                          <Paperclip className="w-3.5 h-3.5" />
+                          <span>{isHi ? 'संलग्न फ़ाइल' : 'Attachment'}</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
                       )}
                     </div>
-                  )}
-
-                  {notice.category === 'INDIVIDUAL' && notice.message.trim() !== notice.title.trim() && (
-                    <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words">
-                      {notice.message}
-                    </p>
-                  )}
-                </div>
-
-                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                  <div className="inline-flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>{new Date(notice.publishedAt).toLocaleDateString('en-IN')}</span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    {notice.attachmentUrl && (
-                      <a
-                        href={notice.attachmentUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#0B3B60] font-bold text-[11px] transition"
-                      >
-                        <Paperclip className="w-3.5 h-3.5" />
-                        <span>{isHi ? 'संलग्न फ़ाइल' : 'Attachment'}</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    )}
-
-                    {notice.category === 'INDIVIDUAL' && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenForm20ForNotice(notice)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-[11px] transition cursor-pointer"
-                        >
-                          <FileText className="w-3.5 h-3.5 text-[#0B3B60]" />
-                          <span>{isHi ? 'प्रपत्र-20 PDF' : 'Form 20 PDF'}</span>
-                        </button>
-
-                        {notice.recipient?.mobile && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => handleSendViaMetaApi(notice)}
-                              disabled={sendingWaId === notice.id}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-60 text-white font-bold text-[11px] transition cursor-pointer"
-                            >
-                              {sendingWaId === notice.id ? (
-                                <RefreshCw className="w-3 h-3 animate-spin" />
-                              ) : (
-                                <Send className="w-3 h-3" />
-                              )}
-                              <span>
-                                {sendingWaId === notice.id
-                                  ? isHi
-                                    ? 'भेजा जा रहा...'
-                                    : 'Sending...'
-                                  : isHi
-                                    ? 'WhatsApp भेजें'
-                                    : 'Send WhatsApp'}
-                              </span>
-                            </button>
-
-                            {!waStatus?.configured && notice.whatsappUrl && (
-                              <a
-                                href={notice.whatsappUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                title={isHi ? 'WhatsApp Web से भेजें' : 'Manual WhatsApp Web'}
-                                className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-[#16A34A]"
-                              >
-                                <ExternalLink className="w-3.5 h-3.5" />
-                              </a>
-                            )}
-                          </>
-                        )}
-                      </>
-                    )}
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -1300,6 +1552,150 @@ export const AdminNoticesPage: React.FC = () => {
           </div>
         )}
 
+        {/* Individual Notice Detail Info Modal */}
+        {detailNotice && (
+          <div
+            className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-slate-950/75 p-3 sm:p-5 backdrop-blur-xs"
+            onClick={() => setDetailNotice(null)}
+          >
+            <div
+              className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[90vh] flex flex-col"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-5 py-4 bg-[#0B3B60] text-white flex items-center justify-between gap-3 shrink-0">
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-lg font-extrabold truncate">
+                    {extractRecipientDisplayName(detailNotice)}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDetailNotice(null)}
+                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/25 text-white transition cursor-pointer shrink-0"
+                  aria-label="Close"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                  <div>
+                    <span className="text-[11px] font-semibold text-slate-500 block">
+                      {isHi ? 'किरायेदार का नाम' : 'Tenant Name'}
+                    </span>
+                    <span className="font-bold text-slate-900">
+                      {extractRecipientDisplayName(detailNotice)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-semibold text-slate-500 block">
+                      {isHi ? 'नोटिस जारी दिनांक' : 'Issued Date'}
+                    </span>
+                    <span className="font-bold text-slate-900">
+                      {formatNoticeDate(detailNotice.publishedAt)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-semibold text-slate-500 block">
+                      {isHi ? 'मोबाइल नंबर' : 'Mobile'}
+                    </span>
+                    <span className="font-bold text-slate-900">
+                      {detailNotice.recipient?.mobile ? `+91 ${detailNotice.recipient.mobile}` : '—'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-semibold text-slate-500 block">
+                      {isHi ? 'दुकान / पता' : 'Shop / Address'}
+                    </span>
+                    <span className="font-bold text-slate-900 break-words">
+                      {extractRecipientAddress(detailNotice) || '—'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="text-xs font-bold text-[#0B3B60]">
+                    {detailNotice.title}
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed break-words">
+                    {detailNotice.message}
+                  </div>
+                </div>
+
+                {detailNotice.attachmentUrl && (
+                  <a
+                    href={detailNotice.attachmentUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#0B3B60] font-bold text-xs transition"
+                  >
+                    <Paperclip className="w-3.5 h-3.5" />
+                    <span>{isHi ? 'संलग्न फ़ाइल देखें' : 'Open Attachment'}</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+              </div>
+
+              <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadNoticePdf(detailNotice)}
+                    disabled={downloadingNoticeId === detailNotice.id}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold transition cursor-pointer"
+                  >
+                    {downloadingNoticeId === detailNotice.id ? (
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Download className="w-3.5 h-3.5" />
+                    )}
+                    <span>{isHi ? 'डाउनलोड' : 'Download'}</span>
+                  </button>
+
+                  {isManualForm20Notice(detailNotice) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const target = detailNotice;
+                        setDetailNotice(null);
+                        handleOpenForm20ForNotice(target, false);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B3B60] hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer"
+                    >
+                      <span>{isHi ? 'देखें' : 'Open'}</span>
+                    </button>
+                  )}
+
+                  {!isManualForm20Notice(detailNotice) && detailNotice.recipient?.mobile && (
+                    <button
+                      type="button"
+                      onClick={() => handleSendViaMetaApi(detailNotice)}
+                      disabled={sendingWaId === detailNotice.id}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-60 text-white text-xs font-bold transition cursor-pointer"
+                    >
+                      {sendingWaId === detailNotice.id ? (
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Send className="w-3.5 h-3.5" />
+                      )}
+                      <span>{isHi ? 'भेजें' : 'Send'}</span>
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setDetailNotice(null)}
+                  className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition cursor-pointer"
+                >
+                  {isHi ? 'बंद करें' : 'Close'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Official Form 20 (Prapatra 20) PDF Generator Modal */}
         <DemandLetterForm20Modal
           isOpen={form20Open}
@@ -1307,6 +1703,8 @@ export const AdminNoticesPage: React.FC = () => {
           tenants={tenants}
           initialData={form20Initial}
           isHi={isHi}
+          saveRecordOnGenerate={form20SaveOnGenerate}
+          onSavedRecord={() => fetchNotices(true)}
         />
 
         {/* Delete Confirmation Dialog */}

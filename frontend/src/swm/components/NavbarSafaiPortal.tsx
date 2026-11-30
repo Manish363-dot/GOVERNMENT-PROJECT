@@ -1,21 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { X, ShieldCheck, PhoneCall, ChevronDown, ArrowLeft } from 'lucide-react';
+import { X, ChevronDown, ArrowLeft } from 'lucide-react';
 import { OfficialGovTopBar } from '@/components/OfficialGovTopBar';
 import { PANCHAYATI_RAJ_LOGO_URL } from '@/components/TopBarLogos';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '@/contexts/AuthContext';
 
 export const NavbarSafaiPortal = React.memo(() => {
-  const { user, profile } = useAuth();
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const isHi = i18n.language === 'hi';
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileBylawsOpen, setMobileBylawsOpen] = useState(false);
   const [mobileComplaintOpen, setMobileComplaintOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
 
   // Dropdown states & timeout refs
   const [bylawsDropdownOpen, setBylawsDropdownOpen] = useState(false);
@@ -41,14 +37,6 @@ export const NavbarSafaiPortal = React.memo(() => {
   const handleComplaintMouseLeave = () => {
     complaintTimeoutRef.current = setTimeout(() => setComplaintDropdownOpen(false), 160);
   };
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -211,27 +199,6 @@ export const NavbarSafaiPortal = React.memo(() => {
                 </Link>
               </nav>
 
-              {/* Desktop Actions: Admin Login / Sign In ONLY on Safai Portal */}
-              <div className="hidden md:flex items-center justify-end gap-2.5 shrink-0 md:ml-auto xl:ml-0 whitespace-nowrap">
-                {user && profile ? (
-                  <Button size="sm" className="bg-navy-900 hover:bg-navy-800 text-white shadow-xs font-bold flex items-center gap-2 whitespace-nowrap shrink-0" asChild>
-                    <Link to="/dashboard">
-                      <ShieldCheck className="w-4 h-4 text-amber-400" />
-                      Admin Dashboard
-                    </Link>
-                  </Button>
-                ) : (
-                  <>
-                    <Button variant="outline" size="sm" className="border-slate-300 text-navy-900 hover:bg-slate-50 font-bold whitespace-nowrap shrink-0" asChild>
-                      <Link to="/signup">{t('nav.adminSignUp', 'पंजीकरण')}</Link>
-                    </Button>
-                    <Button size="sm" className="bg-navy-900 hover:bg-navy-800 text-white shadow-xs font-bold whitespace-nowrap shrink-0" asChild>
-                      <Link to="/signin">{t('nav.signIn', 'लॉगिन')}</Link>
-                    </Button>
-                  </>
-                )}
-              </div>
-
               {/* Mobile/Tablet Menu Button */}
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
@@ -337,37 +304,6 @@ export const NavbarSafaiPortal = React.memo(() => {
               >
                 {isHi ? 'संपर्क' : 'Contact Us'}
               </Link>
-
-              {/* Admin Login on Mobile (Safai Portal Only) */}
-              <div className="pt-3 border-t border-slate-200 mt-2 space-y-2">
-                {user && profile ? (
-                  <Link
-                    to="/dashboard"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold text-white bg-navy-900 rounded-md"
-                  >
-                    <ShieldCheck className="w-4 h-4 text-amber-400" />
-                    <span>Admin Dashboard</span>
-                  </Link>
-                ) : (
-                  <div className="flex gap-2">
-                    <Link
-                      to="/signin"
-                      onClick={() => setMobileOpen(false)}
-                      className="flex-1 text-center py-2 text-xs font-bold text-white bg-navy-900 rounded-md"
-                    >
-                      {t('nav.signIn', 'लॉगिन')}
-                    </Link>
-                    <Link
-                      to="/signup"
-                      onClick={() => setMobileOpen(false)}
-                      className="flex-1 text-center py-2 text-xs font-bold text-navy-900 bg-white border border-slate-300 rounded-md"
-                    >
-                      {t('nav.adminSignUp', 'पंजीकरण')}
-                    </Link>
-                  </div>
-                )}
-              </div>
             </div>
           </div>
         </div>

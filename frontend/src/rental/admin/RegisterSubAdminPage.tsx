@@ -59,7 +59,7 @@ export const RegisterSubAdminPage: React.FC = () => {
 
   const handleCopyCredentials = () => {
     if (!successData) return;
-    const text = `Zila Panchayat Almora - Rental Admin Portal\nOfficer: ${successData.fullName}\nMobile (Login ID): ${successData.mobile}\nPassword: ${successData.initialPassword}\nPortal: ${window.location.origin}/rental/admin/login`;
+    const text = `Zila Panchayat Almora - Unified Admin Portal\nOfficer: ${successData.fullName}\nMobile (Login ID): ${successData.mobile}\nPassword: ${successData.initialPassword}\nPortal: ${window.location.origin}`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);

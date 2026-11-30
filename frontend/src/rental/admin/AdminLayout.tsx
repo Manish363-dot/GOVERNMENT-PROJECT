@@ -3,6 +3,7 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { api } from '@/services/api';
+import { isAdminPortalHost } from '@/utils/domain';
 import { RentalAdminNavbar } from './RentalAdminNavbar';
 import { PANCHAYATI_RAJ_LOGO_URL } from '@/components/TopBarLogos';
 import { formatAdminDisplayName } from '../utils/transliterate';
@@ -99,15 +100,16 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
   React.useEffect(() => {
     if (!isAdmin) {
-      navigate(`/rental/signin?role=admin&redirect=${encodeURIComponent(location.pathname)}`, {
-        replace: true,
-      });
+      navigate(
+        `${isAdminPortalHost() ? '/' : '/login'}?redirect=${encodeURIComponent(location.pathname)}`,
+        { replace: true }
+      );
     }
   }, [isAdmin, navigate, location.pathname]);
 
   const handleLogout = () => {
     logout();
-    navigate('/rental/admin/login');
+    navigate(isAdminPortalHost() ? '/' : '/login', { replace: true });
   };
 
   const isSuperAdmin =

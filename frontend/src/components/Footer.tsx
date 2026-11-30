@@ -20,6 +20,8 @@ export const Footer = React.memo(() => {
     { label: isHi ? 'अधिकारी विवरण' : 'Staff Directory', href: '/staff-directory' },
     { label: isHi ? 'ठोस अपशिष्ट प्रबन्धन' : 'SWM Portal', href: '/safai-portal' },
     { label: isHi ? 'किराया प्रबंधन पोर्टल' : 'Rental Portal', href: '/rental-portal' },
+    { label: isHi ? 'किराया स्थिति जांचें' : 'Check Rent Status', href: '/rental/check-status' },
+    { label: isHi ? 'उपलब्ध दुकानें' : 'Available Shops', href: '/rental/available-shops' },
     { label: isHi ? '11 विकासखण्ड' : '11 Blocks', href: '/blocks' },
     { label: isHi ? 'हमारा मीडिया' : 'Our Media', href: '/media' },
     { label: isHi ? 'सूचनाएं एवं अपडेट' : 'Notices & Updates', href: '/#Notices' },

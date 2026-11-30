@@ -8,6 +8,7 @@ import { Menu, LogOut, ArrowLeft, PanelLeftOpen } from 'lucide-react';
 interface RentalAdminNavbarProps {
   onMobileMenuToggle?: () => void;
   showMobileToggle?: boolean;
+  showPortalSwitch?: boolean;
   onLogout?: () => void;
   desktopSidebarClosed?: boolean;
   onDesktopSidebarExpand?: () => void;
@@ -16,6 +17,7 @@ interface RentalAdminNavbarProps {
 export const RentalAdminNavbar: React.FC<RentalAdminNavbarProps> = ({
   onMobileMenuToggle,
   showMobileToggle = true,
+  showPortalSwitch = true,
   onLogout,
   desktopSidebarClosed = false,
   onDesktopSidebarExpand,
@@ -65,26 +67,31 @@ export const RentalAdminNavbar: React.FC<RentalAdminNavbarProps> = ({
                 {t('nav.govBadgeHi', 'उत्तराखण्ड शासन')}
               </span>
               <span className="hidden md:inline text-slate-300">|</span>
-              <span className="hidden sm:inline text-slate-300">
-                {isHi
-                  ? 'वाणिज्यिक परिसंपत्ति एवं किराया प्रबंधन प्रकोष्ठ'
-                  : 'Commercial Asset & Rental Management Cell'}
+              <span className="hidden sm:inline text-slate-300 font-semibold">
+                {!showPortalSwitch
+                  ? isHi
+                    ? 'एडमिन पैनल (Admin Panel)'
+                    : 'Admin Panel'
+                  : isHi
+                    ? 'वाणिज्यिक परिसंपत्ति एवं किराया प्रबंधन प्रकोष्ठ'
+                    : 'Commercial Asset & Rental Management Cell'}
               </span>
             </div>
 
-            {/* Right: Back to Rental Portal + Language Switcher + Logout Button */}
+            {/* Right: Switch Portal + Language Switcher + Logout Button */}
             <div className="flex items-center gap-2.5 text-slate-300">
-              
-              <Link
-                to="/rental"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-navy-800/80 hover:bg-navy-700 text-amber-300 border border-slate-700/70 text-[11px] font-bold transition"
-                title={isHi ? 'किराया पोर्टल पर वापस जाएं' : 'Back to Rental Portal'}
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">
-                  {isHi ? 'किराया पोर्टल' : 'Back to Rental Portal'}
-                </span>
-              </Link>
+              {showPortalSwitch && (
+                <Link
+                  to="/portal-select"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-navy-800/80 hover:bg-navy-700 text-amber-300 border border-slate-700/70 text-[11px] font-bold transition"
+                  title={isHi ? 'पोर्टल चुनें (SWM / Rental)' : 'Switch Portal (SWM / Rental)'}
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">
+                    {isHi ? 'पोर्टल बदलें' : 'Switch Portal'}
+                  </span>
+                </Link>
+              )}
               {onLogout && (
                 <button
                   type="button"

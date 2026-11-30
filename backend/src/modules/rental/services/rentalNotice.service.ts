@@ -1,4 +1,5 @@
-import { S3Client, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, DeleteObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { rentalPrisma, withRentalDbRetry } from '../../../shared/config/rentalPrisma';
 import { rentalCache } from '../utils/rentalCache.util';
 import {
@@ -30,6 +31,20 @@ const extractNoticeS3Key = (attachmentUrl?: string | null): string | null => {
   return idx >= 0 ? decodeURIComponent(attachmentUrl.slice(idx).split('?')[0]) : null;
 };
 
+const resolvePresignedNoticeUrl = async (attachmentUrl?: string | null): Promise<string | null> => {
+  if (!attachmentUrl) return null;
+  const s3Key = extractNoticeS3Key(attachmentUrl);
+  if (!s3Key) return attachmentUrl;
+  try {
+    const bucket = process.env.AWS_S3_BUCKET_NAME || 'zila-panchayat-images';
+    const cmd = new GetObjectCommand({ Bucket: bucket, Key: s3Key });
+    return await getSignedUrl(noticeS3, cmd, { expiresIn: 3600 });
+  } catch (err) {
+    console.warn('[Notice S3 Presign Warning]:', err);
+    return attachmentUrl;
+  }
+};
+
 export interface CreateNoticeDTO {
   title?: string;
   message: string;
@@ -42,6 +57,7 @@ export interface CreateNoticeDTO {
   shopAddress?: string;
   dueAmount?: string;
   dueMonths?: string;
+  skipWhatsApp?: boolean;
 }
 
 const extractDemandFromMessage = (message: string) => {
@@ -203,7 +219,7 @@ export class RentalNoticeService {
         error?: string;
       } | null = null;
 
-      if (dto.category === 'INDIVIDUAL' && targetRecipient?.mobile) {
+      if (dto.category === 'INDIVIDUAL' && targetRecipient?.mobile && !dto.skipWhatsApp) {
         const parsedDemand = extractDemandFromMessage(notice.message);
         const waRes = await sendWhatsAppRentalNotice(targetRecipient.mobile, {
           noticeNumber: notice.notice_number,
@@ -322,59 +338,62 @@ export class RentalNoticeService {
           }),
         ]);
 
-        const formatted = notices.map((n) => {
-          const activeProp = n.recipient?.assignments?.[0]?.property;
-          const resolvedAddress = n.recipient
-            ? activeProp?.address ||
-              activeProp?.location ||
-              n.recipient.current_address ||
-              n.recipient.permanent_address ||
-              null
-            : null;
-          const shopNumber = activeProp?.property_number || null;
-
-          const recipient = n.recipient
-            ? {
-                id: n.recipient.id,
-                userCode: n.recipient.user_id,
-                fullName: n.recipient.full_name,
-                mobile: n.recipient.mobile,
-                address: resolvedAddress,
-                shopNumber,
-              }
-            : null;
-          const parsedDemand = extractDemandFromMessage(n.message);
-          const whatsappUrl =
-            n.category === 'INDIVIDUAL' && recipient?.mobile
-              ? buildRentalNoticeWhatsAppPayload(recipient.mobile, {
-                  noticeNumber: n.notice_number,
-                  title: n.title,
-                  message: n.message,
-                  priority: n.priority,
-                  tenantName: recipient.fullName,
-                  tenantAddress: recipient.address,
-                  shopNumber: recipient.shopNumber,
-                  shopAddressOverride: parsedDemand.shopAddress,
-                  issueDate: n.published_at,
-                  dueAmount: parsedDemand.dueAmount,
-                  dueMonths: parsedDemand.dueMonths,
-                }).whatsappUrl
+        const formatted = await Promise.all(
+          notices.map(async (n) => {
+            const activeProp = n.recipient?.assignments?.[0]?.property;
+            const resolvedAddress = n.recipient
+              ? activeProp?.address ||
+                activeProp?.location ||
+                n.recipient.current_address ||
+                n.recipient.permanent_address ||
+                null
               : null;
+            const shopNumber = activeProp?.property_number || null;
 
-          return {
-            id: n.id,
-            noticeNumber: n.notice_number,
-            title: n.title,
-            message: n.message,
-            category: n.category,
-            priority: n.priority,
-            attachmentUrl: n.attachment_url,
-            publishedAt: n.published_at,
-            expiresAt: n.expires_at,
-            recipient,
-            whatsappUrl,
-          };
-        });
+            const recipient = n.recipient
+              ? {
+                  id: n.recipient.id,
+                  userCode: n.recipient.user_id,
+                  fullName: n.recipient.full_name,
+                  mobile: n.recipient.mobile,
+                  address: resolvedAddress,
+                  shopNumber,
+                }
+              : null;
+            const parsedDemand = extractDemandFromMessage(n.message);
+            const whatsappUrl =
+              n.category === 'INDIVIDUAL' && recipient?.mobile
+                ? buildRentalNoticeWhatsAppPayload(recipient.mobile, {
+                    noticeNumber: n.notice_number,
+                    title: n.title,
+                    message: n.message,
+                    priority: n.priority,
+                    tenantName: recipient.fullName,
+                    tenantAddress: recipient.address,
+                    shopNumber: recipient.shopNumber,
+                    shopAddressOverride: parsedDemand.shopAddress,
+                    issueDate: n.published_at,
+                    dueAmount: parsedDemand.dueAmount,
+                    dueMonths: parsedDemand.dueMonths,
+                  }).whatsappUrl
+                : null;
+            const signedAttachmentUrl = await resolvePresignedNoticeUrl(n.attachment_url);
+
+            return {
+              id: n.id,
+              noticeNumber: n.notice_number,
+              title: n.title,
+              message: n.message,
+              category: n.category,
+              priority: n.priority,
+              attachmentUrl: signedAttachmentUrl,
+              publishedAt: n.published_at,
+              expiresAt: n.expires_at,
+              recipient,
+              whatsappUrl,
+            };
+          })
+        );
 
         return {
           total,

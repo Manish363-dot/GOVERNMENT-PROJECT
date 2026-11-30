@@ -41,5 +41,3 @@ export { KPICard } from '../swm/dashboard/KPICard';
 // Auth & Security Components
 // ============================================================================
 export { ProtectedRoute } from './ProtectedRoute';
-export { AuthRedirectHandler } from './AuthRedirectHandler';
-export { GooglePasskeyModal } from './GooglePasskeyModal';

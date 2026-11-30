@@ -5,9 +5,6 @@
 // Pages
 export { SafaiPortalPage } from './pages/SafaiPortalPage';
 export { ComplaintPage } from './pages/ComplaintPage';
-export { SignInPage } from './pages/SignInPage';
-export { SignUpPage } from './pages/SignUpPage';
-export { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 export { CleanlinessBylawsPage } from './pages/CleanlinessBylawsPage';
 export { SwmRulesPage } from './pages/SwmRulesPage';
 export { BylawsPage } from './pages/BylawsPage';

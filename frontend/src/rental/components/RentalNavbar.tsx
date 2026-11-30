@@ -1,23 +1,16 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { X, LogOut, ArrowLeft, ShieldCheck } from 'lucide-react';
+import { X, ArrowLeft } from 'lucide-react';
 import { OfficialGovTopBar } from '@/components/OfficialGovTopBar';
 import { PANCHAYATI_RAJ_LOGO_URL } from '@/components/TopBarLogos';
 import { useLanguage } from '../context/LanguageContext';
-import { useAuth } from '../context/AuthContext';
 
 export const RentalNavbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { i18n } = useTranslation();
   const { language } = useLanguage();
-  const { user, isAuthenticated, logout } = useAuth();
   const isHi = i18n.language === 'hi' || (language === 'hi' && !i18n.language?.startsWith('en'));
-  const isAdmin = Boolean(
-    isAuthenticated &&
-      (user?.role === 'SUPER_ADMIN' || user?.role === 'SUB_ADMIN' || user?.adminRole)
-  );
 
   return (
     <OfficialGovTopBar>
@@ -90,44 +83,6 @@ export const RentalNavbar: React.FC = () => {
               </Link>
             </nav>
 
-            {/* Desktop Action Buttons: Exactly matching SWM Navbar Button design */}
-            <div className="hidden md:flex items-center justify-end gap-2.5 shrink-0 md:ml-auto xl:ml-0 whitespace-nowrap">
-              {isAdmin ? (
-                <>
-                  <Button
-                    size="sm"
-                    className="bg-navy-900 hover:bg-navy-800 text-white shadow-xs font-bold flex items-center gap-2 whitespace-nowrap shrink-0"
-                    asChild
-                  >
-                    <Link to="/rental/admin/dashboard">
-                      <ShieldCheck className="w-4 h-4 text-amber-400" />
-                      <span>{isHi ? 'विभागीय डैशबोर्ड' : 'Admin Dashboard'}</span>
-                    </Link>
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={logout}
-                    className="border-rose-200 text-rose-700 hover:bg-rose-50 font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>{isHi ? 'लॉगआउट' : 'Logout'}</span>
-                  </Button>
-                </>
-              ) : (
-                <Button
-                  size="sm"
-                  className="bg-navy-900 hover:bg-navy-800 text-white shadow-xs font-bold flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
-                  asChild
-                >
-                  <Link to="/rental/signin?role=admin">
-                    <ShieldCheck className="w-4 h-4 text-amber-400" />
-                    <span>{isHi ? 'विभागीय लॉगिन' : 'Admin Login'}</span>
-                  </Link>
-                </Button>
-              )}
-            </div>
-
             {/* Mobile/Tablet Menu Button */}
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -185,46 +140,6 @@ export const RentalNavbar: React.FC = () => {
             >
               {isHi ? 'संपर्क' : 'Contact Us'}
             </Link>
-
-            <div className="flex flex-col gap-2 pt-3 border-t border-slate-200 mt-2">
-              {isAdmin ? (
-                <>
-                  <Button
-                    size="sm"
-                    className="w-full bg-navy-900 hover:bg-navy-800 text-white shadow-xs font-bold flex items-center justify-center gap-2"
-                    asChild
-                  >
-                    <Link to="/rental/admin/dashboard" onClick={() => setMobileOpen(false)}>
-                      <ShieldCheck className="w-4 h-4 text-amber-400" />
-                      <span>{isHi ? 'विभागीय डैशबोर्ड' : 'Admin Dashboard'}</span>
-                    </Link>
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      logout();
-                      setMobileOpen(false);
-                    }}
-                    className="w-full border-rose-200 text-rose-700 hover:bg-rose-50 font-bold"
-                  >
-                    <LogOut className="w-3.5 h-3.5 mr-1" />
-                    <span>{isHi ? 'लॉगआउट करें' : 'Sign Out'}</span>
-                  </Button>
-                </>
-              ) : (
-                <Button
-                  size="sm"
-                  className="w-full bg-navy-900 hover:bg-navy-800 text-white shadow-xs font-bold flex items-center justify-center gap-2"
-                  asChild
-                >
-                  <Link to="/rental/signin?role=admin" onClick={() => setMobileOpen(false)}>
-                    <ShieldCheck className="w-4 h-4 text-amber-400" />
-                    <span>{isHi ? 'विभागीय लॉगिन (Admin Login)' : 'Admin Login'}</span>
-                  </Link>
-                </Button>
-              )}
-            </div>
           </div>
         )}
       </div>

@@ -1,11 +1,7 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import {
-  AlertCircle,
-  Download,
-  ArrowLeft,
-  Phone,
+  Eye,
+  X,
 } from 'lucide-react';
 import { RentalNavbar } from '../components/RentalNavbar';
 import { Footer } from '@/components/Footer';
@@ -22,94 +18,16 @@ const loadImage = (src: string): Promise<HTMLImageElement | null> =>
     img.src = src;
   });
 
-const jpegToPdfBlob = (jpegBytes: Uint8Array, imgWidth: number, imgHeight: number): Blob => {
-  const pdfW = 595.28;
-  const pdfH = Math.round((imgHeight / imgWidth) * pdfW * 100) / 100;
-
-  const encoder = new TextEncoder();
-  const chunks: Uint8Array[] = [];
-  const offsets: number[] = [];
-  let currentOffset = 0;
-
-  const pushStr = (str: string) => {
-    const bytes = encoder.encode(str);
-    chunks.push(bytes);
-    currentOffset += bytes.length;
-  };
-
-  const pushBytes = (bytes: Uint8Array) => {
-    chunks.push(bytes);
-    currentOffset += bytes.length;
-  };
-
-  const startObj = (id: number) => {
-    offsets[id] = currentOffset;
-    pushStr(`${id} 0 obj\n`);
-  };
-
-  pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
-
-  startObj(1);
-  pushStr('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-
-  startObj(2);
-  pushStr('<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
-
-  startObj(3);
-  pushStr(
-    `<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im1 4 0 R >> >> /MediaBox [0 0 ${pdfW} ${pdfH}] /Contents 5 0 R >>\nendobj\n`
-  );
-
-  startObj(4);
-  pushStr(
-    `<< /Type /XObject /Subtype /Image /Width ${imgWidth} /Height ${imgHeight} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
-  );
-  pushBytes(jpegBytes);
-  pushStr('\nendstream\nendobj\n');
-
-  const contentStream = `q ${pdfW} 0 0 ${pdfH} 0 0 cm /Im1 Do Q\n`;
-  startObj(5);
-  pushStr(`<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
-
-  const xrefOffset = currentOffset;
-  pushStr('xref\n0 6\n0000000000 65535 f \n');
-  for (let i = 1; i <= 5; i++) {
-    pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
-  }
-  pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
-
-  return new Blob(chunks as unknown as BlobPart[], { type: 'application/pdf' });
-};
-
-const downloadCanvasAsPdf = (canvas: HTMLCanvasElement, filename: string) => {
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.98);
-  const base64 = dataUrl.split(',')[1];
-  const binaryStr = atob(base64);
-  const jpegBytes = new Uint8Array(binaryStr.length);
-  for (let i = 0; i < binaryStr.length; i++) {
-    jpegBytes[i] = binaryStr.charCodeAt(i);
-  }
-  const pdfBlob = jpegToPdfBlob(jpegBytes, canvas.width, canvas.height);
-  const url = URL.createObjectURL(pdfBlob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-};
-
 export const RentalCheckStatusPage: React.FC = () => {
-  const { i18n } = useTranslation();
-  const { t, language } = useLanguage();
-  const isHi = i18n.language === 'hi' || (language === 'hi' && !i18n.language?.startsWith('en'));
+  const { language } = useLanguage();
+  const isHi = language === 'hi';
 
   const [query, setQuery] = useState('');
   const [result, setResult] = useState<DuesSearchResult | null>(null);
   const [searched, setSearched] = useState(false);
   const [searching, setSearching] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [previewDoc, setPreviewDoc] = useState<{ title: string; imageUrl: string } | null>(null);
 
   // Handle strictly 10-digit numeric mobile number input
   const handleMobileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -182,8 +100,8 @@ export const RentalCheckStatusPage: React.FC = () => {
     return m >= 1 && m <= 12 ? `${hiMonths[m - 1]} ${year}` : monthStr;
   };
 
-  // Direct 1-Click PDF Download for Official Statutory Form 5 Receipt Voucher (100% Pure Hindi + Top Logos)
-  const handlePrintReceipt = async (receiptNo: string, month: string, amount: number) => {
+  // View-only Official Statutory Form 5 Receipt Preview Modal (100% Pure Hindi + Top Logos)
+  const handleViewReceipt = async (receiptNo: string, month: string, amount: number) => {
     const rawReceipt = String(receiptNo || '286480');
     const digitsOnly = rawReceipt.replace(/\D/g, '');
     const displayReceiptNumber = digitsOnly.length >= 3 ? digitsOnly.slice(-6) : rawReceipt;
@@ -381,11 +299,16 @@ export const RentalCheckStatusPage: React.FC = () => {
       596
     );
 
-    downloadCanvasAsPdf(canvas, `ZPA_Receipt_${displayReceiptNumber}.pdf`);
+    setPreviewDoc({
+      title: isHi
+        ? `आधिकारिक किराया रसीद (${displayReceiptNumber})`
+        : `Official Rent Receipt (${displayReceiptNumber})`,
+      imageUrl: canvas.toDataURL('image/png'),
+    });
   };
 
-  // Direct 1-Click PDF Download for Full Ledger Statement (100% Pure Hindi + Pure Black Official Format)
-  const handlePrintLedger = async () => {
+  // View-only Full Ledger Statement Preview Modal (100% Pure Hindi + Pure Black Official Format)
+  const handleViewLedger = async () => {
     const getHindiStatus = (status: string, bal: number) => {
       if (status === 'PAID' || bal <= 0) return 'पूर्ण चुकता';
       if (status === 'PARTIALLY_PAID') return 'आंशिक भुगतान';
@@ -691,7 +614,10 @@ export const RentalCheckStatusPage: React.FC = () => {
       signY + 76
     );
 
-    downloadCanvasAsPdf(canvas, `ZPA_Rent_Ledger_${resolvedShopNo}.pdf`);
+    setPreviewDoc({
+      title: isHi ? 'वाणिज्यिक किराया खाता बही विवरण' : 'Rent Ledger Statement',
+      imageUrl: canvas.toDataURL('image/png'),
+    });
   };
 
   const hasAnyBills = Boolean(result?.allBills && result.allBills.length > 0);
@@ -718,8 +644,8 @@ export const RentalCheckStatusPage: React.FC = () => {
             </h1>
             <p className="mt-2 text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto font-medium px-1 sm:px-0 leading-relaxed">
               {isHi
-                ? 'अपने 10-अंकीय पंजीकृत मोबाइल नंबर से अपने चालू माह के किराये की स्थिति जांचें और रसीद, खाता विवरण डाउनलोड करें।'
-                : 'Enter your 10-digit registered mobile number to check rent status and download receipts or ledger.'}
+                ? 'अपने 10-अंकीय पंजीकृत मोबाइल नंबर से अपने चालू माह के किराये की स्थिति जांचें और अपनी रसीद तथा खाता विवरण देखें।'
+                : 'Enter your 10-digit registered mobile number to check rent status and view your receipt or ledger.'}
             </p>
 
             {/* Search Input Form (Strictly 10-digit Mobile Number) */}
@@ -832,14 +758,14 @@ export const RentalCheckStatusPage: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Action Buttons for Current Month */}
+                  {/* Action Buttons for Current Month (View Only) */}
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full md:w-auto shrink-0 mt-2 md:mt-0">
-                    {/* If Paid: Download Receipt */}
+                    {/* If Paid: View Receipt */}
                     {isComplete && result.currentMonthBill?.receipt && (
                       <button
                         type="button"
                         onClick={() =>
-                          handlePrintReceipt(
+                          handleViewReceipt(
                             result.currentMonthBill!.receipt!.receipt_number,
                             result.currentMonthBill!.billingMonth,
                             result.currentMonthBill!.amountPaid
@@ -847,19 +773,19 @@ export const RentalCheckStatusPage: React.FC = () => {
                         }
                         className="w-full sm:w-auto flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
                       >
-                        <Download className="w-3.5 h-3.5" />
-                        <span>{isHi ? 'रसीद डाउनलोड करें' : 'Download Receipt'}</span>
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>{isHi ? 'रसीद देखें' : 'View Receipt'}</span>
                       </button>
                     )}
 
-                    {/* Download Full Statement / Ledger */}
+                    {/* View Full Statement / Ledger */}
                     <button
                       type="button"
-                      onClick={handlePrintLedger}
+                      onClick={handleViewLedger}
                       className="w-full sm:w-auto flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
                     >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>{isHi ? 'खाता विवरण डाउनलोड करें' : 'Download Ledger Statement'}</span>
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>{isHi ? 'खाता विवरण देखें' : 'View Ledger'}</span>
                     </button>
                   </div>
                 </div>
@@ -930,11 +856,12 @@ export const RentalCheckStatusPage: React.FC = () => {
                                     <button
                                       type="button"
                                       onClick={() =>
-                                        handlePrintReceipt(bill.receiptNumber!, bill.billingMonth, bill.amountPaid)
+                                        handleViewReceipt(bill.receiptNumber!, bill.billingMonth, bill.amountPaid)
                                       }
+                                      title={isHi ? 'रसीद देखें' : 'View Receipt'}
                                       className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 hover:text-blue-900 hover:underline cursor-pointer"
                                     >
-                                      <Download className="w-3 h-3" />
+                                      <Eye className="w-3 h-3" />
                                       <span>{bill.receiptNumber}</span>
                                     </button>
                                   ) : (
@@ -969,6 +896,53 @@ export const RentalCheckStatusPage: React.FC = () => {
           )}
         </div>
       </main>
+
+      {/* View-Only Document Preview Modal (Receipt & Ledger) */}
+      {previewDoc && (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto bg-slate-950/80 p-3 sm:p-6 backdrop-blur-xs"
+          onClick={() => setPreviewDoc(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-300 overflow-hidden my-auto max-h-[92vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-[#0B3B60] text-white flex items-center justify-between gap-3 shrink-0">
+              <h3 className="text-sm sm:text-base font-extrabold truncate">
+                {previewDoc.title}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPreviewDoc(null)}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/25 text-white transition cursor-pointer shrink-0"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3 sm:p-5 bg-slate-100 overflow-auto flex-1 flex items-start justify-center">
+              <img
+                src={previewDoc.imageUrl}
+                alt={previewDoc.title}
+                draggable={false}
+                onContextMenu={(e) => e.preventDefault()}
+                className="max-w-full h-auto bg-white border border-slate-300 shadow-md rounded select-none"
+              />
+            </div>
+
+            <div className="px-4 py-3 bg-white border-t border-slate-200 flex items-center justify-end shrink-0">
+              <button
+                type="button"
+                onClick={() => setPreviewDoc(null)}
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer"
+              >
+                {isHi ? 'बंद करें' : 'Close'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 🏛️ Official Website Footer */}
       <Footer />

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { isAdminPortalHost } from '@/utils/domain';
 
 interface SEOConfig {
   titleHi: string;
@@ -452,6 +453,14 @@ export function RouteSEO() {
 
   useEffect(() => {
     // Check if the current route is recognized in our SEO map
+    if (isAdminPortalHost()) {
+      document.title = isHi
+        ? 'एकीकृत प्रशासनिक नियंत्रण कक्ष | जिला पंचायत अल्मोड़ा'
+        : 'Unified Admin Control Center | Zila Panchayat Almora';
+      setMetaTag('name', 'robots', 'noindex, nofollow');
+      return;
+    }
+
     const knownConfig = SEO_MAP[pathname];
 
     let title: string;

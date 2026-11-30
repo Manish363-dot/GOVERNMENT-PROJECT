@@ -9,12 +9,12 @@ const envSchema = z.object({
   DATABASE_URL: z.string().url('DATABASE_URL must be a valid URL'),
   RENTAL_DATABASE_URL: z.string().optional(),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
-  ADMIN_PASSKEY: z.string().min(8, 'ADMIN_PASSKEY must be at least 8 characters'),
+  ADMIN_PASSKEY: z.string().optional(),
   WEBHOOK_API_KEY: z.string().min(1, 'WEBHOOK_API_KEY is required'),
   MILLITRACK_USER: z.string().optional(),
   MILLITRACK_PASSWORD: z.string().optional(),
   FRONTEND_URL: z.string().default('http://localhost:5175'),
-  GOOGLE_CLIENT_ID: z.string().min(1, 'GOOGLE_CLIENT_ID is required'),
+  GOOGLE_CLIENT_ID: z.string().optional(),
   WHATSAPP_TOKEN: z.string().optional(),
   WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
   WHATSAPP_API_VERSION: z.string().default('v20.0'),
@@ -57,14 +57,14 @@ export function isOriginAllowed(origin?: string): boolean {
   const normalized = origin.trim().replace(/\/+$/, '');
   const allowed = getCorsOrigins();
 
-  // Check configured production origins
-  if (allowed.includes(normalized)) {
+  // Allow configured production origins (plus any subdomain under zilapanchayatalmora.in)
+  if (allowed.includes(normalized) || /^https:\/\/([a-z0-9-]+\.)?zilapanchayatalmora\.in$/i.test(normalized)) {
     return true;
   }
 
-  // Allow localhost & 127.0.0.1 on any port only during development
+  // Allow localhost, *.localhost & 127.0.0.1 on any port only during development
   if (env.NODE_ENV !== 'production') {
-    const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:[0-9]+)?$/.test(normalized);
+    const isLocalhost = /^https?:\/\/(([a-z0-9-]+\.)?localhost|127\.0\.0\.1)(:[0-9]+)?$/.test(normalized);
     if (isLocalhost) {
       return true;
     }

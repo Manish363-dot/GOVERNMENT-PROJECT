@@ -71,6 +71,7 @@ export interface CreateNoticeInput {
   shopAddress?: string;
   dueAmount?: string;
   dueMonths?: string;
+  skipWhatsApp?: boolean;
 }
 
 export const rentalNoticeApi = {

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '@/services/api';
+import { isAdminPortalHost } from '@/utils/domain';
 
 export interface UserProfile {
   id: string;
@@ -85,8 +86,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
-  // 2. Validate current session with backend /rental/auth/admin/me
+  // 2. Validate current session with backend /rental/auth/admin/me (admin portal / active session only)
   useEffect(() => {
+    const hasToken = (() => {
+      try {
+        return Boolean(localStorage.getItem('zp_rental_admin_token'));
+      } catch {
+        return false;
+      }
+    })();
+
+    if (!isAdminPortalHost() && !hasToken) {
+      return;
+    }
+
     const verifySessionWithBackend = async () => {
       try {
         const res = await api.get<{
@@ -132,9 +145,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           } catch {}
           if (
             typeof window !== 'undefined' &&
-            window.location.pathname.startsWith('/rental/admin')
+            (isAdminPortalHost() ||
+              window.location.pathname.startsWith('/rental/admin') ||
+              window.location.pathname.startsWith('/dashboard') ||
+              window.location.pathname.startsWith('/portal-select'))
           ) {
-            navigate('/rental/signin?role=admin');
+            navigate(isAdminPortalHost() ? '/' : '/login');
           }
         }
       }
@@ -172,7 +188,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (callback) callback();
       return true;
     }
-    navigate(`/rental/signin?redirect=${encodeURIComponent(redirectTarget)}`);
+    navigate(`${isAdminPortalHost() ? '/' : '/login'}?redirect=${encodeURIComponent(redirectTarget)}`);
     return false;
   };
 

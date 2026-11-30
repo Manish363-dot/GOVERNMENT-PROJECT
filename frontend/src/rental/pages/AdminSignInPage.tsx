@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { rentalAuthApi } from '../services/rentalAuth.service';
+import { PUBLIC_WEBSITE_URL } from '@/utils/domain';
 import { TopBarLogos, PANCHAYATI_RAJ_LOGO_URL } from '@/components/TopBarLogos';
 import {
   Eye,
@@ -10,17 +11,13 @@ import {
   AlertCircle,
   CheckCircle2,
   ArrowLeft,
-  ShieldCheck,
-  Building2,
-  FileCheck2,
-  LockKeyhole,
-  Search,
 } from 'lucide-react';
 
 export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
   const { language } = useLanguage();
   const isHi = language === 'hi';
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { login } = useAuth();
 
   const [identifier, setIdentifier] = useState('');
@@ -95,13 +92,19 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
 
       setSuccess(
         isHi
-          ? 'विभागीय सत्यापन सफल! रेंटल डैशबोर्ड पर ले जाया जा रहा है...'
-          : 'Admin authentication successful! Redirecting to dashboard...'
+          ? 'विभागीय सत्यापन सफल! एकीकृत पोर्टल चयन पर ले जाया जा रहा है...'
+          : 'Admin authentication successful! Opening Portal Selector...'
       );
 
+      const redirectTo = searchParams.get('redirect');
+      const safeTarget =
+        redirectTo && (redirectTo.startsWith('/rental/admin') || redirectTo.startsWith('/dashboard'))
+          ? redirectTo
+          : '/portal-select';
+
       setTimeout(() => {
-        navigate('/rental/admin/dashboard');
-      }, 700);
+        navigate(safeTarget, { replace: true });
+      }, 550);
     } catch (err: any) {
       if (err.status === 429 || err.message?.toLowerCase().includes('too many') || err.message?.toLowerCase().includes('throttled')) {
         setError(
@@ -182,19 +185,15 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
               <h1 className="text-xl font-bold font-poppins leading-tight mb-2">
                 {isHi ? 'जिला पंचायत अल्मोड़ा' : 'Zila Panchayat Almora'}
               </h1>
-              <p className="text-amber-400 font-semibold text-xs tracking-wider uppercase">
-                {isHi ? 'वाणिज्यिक संपत्ति एवं किराया प्रकोष्ठ' : 'Commercial Asset & Rental Cell'}
-              </p>
-              
               <div className="mt-6 pt-5 border-t border-white/10 text-xs text-slate-300 space-y-3">
                 <div className="flex items-center gap-2">
-                  <span>{isHi ? 'दुकानें व वाणिज्यिक संपत्ति प्रबंधन' : 'Shop & Asset Management'}</span>
+                  <span>{isHi ? 'सफ़ाई एवं वाहन GPS निगरानी प्रकोष्ठ (SWM)' : 'SWM & Fleet GPS Tracking Portal'}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span>{isHi ? 'कार्यालय काउंटर किराया वसूली' : 'Office Counter Rent Collection'}</span>
+                  <span>{isHi ? 'वाणिज्यिक परिसंपत्ति व किराया प्रकोष्ठ (Rental)' : 'Commercial Asset & Rental Portal'}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span>{isHi ? 'कम्प्यूटरीकृत रसीद एवं लेजर' : 'Computerized Receipts & Ledger'}</span>
+                  <span>{isHi ? 'Super Admin एवं Sub-Admin एकीकृत एक्सेस' : 'Unified Super Admin & Sub-Admin Access'}</span>
                 </div>
               </div>
             </div>
@@ -203,15 +202,15 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
           {/* 📝 Right Side: Login Form */}
           <div className="p-6 sm:p-10 lg:p-12 col-span-3 flex flex-col justify-center relative bg-white">
             
-            {/* Top Navigation Row: Back to Rental Portal */}
+            {/* Top Navigation Row: Link back to main public site */}
             <div className="flex items-center justify-between mb-6">
-              <Link
-                to="/rental"
+              <a
+                href={PUBLIC_WEBSITE_URL}
                 className="text-slate-500 hover:text-[#0b1b36] flex items-center gap-1.5 text-xs sm:text-sm font-bold transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>{isHi ? 'रेंटल पोर्टल मुख्य पृष्ठ' : 'Back to Rental Portal'}</span>
-              </Link>
+                <span>{isHi ? 'सार्वजनिक पोर्टल' : 'Public Portal'}</span>
+              </a>
             </div>
 
             {/* Heading */}
@@ -245,7 +244,7 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
                     htmlFor="login-identifier"
                     className="block text-xs sm:text-sm font-semibold text-slate-700"
                   >
-                    {isHi ? 'अधिकृत व्यवस्थापक मोबाइल नंबर' : 'Authorized Admin Mobile Number'}
+                    {isHi ? 'व्यवस्थापक मोबाइल नंबर' : ' Admin Mobile Number'}
                   </label>
                 </div>
                 <div className="relative flex items-center">
@@ -279,7 +278,7 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
                     htmlFor="login-password"
                     className="block text-xs sm:text-sm font-semibold text-slate-700"
                   >
-                    {isHi ? 'सुरक्षा पासवर्ड' : 'Security Password'}
+                    {isHi ? 'पासवर्ड' : 'Password'}
                   </label>
                 </div>
                 <div className="relative">
@@ -320,42 +319,9 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
                 )}
               </button>
             </form>
-
-            {/* 🟢 Helpful Citizen Notice: No Login Required to Check Rent */}
-            <div className="mt-6 pt-5 border-t border-slate-200">
-              <div className="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs text-slate-700">
-                <div className="font-bold text-emerald-900 flex items-center gap-1.5 mb-1">
-                  <span>{isHi ? 'किरायेदार सूचना:' : 'Tenant Notice:'}</span>
-                </div>
-                <p className="text-[11px] leading-relaxed text-slate-600 mb-2">
-                  {isHi
-                    ? 'किरायेदारों को अपना किराया, चालू माह का बकाया, रसीद एवं खाता बही (Ledger) देखने हेतु लॉगिन करने की आवश्यकता नहीं है।'
-                    : 'Tenants do not need to log in to check dues, status, payment receipts, or ledger statements.'}
-                </p>
-                <Link
-                  to="/rental/check-status"
-                  className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 hover:text-emerald-950 underline cursor-pointer"
-                >
-                  <span>{isHi ? 'यहाँ क्लिक करें: अपना किराया एवं रसीद जांचें' : 'Click here: Check Rent Status & Receipts'}</span>
-                </Link>
-              </div>
-            </div>
-
           </div>
         </div>
       </main>
-
-      {/* 🏛️ Official Government Footer */}
-      <footer className="bg-white border-t border-slate-200 py-3.5 px-4 sm:px-6 mt-auto">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-medium text-slate-500">
-          <p>
-            © {new Date().getFullYear()}{' '}
-            {isHi
-              ? 'उत्तराखंड सरकार। सर्वाधिकार सुरक्षित।'
-              : 'Government of Uttarakhand. All rights reserved.'}
-          </p>
-        </div>
-      </footer>
     </div>
   );
 };

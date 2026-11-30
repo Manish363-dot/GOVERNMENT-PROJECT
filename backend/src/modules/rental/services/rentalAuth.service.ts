@@ -48,10 +48,8 @@ export class RentalAuthService {
       await this.ensureSuperAdminProvisioned();
 
       const trimmed = identifier.trim();
-      const admin = await rentalPrisma.rentalAdmin.findFirst({
-        where: {
-          OR: [{ mobile: trimmed }, { email: trimmed.toLowerCase() }],
-        },
+      const admin = await rentalPrisma.rentalAdmin.findUnique({
+        where: { mobile: trimmed },
       });
 
       if (!admin) {

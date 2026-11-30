@@ -16,6 +16,7 @@ const createNoticeSchema = z.object({
   shopAddress: z.string().optional(),
   dueAmount: z.string().optional(),
   dueMonths: z.string().optional(),
+  skipWhatsApp: z.boolean().optional(),
 });
 
 export class RentalNoticeController {

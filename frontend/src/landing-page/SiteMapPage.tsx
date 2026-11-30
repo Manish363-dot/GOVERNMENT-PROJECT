@@ -158,16 +158,49 @@ export function SiteMapPage() {
                 </div>
               </div>
 
-              {/* Rental Management Portal Node */}
-              <div className="relative flex items-center gap-2 group pt-1">
-                <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-[1.5px] bg-slate-300" />
-                <span className="text-amber-600 text-[12px] font-bold select-none">◇</span>
-                <Link to="/rental-portal" className="hover:underline hover:text-blue-800 font-bold text-sm inline-flex items-center gap-2">
-                  <span>{isHi ? 'किराया प्रबंधन पोर्टल' : 'Rental Management Portal'}</span>
-                  <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-semibold border border-amber-200">
-                    {isHi ? 'जल्द आ रहा है' : 'COMING SOON'}
-                  </span>
-                </Link>
+              {/* Commercial Asset & Rental Management Cell Node */}
+              <div>
+                <div className="relative flex items-center gap-2 group pt-1">
+                  <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-[1.5px] bg-slate-300" />
+                  <span className="text-blue-700 text-[12px] font-bold select-none">◇</span>
+                  <Link to="/rental" className="hover:underline hover:text-blue-800 font-bold text-sm">
+                    {isHi
+                      ? 'वाणिज्यिक परिसंपत्ति एवं किराया प्रबंधन प्रकोष्ठ'
+                      : 'Commercial Asset & Rental Management Cell'}
+                  </Link>
+                </div>
+
+                {/* Level 3 Deep Branch under Rental Management Cell */}
+                <div className="border-l-2 border-blue-300 ml-3 pl-4 py-1.5 space-y-2 mt-1.5">
+                  <div className="relative flex items-center gap-2 group">
+                    <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-[1.5px] bg-blue-300" />
+                    <span className="text-slate-400 text-[11px] select-none">•</span>
+                    <Link to="/rental#about" className="hover:underline hover:text-blue-800 transition-colors">
+                      {isHi ? 'किराया प्रबंधन - परिचय' : 'About - Rental Management'}
+                    </Link>
+                  </div>
+                  <div className="relative flex items-center gap-2 group">
+                    <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-[1.5px] bg-blue-300" />
+                    <span className="text-slate-400 text-[11px] select-none">•</span>
+                    <Link to="/rental/available-shops" className="hover:underline hover:text-blue-800 transition-colors">
+                      {isHi ? 'उपलब्ध दुकानें' : 'Available Shops'}
+                    </Link>
+                  </div>
+                  <div className="relative flex items-center gap-2 group">
+                    <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-[1.5px] bg-blue-300" />
+                    <span className="text-slate-400 text-[11px] select-none">•</span>
+                    <Link to="/rental/check-status" className="hover:underline hover:text-blue-800 transition-colors">
+                      {isHi ? 'किराया स्थिति जांचें' : 'Check Rent Status'}
+                    </Link>
+                  </div>
+                  <div className="relative flex items-center gap-2 group">
+                    <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-[1.5px] bg-blue-300" />
+                    <span className="text-slate-400 text-[11px] select-none">•</span>
+                    <Link to="/rental#notices" className="hover:underline hover:text-blue-800 transition-colors">
+                      {isHi ? 'सार्वजनिक सूचनाएं एवं आदेश' : 'Notices & Orders'}
+                    </Link>
+                  </div>
+                </div>
               </div>
 
             </div>
@@ -227,81 +260,6 @@ export function SiteMapPage() {
             <Link to="/contact" className="font-bold text-base hover:underline hover:text-blue-800 transition-colors">
               {isHi ? 'संपर्क करें' : 'Contact Us'}
             </Link>
-          </div>
-
-          {/* 11. Dashboard & Admin */}
-          <div className="space-y-1">
-            <div className="font-bold text-base flex items-center gap-2">
-              <span className="text-[#1a365d] font-black text-sm select-none">&gt;</span>
-              <span>{isHi ? 'डैशबोर्ड (अधिकारी लॉगिन)' : 'Dashboard (Officer Access)'}</span>
-            </div>
-
-            {/* Level 2 Branch */}
-            <div className="border-l-2 border-slate-300 ml-2.5 pl-4 py-1 space-y-2.5">
-              <div className="relative flex items-center gap-2 group">
-                <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-[1.5px] bg-slate-300" />
-                <span className="text-slate-400 text-[11px] select-none">◇</span>
-                <Link to="/signin" className="hover:underline hover:text-blue-800 transition-colors">
-                  {isHi ? 'लॉगिन करें' : 'Sign In / Login'}
-                </Link>
-              </div>
-              <div className="relative flex items-center gap-2 group">
-                <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-[1.5px] bg-slate-300" />
-                <span className="text-slate-400 text-[11px] select-none">◇</span>
-                <Link to="/signup" className="hover:underline hover:text-blue-800 transition-colors">
-                  {isHi ? 'पंजीकरण करें' : 'Sign Up / Register'}
-                </Link>
-              </div>
-              <div className="relative flex items-center gap-2 group">
-                <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-[1.5px] bg-slate-300" />
-                <span className="text-slate-400 text-[11px] select-none">◇</span>
-                <Link to="/forgot-password" className="hover:underline hover:text-blue-800 transition-colors">
-                  {isHi ? 'पासवर्ड भूल गए' : 'Forgot Password'}
-                </Link>
-              </div>
-              <div className="relative flex items-center gap-2 group">
-                <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-[1.5px] bg-slate-300" />
-                <span className="text-slate-400 text-[11px] select-none">◇</span>
-                <Link to="/dashboard" className="hover:underline hover:text-blue-800 transition-colors font-medium">
-                  {isHi ? 'डैशबोर्ड अवलोकन' : 'Dashboard Overview'}
-                </Link>
-              </div>
-              <div className="relative flex items-center gap-2 group">
-                <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-[1.5px] bg-slate-300" />
-                <span className="text-slate-400 text-[11px] select-none">◇</span>
-                <Link to="/dashboard/tracking" className="hover:underline hover:text-blue-800 transition-colors">
-                  {isHi ? 'लाइव ट्रैकिंग' : 'Live Tracking'}
-                </Link>
-              </div>
-              <div className="relative flex items-center gap-2 group">
-                <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-[1.5px] bg-slate-300" />
-                <span className="text-slate-400 text-[11px] select-none">◇</span>
-                <Link to="/dashboard/history" className="hover:underline hover:text-blue-800 transition-colors">
-                  {isHi ? 'वाहन इतिहास व रूट रीप्ले' : 'Vehicle History & Route Replay'}
-                </Link>
-              </div>
-              <div className="relative flex items-center gap-2 group">
-                <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-[1.5px] bg-slate-300" />
-                <span className="text-slate-400 text-[11px] select-none">◇</span>
-                <Link to="/dashboard/complaints" className="hover:underline hover:text-blue-800 transition-colors">
-                  {isHi ? 'सार्वजनिक शिकायतें' : 'Public Grievances'}
-                </Link>
-              </div>
-              <div className="relative flex items-center gap-2 group">
-                <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-[1.5px] bg-slate-300" />
-                <span className="text-slate-400 text-[11px] select-none">◇</span>
-                <Link to="/dashboard/vehicles" className="hover:underline hover:text-blue-800 transition-colors">
-                  {isHi ? 'वाहन सूची' : 'Vehicles'}
-                </Link>
-              </div>
-              <div className="relative flex items-center gap-2 group">
-                <span className="absolute -left-4 top-1/2 -translate-y-1/2 w-3 h-[1.5px] bg-slate-300" />
-                <span className="text-slate-400 text-[11px] select-none">◇</span>
-                <Link to="/dashboard/media" className="hover:underline hover:text-blue-800 transition-colors">
-                  {isHi ? 'मीडिया और दैनिक कार्य' : 'Media & Daily Work'}
-                </Link>
-              </div>
-            </div>
           </div>
         </div>
 

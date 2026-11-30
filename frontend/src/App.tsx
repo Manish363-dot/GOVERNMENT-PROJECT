@@ -1,22 +1,20 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider } from '@/contexts/AuthContext';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { Toaster } from 'sonner';
 
-import { GooglePasskeyModal } from '@/components/GooglePasskeyModal';
-import { AuthRedirectHandler } from '@/components/AuthRedirectHandler';
 import { RouteSEO } from '@/components/RouteSEO';
 import { WelcomeSplash } from '@/components/WelcomeSplash';
 import { ScrollToTop } from '@/components/ScrollToTop';
 import { RentalComingSoonProvider } from '@/contexts/RentalComingSoonContext';
 import { RentalAdminGuard } from '@/rental/components/RentalAdminGuard';
+import { useAuth as useRentalAuth } from '@/rental/context/AuthContext';
+import { isAdminPortalHost } from '@/utils/domain';
 
 // --- Lazy Load Pages ---
-// By using lazy loading, the browser only downloads the JavaScript for the page the user is currently on, significantly speeding up the initial load time.
-// 🏛️ 1. Landing Page Lazy Pages
+// 1. Landing Page & Public Status Lazy Pages
 const HomePage = lazy(() => import('@/landing-page/MainLandingPage').then(m => ({ default: m.MainLandingPage })));
 const TermsOfUsePage = lazy(() => import('@/landing-page/TermsOfUsePage').then(m => ({ default: m.TermsOfUsePage })));
 const AboutWebsitePage = lazy(() => import('@/landing-page/AboutWebsitePage').then(m => ({ default: m.AboutWebsitePage })));
@@ -31,19 +29,13 @@ const MediaGalleryPage = lazy(() => import('@/landing-page/MediaGalleryPage').th
 const NotFoundPage = lazy(() => import('@/landing-page/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 const ServerErrorPage = lazy(() => import('@/landing-page/ServerErrorPage').then(m => ({ default: m.ServerErrorPage })));
 const MaintenancePage = lazy(() => import('@/landing-page/MaintenancePage').then(m => ({ default: m.MaintenancePage })));
-const RentalUnderDevelopmentPage = lazy(() => import('@/landing-page/RentalUnderDevelopmentPage').then(m => ({ default: m.RentalUnderDevelopmentPage })));
 
-// 🟢 2. SWM (Solid Waste Management & Safai Portal) Lazy Pages
+// 2. SWM Public Pages & SWM Admin Dashboard Pages
 const SafaiPortalPage = lazy(() => import('@/swm/pages/SafaiPortalPage').then(m => ({ default: m.SafaiPortalPage })));
-const SignUpPage = lazy(() => import('@/swm/pages/SignUpPage').then(m => ({ default: m.SignUpPage })));
-const SignInPage = lazy(() => import('@/swm/pages/SignInPage').then(m => ({ default: m.SignInPage })));
-const ForgotPasswordPage = lazy(() => import('@/swm/pages/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
 const ComplaintPage = lazy(() => import('@/swm/pages/ComplaintPage').then(m => ({ default: m.ComplaintPage })));
-const BylawsPage = lazy(() => import('@/swm/pages/BylawsPage').then(m => ({ default: m.BylawsPage })));
 const CleanlinessBylawsPage = lazy(() => import('@/swm/pages/CleanlinessBylawsPage').then(m => ({ default: m.CleanlinessBylawsPage })));
 const SwmRulesPage = lazy(() => import('@/swm/pages/SwmRulesPage').then(m => ({ default: m.SwmRulesPage })));
 
-// 🟢 2b. SWM Admin Fleet Dashboard Lazy Pages
 const DashboardPage = lazy(() => import('@/swm/dashboard/DashboardPage').then(m => ({ default: m.DashboardPage })));
 const LiveTrackingPage = lazy(() => import('@/swm/dashboard/LiveTrackingPage').then(m => ({ default: m.LiveTrackingPage })));
 const VehicleHistoryPage = lazy(() => import('@/swm/dashboard/VehicleHistoryPage').then(m => ({ default: m.VehicleHistoryPage })));
@@ -51,12 +43,13 @@ const ComplaintsPage = lazy(() => import('@/swm/dashboard/ComplaintsPage').then(
 const VehiclesPage = lazy(() => import('@/swm/dashboard/VehiclesPage').then(m => ({ default: m.VehiclesPage })));
 const MediaDailyWorkPage = lazy(() => import('@/swm/dashboard/MediaDailyWorkPage').then(m => ({ default: m.MediaDailyWorkPage })));
 
-// 🔵 3. Rental & Commercial Asset Platform Lazy Pages
+// 3. Rental Public & Unified Admin Platform Pages
 const RentalRootLayout = lazy(() => import('@/rental/RentalRootLayout').then(m => ({ default: m.RentalRootLayout })));
 const RentalPortalPage = lazy(() => import('@/rental/RentalPortalPage').then(m => ({ default: m.RentalPortalPage })));
 const RentalCheckStatusPage = lazy(() => import('@/rental/pages/RentalCheckStatusPage').then(m => ({ default: m.RentalCheckStatusPage })));
 const AvailableShopsPage = lazy(() => import('@/rental/pages/AvailableShopsPage').then(m => ({ default: m.AvailableShopsPage })));
 const RentalAdminSignInPage = lazy(() => import('@/rental/RentalAdminSignInPage').then(m => ({ default: m.RentalAdminSignInPage })));
+const AdminPortalHubPage = lazy(() => import('@/rental/admin/AdminPortalHubPage').then(m => ({ default: m.AdminPortalHubPage })));
 const RegisterTenantPage = lazy(() => import('@/rental/admin/RegisterTenantPage').then(m => ({ default: m.RegisterTenantPage })));
 const TenantListPage = lazy(() => import('@/rental/admin/TenantListPage').then(m => ({ default: m.TenantListPage })));
 const TenantProfilePage = lazy(() => import('@/rental/admin/TenantProfilePage').then(m => ({ default: m.TenantProfilePage })));
@@ -65,8 +58,6 @@ const BillingManagementPage = lazy(() => import('@/rental/admin/BillingManagemen
 const CollectRentPage = lazy(() => import('@/rental/admin/CollectRentPage').then(m => ({ default: m.CollectRentPage })));
 const CollectMultiRentPage = lazy(() => import('@/rental/admin/CollectMultiRentPage').then(m => ({ default: m.CollectMultiRentPage })));
 const DemandChallanPage = lazy(() => import('@/rental/admin/DemandChallanPage').then(m => ({ default: m.DemandChallanPage })));
-
-// Admin Panel Pages
 const AdminDashboardPage = lazy(() => import('@/rental/admin/AdminDashboardPage').then(m => ({ default: m.AdminDashboardPage })));
 const SubAdminManagementPage = lazy(() => import('@/rental/admin/SubAdminManagementPage').then(m => ({ default: m.SubAdminManagementPage })));
 const RegisterSubAdminPage = lazy(() => import('@/rental/admin/RegisterSubAdminPage').then(m => ({ default: m.RegisterSubAdminPage })));
@@ -81,6 +72,19 @@ const PageLoader = () => (
   </div>
 );
 
+const AdminEntryGate = () => {
+  const { user, isAuthenticated } = useRentalAuth();
+  const isAdmin = Boolean(
+    isAuthenticated &&
+      user &&
+      (user.role === 'SUPER_ADMIN' || user.role === 'SUB_ADMIN' || user.adminRole)
+  );
+  if (isAdmin) {
+    return <Navigate to="/portal-select" replace />;
+  }
+  return <RentalAdminSignInPage initialRole="admin" />;
+};
+
 const isMaintenanceMode = import.meta.env.VITE_MAINTENANCE_MODE === 'true';
 
 function App() {
@@ -94,23 +98,90 @@ function App() {
     );
   }
 
+  const isAdminHost = isAdminPortalHost();
+
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <WelcomeSplash />
-        <RentalComingSoonProvider>
-          <AuthRedirectHandler />
-          <GooglePasskeyModal />
-          <RouteSEO />
-          <Suspense fallback={<PageLoader />}>
+    <BrowserRouter>
+      <ScrollToTop />
+      {!isAdminHost && <WelcomeSplash />}
+      <RentalComingSoonProvider>
+        <RouteSEO />
+        <Suspense fallback={<PageLoader />}>
+          {isAdminHost ? (
+            /* ── ADMIN SUBDOMAIN (`amazpa.zilapanchayatalmora.in`) ROUTES ONLY ── */
             <Routes>
-              {/* Public routes */}
+              <Route element={<RentalRootLayout />}>
+                <Route path="/" element={<AdminEntryGate />} />
+                <Route path="/login" element={<AdminEntryGate />} />
+                <Route path="/rental/signin" element={<AdminEntryGate />} />
+                <Route path="/rental/login" element={<AdminEntryGate />} />
+                <Route path="/rental/admin/login" element={<AdminEntryGate />} />
+                <Route path="/rental/admin/signin" element={<AdminEntryGate />} />
+
+                {/* 2-Portal Selector Hub (SWM Portal | Rental Portal) */}
+                <Route
+                  path="/portal-select"
+                  element={
+                    <RentalAdminGuard>
+                      <AdminPortalHubPage />
+                    </RentalAdminGuard>
+                  }
+                />
+
+                {/* Option 1: SWM & Fleet Management Portal */}
+                <Route
+                  path="/dashboard"
+                  element={
+                    <ProtectedRoute>
+                      <DashboardLayout />
+                    </ProtectedRoute>
+                  }
+                >
+                  <Route index element={<DashboardPage />} />
+                  <Route path="tracking" element={<LiveTrackingPage />} />
+                  <Route path="history" element={<VehicleHistoryPage />} />
+                  <Route path="route-replay" element={<Navigate to="/dashboard/history" replace />} />
+                  <Route path="complaints" element={<ComplaintsPage />} />
+                  <Route path="vehicles" element={<VehiclesPage />} />
+                  <Route path="media" element={<MediaDailyWorkPage />} />
+                </Route>
+
+                {/* Option 2: Commercial Rental & Asset Management Portal */}
+                <Route path="/rental/admin/dashboard" element={<RentalAdminGuard><AdminDashboardPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin" element={<RentalAdminGuard><AdminDashboardPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/subadmins" element={<RentalAdminGuard><SubAdminManagementPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/register-subadmin" element={<RentalAdminGuard><RegisterSubAdminPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/register-property" element={<RentalAdminGuard><RegisterPropertyPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/ledger" element={<RentalAdminGuard><RentLedgerPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/bahi-khata" element={<RentalAdminGuard><RentLedgerPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/records" element={<RentalAdminGuard><RecordsAuditPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/audit" element={<RentalAdminGuard><RecordsAuditPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/register-tenant" element={<RentalAdminGuard><RegisterTenantPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/tenants" element={<RentalAdminGuard><TenantListPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/tenants/:id" element={<RentalAdminGuard><TenantProfilePage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/tenant/:id" element={<RentalAdminGuard><TenantProfilePage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/properties" element={<RentalAdminGuard><PropertyManagementPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/billing" element={<RentalAdminGuard><BillingManagementPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/collect-multi/:tenantId" element={<RentalAdminGuard><CollectMultiRentPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/collect-rent/:billId" element={<RentalAdminGuard><CollectRentPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/demand-challan/:billId" element={<RentalAdminGuard><DemandChallanPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/bill/:billId" element={<RentalAdminGuard><DemandChallanPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/notices" element={<RentalAdminGuard><AdminNoticesPage /></RentalAdminGuard>} />
+              </Route>
+
+              {/* Status & Fallback */}
+              <Route path="/500" element={<ServerErrorPage />} />
+              <Route path="/error" element={<ServerErrorPage />} />
+              <Route path="/maintenance" element={<MaintenancePage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          ) : (
+            /* ── PUBLIC CITIZEN PORTAL (`zilapanchayatalmora.in`) ROUTES ONLY ── */
+            <Routes>
               <Route element={<PublicLayout />}>
-                {/* Official Zila Panchayat Almora Main Portal */}
                 <Route path="/" element={<HomePage />} />
 
-                {/* Dedicated Safai & Solid Waste Management Portal */}
+                {/* Safai & Solid Waste Management Public Pages */}
                 <Route path="/safai-portal" element={<SafaiPortalPage />} />
                 <Route path="/swm" element={<SafaiPortalPage />} />
                 <Route path="/pledge" element={<SafaiPortalPage />} />
@@ -153,83 +224,31 @@ function App() {
                 <Route path="/swm-rules-2026" element={<SwmRulesPage />} />
                 <Route path="/bylaws/swm-rules-2026" element={<SwmRulesPage />} />
                 <Route path="/bylaws/rules-2026" element={<SwmRulesPage />} />
-
               </Route>
 
-            {/* Commercial Asset & Rental Management Platform (Isolated Root Layout) */}
-            <Route element={<RentalRootLayout />}>
-              <Route path="/rental" element={<RentalPortalPage />} />
-              <Route path="/rental-portal" element={<RentalPortalPage />} />
-              <Route path="/rental-system" element={<RentalPortalPage />} />
-              <Route path="/rental/check-status" element={<RentalCheckStatusPage />} />
-              <Route path="/rental/available-shops" element={<AvailableShopsPage />} />
-              <Route path="/rental/check-rent" element={<RentalCheckStatusPage />} />
-              <Route path="/rental/dues" element={<RentalCheckStatusPage />} />
-              <Route path="/rental/signin" element={<RentalAdminSignInPage initialRole="admin" />} />
-              <Route path="/rental/login" element={<RentalAdminSignInPage initialRole="admin" />} />
-              <Route path="/rental/admin/login" element={<RentalAdminSignInPage initialRole="admin" />} />
-              <Route path="/rental/admin/signin" element={<RentalAdminSignInPage initialRole="admin" />} />
+              {/* Public Commercial Asset & Rental Citizen Pages Only (Zero Admin Routes) */}
+              <Route element={<RentalRootLayout />}>
+                <Route path="/rental" element={<RentalPortalPage />} />
+                <Route path="/rental-portal" element={<RentalPortalPage />} />
+                <Route path="/rental-system" element={<RentalPortalPage />} />
+                <Route path="/rental/check-status" element={<RentalCheckStatusPage />} />
+                <Route path="/rental/available-shops" element={<AvailableShopsPage />} />
+                <Route path="/rental/check-rent" element={<RentalCheckStatusPage />} />
+                <Route path="/rental/dues" element={<RentalCheckStatusPage />} />
+              </Route>
 
-              {/* Admin Panel Protected Routes (Double-Layer Security Guard) */}
-              <Route path="/rental/admin/dashboard" element={<RentalAdminGuard><AdminDashboardPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin" element={<RentalAdminGuard><AdminDashboardPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/subadmins" element={<RentalAdminGuard><SubAdminManagementPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/register-subadmin" element={<RentalAdminGuard><RegisterSubAdminPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/register-property" element={<RentalAdminGuard><RegisterPropertyPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/ledger" element={<RentalAdminGuard><RentLedgerPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/bahi-khata" element={<RentalAdminGuard><RentLedgerPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/records" element={<RentalAdminGuard><RecordsAuditPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/audit" element={<RentalAdminGuard><RecordsAuditPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/register-tenant" element={<RentalAdminGuard><RegisterTenantPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/tenants" element={<RentalAdminGuard><TenantListPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/tenants/:id" element={<RentalAdminGuard><TenantProfilePage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/tenant/:id" element={<RentalAdminGuard><TenantProfilePage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/properties" element={<RentalAdminGuard><PropertyManagementPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/billing" element={<RentalAdminGuard><BillingManagementPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/collect-multi/:tenantId" element={<RentalAdminGuard><CollectMultiRentPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/collect-rent/:billId" element={<RentalAdminGuard><CollectRentPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/demand-challan/:billId" element={<RentalAdminGuard><DemandChallanPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/bill/:billId" element={<RentalAdminGuard><DemandChallanPage /></RentalAdminGuard>} />
-              <Route path="/rental/admin/notices" element={<RentalAdminGuard><AdminNoticesPage /></RentalAdminGuard>} />
-            </Route>
-
-              {/* Standalone Error & Status Pages (No Header/Footer for clean focus) */}
+              {/* Status & 404 Catch-All (Blocks /signin, /signup, /dashboard, /rental/admin on Public Site) */}
               <Route path="/500" element={<ServerErrorPage />} />
               <Route path="/error" element={<ServerErrorPage />} />
               <Route path="/maintenance" element={<MaintenancePage />} />
               <Route path="/under-maintenance" element={<MaintenancePage />} />
-
-              {/* 404 Not Found Catch-All Route */}
               <Route path="*" element={<NotFoundPage />} />
-
-              {/* Auth routes (no layout) */}
-              <Route path="/signup" element={<SignUpPage />} />
-              <Route path="/signin" element={<SignInPage />} />
-              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-
-              {/* Protected dashboard routes */}
-              <Route
-                path="/dashboard"
-                element={
-                  <ProtectedRoute>
-                    <DashboardLayout />
-                  </ProtectedRoute>
-                }
-              >
-                <Route index element={<DashboardPage />} />
-                <Route path="tracking" element={<LiveTrackingPage />} />
-                <Route path="history" element={<VehicleHistoryPage />} />
-                <Route path="route-replay" element={<Navigate to="/dashboard/history" replace />} />
-                <Route path="complaints" element={<ComplaintsPage />} />
-                <Route path="vehicles" element={<VehiclesPage />} />
-                <Route path="media" element={<MediaDailyWorkPage />} />
-              </Route>
             </Routes>
-          </Suspense>
-        </RentalComingSoonProvider>
-      </BrowserRouter>
+          )}
+        </Suspense>
+      </RentalComingSoonProvider>
       <Toaster position="top-right" richColors />
-    </AuthProvider>
+    </BrowserRouter>
   );
 }
 

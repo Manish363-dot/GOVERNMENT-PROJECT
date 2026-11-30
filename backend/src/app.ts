@@ -14,7 +14,6 @@ import rentalRoutes from './modules/rental/routes/rental.routes';
 import paymentRoutes from './modules/payments/routes/payment.routes';
 
 // ── ⚪ Shared Core Routes ────────────────────────────────────────────
-import authRoutes from './shared/auth/auth.routes';
 import contactRoutes from './shared/contact/contact.routes';
 
 // ── 🔄 SWM Compatibility Sub-routes ──────────────────────────────────
@@ -107,15 +106,6 @@ const globalLimiter = rateLimit({
   skip: (req) => req.method === 'DELETE',
 });
 
-// Auth rate limit: 10 attempts per 15 minutes per IP (brute force protection)
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
-  message: { error: 'Too many authentication attempts. Please try again later.' },
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
 // Complaint rate limit: 100 per hour per IP
 const complaintLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
@@ -152,13 +142,6 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/', globalLimiter);
-app.use('/api/auth/login', authLimiter);
-app.use('/api/auth/signup', authLimiter);
-app.use('/api/auth/forgot-password', authLimiter);
-app.use('/api/auth/verify-otp', authLimiter);
-app.use('/api/auth/verify-reset-otp', authLimiter);
-app.use('/api/auth/reset-password', authLimiter);
-app.use('/api/auth/resend-otp', authLimiter);
 app.use('/api/complaints', (req, res, next) => {
   if (req.method === 'POST') {
     return complaintLimiter(req, res, next);
@@ -191,7 +174,6 @@ app.use('/rental', rentalRoutes); // Direct alias
 app.use('/api/payments', paymentRoutes);
 
 // ── ⚪ Shared Core Routes ────────────────────────────────────────────
-app.use('/api/auth', authRoutes);
 app.use('/api/contact', contactRoutes);
 
 // ── 🔄 Backward Compatibility Aliases (Ensures existing UI continues uninterrupted)

@@ -1,11 +1,17 @@
 import { Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
+import { rentalPrisma, withRentalDbRetry } from '../config/rentalPrisma';
 import { AuthenticatedRequest } from '../types';
 
+const swmRentalAdminCache = new Map<
+  string,
+  { role: 'super_admin' | 'admin'; mobile: string; expiresAt: number }
+>();
+
 /**
- * Middleware: Verify custom JWT from Authorization header.
- * Extracts user ID, email, and role, attaches to request.
+ * Middleware: Verify custom JWT from Authorization header or cookie.
+ * Supports both unified Rental Admin tokens (rental_admin_token / Bearer) and legacy SWM tokens.
  */
 export async function authMiddleware(
   req: AuthenticatedRequest,
@@ -14,25 +20,69 @@ export async function authMiddleware(
 ): Promise<void> {
   try {
     const authHeader = req.headers.authorization;
+    const bearer = authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
 
-    // Prefer cookie over Authorization header
-    const token = req.cookies?.access_token || (authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : null);
+    // Prefer Bearer header or Rental Admin / SWM session cookies
+    const token = bearer || req.cookies?.rental_admin_token || req.cookies?.access_token || null;
 
     if (!token) {
       res.status(401).json({ error: 'Missing or invalid authentication token' });
       return;
     }
 
+    let decoded: any;
     try {
-      const decoded = jwt.verify(token, env.JWT_SECRET) as any;
-      req.userId = decoded.userId;
-      req.userEmail = decoded.email;
-      req.userRole = decoded.role;
-      next();
-    } catch (err) {
+      decoded = jwt.verify(token, env.JWT_SECRET) as any;
+    } catch {
       res.status(401).json({ error: 'Invalid or expired token' });
+      return;
     }
-  } catch (err) {
+
+    // Unified Rental Admin token -> grants access to SWM Portal modules too
+    if (decoded.adminId && ['SUPER_ADMIN', 'SUB_ADMIN'].includes(decoded.role)) {
+      const cached = swmRentalAdminCache.get(decoded.adminId);
+      if (cached && cached.expiresAt > Date.now()) {
+        req.userId = decoded.adminId;
+        req.userEmail = cached.mobile;
+        req.userRole = cached.role;
+        next();
+        return;
+      }
+
+      const adminRecord = await withRentalDbRetry(() =>
+        rentalPrisma.rentalAdmin.findUnique({
+          where: { id: decoded.adminId },
+          select: { id: true, role: true, status: true, mobile: true },
+        })
+      );
+
+      if (!adminRecord || adminRecord.status !== 'ACTIVE') {
+        swmRentalAdminCache.delete(decoded.adminId);
+        res.status(403).json({ error: 'Administrator account is deactivated or suspended.' });
+        return;
+      }
+
+      const mappedRole: 'super_admin' | 'admin' =
+        adminRecord.role === 'SUPER_ADMIN' ? 'super_admin' : 'admin';
+
+      swmRentalAdminCache.set(decoded.adminId, {
+        role: mappedRole,
+        mobile: adminRecord.mobile,
+        expiresAt: Date.now() + 60_000,
+      });
+
+      req.userId = adminRecord.id;
+      req.userEmail = adminRecord.mobile;
+      req.userRole = mappedRole;
+      next();
+      return;
+    }
+
+    req.userId = decoded.userId;
+    req.userEmail = decoded.email;
+    req.userRole = decoded.role;
+    next();
+  } catch {
     res.status(401).json({ error: 'Authentication failed' });
   }
 }
