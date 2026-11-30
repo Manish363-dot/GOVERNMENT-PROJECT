@@ -95,15 +95,19 @@ const profilePhotoFileFilter = (req: any, file: any, cb: any) => {
 const noticeAttachmentFileFilter = (_req: any, file: any, cb: any) => {
   const mime = (file.mimetype || '').toLowerCase();
   const ext = path.extname(file.originalname || '').toLowerCase();
+  // Explicitly block SVG/HTML/XML vector files to prevent Stored XSS on S3
+  if (mime === 'image/svg+xml' || /\.(svg|svgz|html?|xhtml|xml|js|mjs)$/i.test(ext)) {
+    return cb(new Error('SVG and active script/markup files are not allowed for security reasons.'));
+  }
   const isPdf = mime === 'application/pdf' || ext === '.pdf';
-  const isAnyImage =
-    mime.startsWith('image/') ||
-    /\.(jpe?g|png|webp|gif|bmp|tiff?|heic|heif|avif|svg|ico|jfif|dng|raw)$/i.test(ext);
+  const isSafeRasterImage =
+    mime.startsWith('image/') &&
+    /\.(jpe?g|png|webp|gif|bmp|tiff?|heic|heif|avif|jfif)$/i.test(ext);
 
-  if (isPdf || isAnyImage) {
+  if (isPdf || isSafeRasterImage) {
     cb(null, true);
   } else {
-    cb(new Error('Invalid file type. Only PDF or image files are allowed for notices.'));
+    cb(new Error('Invalid file type. Only PDF or standard image files (JPG, PNG, WEBP) are allowed for notices.'));
   }
 };
 
@@ -134,12 +138,31 @@ function createOptimizedS3Uploader(
     let contentType: string = file.mimetype;
     let ext: string = path.extname(file.originalname);
 
-    // Raster images are converted to WebP; SVG/ICO keep their original format.
-    const isVectorOrIcon =
+    // Block SVG uploads globally in S3 uploader to eliminate Stored XSS
+    if (
       (file.mimetype && file.mimetype.toLowerCase() === 'image/svg+xml') ||
-      /\.(svg|ico)$/i.test(file.originalname || '');
+      /\.svgz?$/i.test(file.originalname || '')
+    ) {
+      throw new Error('SVG files are not permitted for security reasons.');
+    }
+
+    // Verify authentic %PDF- magic header for PDF uploads in Rental modules
+    const isPdfUpload =
+      (file.mimetype && file.mimetype.toLowerCase() === 'application/pdf') ||
+      /\.pdf$/i.test(file.originalname || '');
+    if (isPdfUpload && targetFolder.startsWith('rental/')) {
+      const magicHeader = file.buffer.subarray(0, 5).toString('ascii');
+      if (magicHeader !== '%PDF-') {
+        throw new Error('अमान्य PDF फ़ाइल। कृपया वास्तविक PDF दस्तावेज़ ही अपलोड करें। (Invalid PDF file signature.)');
+      }
+      contentType = 'application/pdf';
+      ext = '.pdf';
+    }
+
+    const isIcon = /\.ico$/i.test(file.originalname || '');
     const isImage =
-      !isVectorOrIcon &&
+      !isIcon &&
+      !isPdfUpload &&
       ((file.mimetype && file.mimetype.startsWith('image/')) ||
         /\.(jpe?g|png|webp|gif|bmp|tiff?|heic|heif|avif|jfif)$/i.test(file.originalname) ||
         fieldName === 'profile_photo' ||

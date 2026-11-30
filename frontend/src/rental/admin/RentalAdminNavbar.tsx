@@ -1,29 +1,50 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TopBarLogos } from '@/components/TopBarLogos';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useTranslation } from 'react-i18next';
-import { Menu, LogOut, ArrowLeft, PanelLeftOpen } from 'lucide-react';
+import { Menu, LogOut, ArrowLeft, PanelLeftOpen, Calendar } from 'lucide-react';
 
 interface RentalAdminNavbarProps {
   onMobileMenuToggle?: () => void;
   showMobileToggle?: boolean;
   showPortalSwitch?: boolean;
+  showDateTime?: boolean;
   onLogout?: () => void;
   desktopSidebarClosed?: boolean;
   onDesktopSidebarExpand?: () => void;
 }
 
+const formatLiveDateTime = (d: Date): string => {
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const yyyy = d.getFullYear();
+  let hours = d.getHours();
+  const minutes = String(d.getMinutes()).padStart(2, '0');
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12 || 12;
+  const hh = String(hours).padStart(2, '0');
+  return `${dd}/${mm}/${yyyy} ${hh}:${minutes} ${ampm}`;
+};
+
 export const RentalAdminNavbar: React.FC<RentalAdminNavbarProps> = ({
   onMobileMenuToggle,
   showMobileToggle = true,
   showPortalSwitch = true,
+  showDateTime = false,
   onLogout,
   desktopSidebarClosed = false,
   onDesktopSidebarExpand,
 }) => {
   const { t, i18n } = useTranslation();
   const isHi = i18n.language === 'hi' || Boolean(i18n.language?.startsWith('hi'));
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    if (!showDateTime) return;
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, [showDateTime]);
 
   return (
     <>
@@ -63,11 +84,20 @@ export const RentalAdminNavbar: React.FC<RentalAdminNavbarProps> = ({
                   <span>{isHi ? 'मेनू खोलें' : 'Open Menu'}</span>
                 </button>
               )}
-              <span className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded bg-ukgreen-900/60 text-emerald-300 text-[10px] font-semibold tracking-wide uppercase border border-emerald-700/40 whitespace-nowrap truncate max-w-[130px] min-[380px]:max-w-none">
+              <span className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded bg-ukgreen-900/60 text-emerald-300 text-[9.5px] sm:text-[10px] font-semibold tracking-wide uppercase border border-emerald-700/40 whitespace-nowrap truncate max-w-[130px] min-[380px]:max-w-none">
                 {t('nav.govBadgeHi', 'उत्तराखण्ड शासन')}
               </span>
+              {showDateTime && (
+                <>
+                  <span className="hidden sm:inline text-slate-400">|</span>
+                  <span className="inline-flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 rounded-full bg-emerald-950/75 text-emerald-200 text-[9.5px] sm:text-[11px] font-semibold tracking-wide border border-emerald-700/50 whitespace-nowrap tabular-nums">
+                    <Calendar className="w-3 h-3 text-emerald-400 shrink-0" />
+                    <span>{formatLiveDateTime(now)}</span>
+                  </span>
+                </>
+              )}
               <span className="hidden xl:inline text-slate-300">|</span>
-              <span className="hidden sm:inline text-slate-300 font-semibold truncate">
+              <span className={`${showDateTime ? 'hidden md:inline' : 'hidden sm:inline'} text-slate-300 font-semibold truncate`}>
                 {!showPortalSwitch
                   ? isHi
                     ? 'एडमिन पैनल (Admin Panel)'

@@ -1,0 +1,22 @@
+# Prevent search engine indexing of all administrative & auth routes at HTTP edge
+/portal-select
+  X-Robots-Tag: noindex, nofollow
+/dashboard
+  X-Robots-Tag: noindex, nofollow
+/dashboard/*
+  X-Robots-Tag: noindex, nofollow
+/rental/admin
+  X-Robots-Tag: noindex, nofollow
+/rental/admin/*
+  X-Robots-Tag: noindex, nofollow
+/login
+  X-Robots-Tag: noindex, nofollow
+/rental/login
+  X-Robots-Tag: noindex, nofollow
+/rental/signin
+  X-Robots-Tag: noindex, nofollow
+/signin
+  X-Robots-Tag: noindex, nofollow
+/signup
+  X-Robots-Tag: noindex, nofollow
+

@@ -128,12 +128,25 @@ export class RentalPaymentService {
     gatewayPaymentId: string;
     gatewayOrderId?: string;
     gatewaySignature?: string;
+    authenticatedUserId?: string;
+    authenticatedAdminId?: string;
     clientIp?: string;
     userAgent?: string;
   }) {
     return withRentalDbRetry(async () => {
-      const { paymentReference, gatewayPaymentId, gatewayOrderId, gatewaySignature, clientIp, userAgent } =
-        params;
+      const {
+        paymentReference,
+        gatewayPaymentId,
+        gatewayOrderId,
+        gatewaySignature,
+        authenticatedUserId,
+        authenticatedAdminId,
+        clientIp,
+        userAgent,
+      } = params;
+
+      const gatewaySecret = process.env.PAYMENT_GATEWAY_SECRET?.trim();
+      const isProduction = process.env.NODE_ENV === 'production';
 
       return rentalPrisma.$transaction(async (tx) => {
         const payment = await tx.rentalPayment.findUnique({
@@ -143,6 +156,27 @@ export class RentalPaymentService {
 
         if (!payment) {
           throw new Error('Payment reference not found.');
+        }
+
+        // Security Guard: Never allow unauthenticated/unsigned forged callbacks to mark bills PAID
+        if (gatewaySecret) {
+          const effectiveOrderId = gatewayOrderId || payment.gateway_order_id || '';
+          if (!effectiveOrderId || !gatewaySignature) {
+            throw new Error('Missing cryptographic gateway signature.');
+          }
+          const expectedHex = crypto
+            .createHmac('sha256', gatewaySecret)
+            .update(`${effectiveOrderId}|${gatewayPaymentId}`)
+            .digest('hex');
+          const sigBuf = Buffer.from(gatewaySignature, 'hex');
+          const expBuf = Buffer.from(expectedHex, 'hex');
+          if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+            throw new Error('Invalid payment gateway signature.');
+          }
+        } else if (isProduction && !authenticatedAdminId) {
+          throw new Error('Online payment gateway verification is disabled until gateway secret is configured.');
+        } else if (!authenticatedAdminId && authenticatedUserId !== payment.user_id) {
+          throw new Error('Authentication required to verify payment.');
         }
 
         // Idempotency: If payment was already verified, return existing receipt directly

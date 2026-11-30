@@ -165,11 +165,14 @@ export class RentalUserController {
    */
   async deleteTenant(req: AuthenticatedRentalRequest, res: Response) {
     try {
-      const { id } = req.params;
-      const adminId = req.rentalAdmin?.adminId || 'admin';
-      const clientIp = req.ip || req.socket.remoteAddress;
+      if (!req.rentalAdmin) {
+        return sendError(res, 'Administrator authentication required', 401);
+      }
 
-      const result = await rentalUserService.deleteTenant(id, adminId, clientIp);
+      const { id } = req.params;
+      const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.ip || req.socket.remoteAddress;
+
+      const result = await rentalUserService.deleteTenant(id, req.rentalAdmin.adminId, clientIp);
       return sendSuccess(res, result, 'Tenant deleted successfully');
     } catch (err: any) {
       return sendError(res, err.message || 'Failed to delete tenant', 400);

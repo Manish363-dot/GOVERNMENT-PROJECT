@@ -97,7 +97,7 @@ export class RentalAuthService {
           permissions: admin.permissions,
         },
         env.JWT_SECRET,
-        { expiresIn: '7d' }
+        { algorithm: 'HS256', expiresIn: '7d' }
       );
 
       return {

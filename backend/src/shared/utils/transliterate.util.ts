@@ -12,7 +12,7 @@ export function normalizeDigitsToAscii(text: string): string {
  */
 export async function transliterateToHindi(text: string): Promise<string> {
   if (!text || typeof text !== 'string') return text || '';
-  const trimmed = normalizeDigitsToAscii(text).trim();
+  const trimmed = normalizeDigitsToAscii(text).trim().slice(0, 500);
 
   // If text already has no English alphabet letters, return with ASCII digits intact
   if (!/[a-zA-Z]/.test(trimmed)) {

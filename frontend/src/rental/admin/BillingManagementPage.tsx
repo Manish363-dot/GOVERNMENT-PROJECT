@@ -108,7 +108,11 @@ export const BillingManagementPage: React.FC = () => {
   const navigate = useNavigate();
 
   const canCollectRent = Boolean(
-    user && (user.role === 'SUPER_ADMIN' || user.role === 'SUB_ADMIN' || user.adminRole)
+    user &&
+      (user.role === 'SUPER_ADMIN' ||
+        user.adminRole === 'SUPER_ADMIN' ||
+        user.permissions?.includes('*') ||
+        user.permissions?.includes('record_payments'))
   );
 
   const initialOverview = api.peekCache<{ success: boolean; data: RentManagementOverviewResponse }>(

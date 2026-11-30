@@ -27,11 +27,22 @@ const subAdminUpdateSchema = z.object({
 });
 
 const getAdminCookieOptions = (req: AuthenticatedRentalRequest) => {
-  const host = (req.hostname || req.headers.host || '').toLowerCase();
+  const forwardedHost = (req.headers['x-forwarded-host'] as string | undefined)?.split(',')[0]?.trim() || '';
+  const originHost = (() => {
+    try {
+      return req.headers.origin ? new URL(req.headers.origin).hostname : '';
+    } catch {
+      return '';
+    }
+  })();
+  const host = (forwardedHost || originHost || req.hostname || req.headers.host || '').toLowerCase();
   const isProdDomain = host.endsWith('zilapanchayatalmora.in');
+  const forwardedProto = (req.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0]?.trim();
+  const isHttps = req.secure || forwardedProto === 'https' || isProdDomain;
+
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production' || isProdDomain,
+    secure: process.env.NODE_ENV === 'production' || isHttps,
     sameSite: 'lax' as const,
     path: '/',
     ...(isProdDomain ? { domain: '.zilapanchayatalmora.in' } : {}),

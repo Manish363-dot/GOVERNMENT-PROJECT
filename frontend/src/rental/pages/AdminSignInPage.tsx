@@ -98,7 +98,12 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
 
       const redirectTo = searchParams.get('redirect');
       const safeTarget =
-        redirectTo && (redirectTo.startsWith('/rental/admin') || redirectTo.startsWith('/dashboard'))
+        redirectTo &&
+        redirectTo.startsWith('/') &&
+        !redirectTo.startsWith('//') &&
+        (redirectTo.startsWith('/rental/admin') ||
+          redirectTo.startsWith('/dashboard') ||
+          redirectTo.startsWith('/portal-select'))
           ? redirectTo
           : '/portal-select';
 

@@ -30,8 +30,6 @@ const STORAGE_KEY = 'zp_rental_auth_user';
 
 const normalizeUserData = (userData: UserProfile): UserProfile => {
   const isSuper =
-    userData.mobile === '9412000001' ||
-    userData.identifier === '9412000001' ||
     userData.role === 'SUPER_ADMIN' ||
     userData.adminRole === 'SUPER_ADMIN';
 
@@ -86,17 +84,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
-  // 2. Validate current session with backend /rental/auth/admin/me (admin portal / active session only)
+  // 2. Validate current session with backend /rental/auth/admin/me (admin portal / active session / cached user)
   useEffect(() => {
-    const hasToken = (() => {
+    const hasLocalAuth = (() => {
       try {
-        return Boolean(localStorage.getItem('zp_rental_admin_token'));
+        return Boolean(
+          localStorage.getItem('zp_rental_admin_token') ||
+            localStorage.getItem(STORAGE_KEY)
+        );
       } catch {
         return false;
       }
     })();
 
-    if (!isAdminPortalHost() && !hasToken) {
+    if (!isAdminPortalHost() && !hasLocalAuth) {
       return;
     }
 

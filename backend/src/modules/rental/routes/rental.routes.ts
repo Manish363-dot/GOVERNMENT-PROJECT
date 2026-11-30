@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { rentalController } from '../controllers/rental.controller';
+import { rentalPublicLookupLimiter } from '../middleware/rentalRateLimit';
 
 const router = Router();
 
@@ -8,15 +9,15 @@ router.get('/', (req, res) => rentalController.getRoot(req, res));
 router.get('/health', (req, res) => rentalController.getHealth(req, res));
 router.get('/stats', (req, res) => rentalController.getPublicStats(req, res));
 
-// Tenant Dues Search / Quick Pay
-router.get('/dues/search', (req, res) => rentalController.searchDues(req, res));
+// Tenant Dues Search / Quick Pay (Rate Limited)
+router.get('/dues/search', rentalPublicLookupLimiter, (req, res) => rentalController.searchDues(req, res));
 
-// Citizen Feedback / Grievance for Rental Properties
-router.post('/feedback', (req, res) => rentalController.submitFeedback(req, res));
+// Citizen Feedback / Grievance for Rental Properties (Rate Limited)
+router.post('/feedback', rentalPublicLookupLimiter, (req, res) => rentalController.submitFeedback(req, res));
 
-// English to Hindi Transliteration Utility
-router.post('/transliterate', (req, res) => rentalController.transliterateText(req, res));
-router.get('/transliterate', (req, res) => rentalController.transliterateText(req, res));
+// English to Hindi Transliteration Utility (Rate Limited)
+router.post('/transliterate', rentalPublicLookupLimiter, (req, res) => rentalController.transliterateText(req, res));
+router.get('/transliterate', rentalPublicLookupLimiter, (req, res) => rentalController.transliterateText(req, res));
 
 // ── Rental Authentication & Role-Based Management Routes ───────────────────
 import rentalAuthRoutes from './rentalAuth.routes';

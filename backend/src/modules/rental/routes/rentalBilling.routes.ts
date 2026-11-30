@@ -1,16 +1,24 @@
 import { Router } from 'express';
 import { rentalBillingController } from '../controllers/rentalBilling.controller';
-import { rentalAdminAuth, rentalUserAuth } from '../middleware/rentalAuth.middleware';
+import {
+  rentalAdminAuth,
+  rentalUserAuth,
+  requireRentalPermission,
+} from '../middleware/rentalAuth.middleware';
+import { rentalPublicLookupLimiter } from '../middleware/rentalRateLimit';
 
 const router = Router();
 
-// ── Public: Quick Dues Search ────────────────────────────────────────────────
-router.get('/dues/search', (req, res) => rentalBillingController.searchDues(req, res));
+// ── Public: Quick Dues Search (Rate-Limited, Mobile-Only) ────────────────────
+router.get('/dues/search', rentalPublicLookupLimiter, (req, res) =>
+  rentalBillingController.searchDues(req, res)
+);
 
 // ── Admin: Bulk Generate Monthly Bills ───────────────────────────────────────
 router.post(
   '/generate',
   rentalAdminAuth,
+  requireRentalPermission('view_bills', 'record_payments'),
   (req: any, res: any) => rentalBillingController.generateMonthlyBills(req, res)
 );
 
@@ -18,6 +26,7 @@ router.post(
 router.get(
   '/rent-management',
   rentalAdminAuth,
+  requireRentalPermission('view_bills', 'record_payments'),
   (req: any, res: any) => rentalBillingController.getRentManagementOverview(req, res)
 );
 

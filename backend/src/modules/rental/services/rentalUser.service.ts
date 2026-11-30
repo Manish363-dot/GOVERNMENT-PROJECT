@@ -599,10 +599,11 @@ export class RentalUserService {
           let presignedUrl = doc.file_url;
           if (doc.s3_key) {
             try {
+              const safeFileName = (doc.file_name || 'document').replace(/["\r\n\\]/g, '_');
               const docCmd = new GetObjectCommand({
                 Bucket: bucket,
                 Key: doc.s3_key,
-                ResponseContentDisposition: `inline; filename="${doc.file_name}"`,
+                ResponseContentDisposition: `inline; filename="${safeFileName}"`,
               });
               presignedUrl = await getSignedUrl(s3, docCmd, { expiresIn: 3600 });
             } catch {
@@ -616,8 +617,10 @@ export class RentalUserService {
         })
       );
 
+      const { passwordHash: _removedPasswordHash, ...safeUser } = user;
+
       return {
-        ...user,
+        ...safeUser,
         assignments,
         rentChangeHistory,
         bills,
@@ -979,7 +982,14 @@ export class RentalUserService {
           }
         }
 
-        // Administrative Audit Trail
+        // Administrative Audit Trail (redact raw secrets / unmasked PII)
+        const {
+          password: _rawPass,
+          aadhaarNumber: _rawAadhaar,
+          panNumber: _rawPan,
+          ...redactedDto
+        } = dto;
+
         await tx.rentalAdminAuditLog.create({
           data: {
             admin_id: adminId,
@@ -991,12 +1001,18 @@ export class RentalUserService {
               mobile: existingUser.mobile,
               status: existingUser.status,
             }),
-            after_state: JSON.stringify(dto),
+            after_state: JSON.stringify({
+              ...redactedDto,
+              passwordChanged: Boolean(_rawPass && _rawPass.trim().length >= 6),
+              aadhaarUpdated: Boolean(_rawAadhaar && _rawAadhaar.trim()),
+              panUpdated: Boolean(_rawPan && _rawPan.trim()),
+            }),
             ip_address: clientIp || 'Unknown',
           },
         });
 
-        return user;
+        const { passwordHash: _stripHash, ...safeUpdatedUser } = user;
+        return safeUpdatedUser;
       });
 
       rentalCache.invalidate('tenants:', 'overview:', 'analytics:', 'properties:', 'ledger:');
@@ -1024,11 +1040,12 @@ export class RentalUserService {
       }
 
       const bucket = process.env.AWS_S3_BUCKET_NAME || 'zila-panchayat-images';
+      const safeFileName = (doc.file_name || 'document').replace(/["\r\n\\]/g, '_');
 
       const command = new GetObjectCommand({
         Bucket: bucket,
         Key: doc.s3_key,
-        ResponseContentDisposition: `inline; filename="${doc.file_name}"`,
+        ResponseContentDisposition: `inline; filename="${safeFileName}"`,
       });
 
       // Expiring URL valid for 15 minutes (900 seconds)

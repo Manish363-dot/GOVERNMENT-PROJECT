@@ -83,6 +83,8 @@ export class RentalPaymentController {
 
       const result = await rentalPaymentService.verifyOnlinePayment({
         ...parsed.data,
+        authenticatedUserId: req.rentalUser?.userId,
+        authenticatedAdminId: req.rentalAdmin?.adminId,
         clientIp,
         userAgent,
       });

@@ -1433,46 +1433,36 @@ export class RentalBillingService {
 
   /**
    * Public Dues Search for Citizens & Quick Pay Portal
-   * Searches by Shop Number, Tenant Code, or Mobile Number
+   * Strictly searches by registered 10-digit Indian Mobile Number (prevents shop-code enumeration)
    */
   async searchDues(query: string) {
     return withRentalDbRetry(async () => {
-      const clean = query.trim();
-      if (!clean) {
-        return { totalOutstanding: 0, pendingBills: [] };
+      const clean = (query || '').replace(/\D/g, '').trim();
+      if (!/^[6-9]\d{9}$/.test(clean)) {
+        return {
+          totalOutstanding: 0,
+          billCount: 0,
+          pendingBills: [],
+          allBills: [],
+          tenant: null,
+          isThisMonthComplete: true,
+          message: 'Please enter a valid 10-digit registered mobile number.',
+        };
       }
 
-      // Find tenant or property
-      const [tenants, properties] = await Promise.all([
-        rentalPrisma.rentalUser.findMany({
-          where: {
-            OR: [
-              { user_id: { equals: clean, mode: 'insensitive' } },
-              { mobile: { equals: clean } },
-            ],
+      // Find tenant strictly by exact registered mobile number
+      const tenants = await rentalPrisma.rentalUser.findMany({
+        where: {
+          mobile: { equals: clean },
+        },
+        include: {
+          assignments: {
+            where: { is_active: true },
+            include: { property: true },
           },
-          include: {
-            assignments: {
-              where: { is_active: true },
-              include: { property: true },
-            },
-          },
-        }),
-        rentalPrisma.rentalProperty.findMany({
-          where: {
-            OR: [
-              { property_number: { equals: clean, mode: 'insensitive' } },
-              { property_id: { equals: clean, mode: 'insensitive' } },
-            ],
-          },
-          include: {
-            assignments: {
-              where: { is_active: true },
-              include: { user: true },
-            },
-          },
-        }),
-      ]);
+        },
+      });
+      const properties: Array<{ id: string; property_number: string; location: string; base_monthly_rent: any; assignments: any[] }> = [];
 
       const userIds = [
         ...tenants.map((t) => t.id),

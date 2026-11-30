@@ -51,13 +51,37 @@ const SEO_MAP: Record<string, SEOConfig> = {
     titleEn: 'Solid Waste & Sanitation Management Portal | Zila Panchayat Almora',
     descHi: 'कार्यालय जिला पंचायत अल्मोड़ा, उत्तराखण्ड शासन। लाइव जीपीएस कचरा वाहन ट्रैकिंग, ऑनलाइन नागरिक सफाई शिकायत निवारण एवं स्वच्छता प्रतिज्ञा पोर्टल।',
     descEn: 'Dedicated Solid Waste Management (SWM) portal of Zila Panchayat Almora. Real-time GPS fleet tracking and citizen grievance redressal.',
-    canonicalPath: '/safai',
+    canonicalPath: '/safai-portal',
+    robots: 'index, follow',
+  },
+  '/swm': {
+    titleHi: 'ठोस अपशिष्ट एवं स्वच्छता प्रबंधन पोर्टल | जिला पंचायत अल्मोड़ा',
+    titleEn: 'Solid Waste & Sanitation Management Portal | Zila Panchayat Almora',
+    descHi: 'कार्यालय जिला पंचायत अल्मोड़ा, उत्तराखण्ड शासन। लाइव जीपीएस कचरा वाहन ट्रैकिंग, ऑनलाइन नागरिक सफाई शिकायत निवारण एवं स्वच्छता प्रतिज्ञा पोर्टल।',
+    descEn: 'Dedicated Solid Waste Management (SWM) portal of Zila Panchayat Almora. Real-time GPS fleet tracking and citizen grievance redressal.',
+    canonicalPath: '/safai-portal',
     robots: 'index, follow',
   },
   '/blocks': {
     titleHi: 'जनपद अल्मोड़ा के 11 विकासखंड एवं ग्राम पंचायतें | जिला पंचायत अल्मोड़ा',
     titleEn: '11 Development Blocks & Gram Panchayats of Almora | Zila Panchayat Almora',
     descHi: 'जिला पंचायत अल्मोड़ा के अंतर्गत कुल 11 विकासखंड (हवालबाग, ताकुला, ताड़ीखेत, द्वाराहाट, चौखुटिया, भिकियासैंण, सल्ट, स्यालदे, लमगड़ा, धौलादेवी, भैंसियाछाना) एवं 1160+ ग्राम पंचायतों का संपूर्ण विवरण।',
+    descEn: 'Comprehensive directory of 11 development blocks and 1,160+ Gram Panchayats under District Panchayat Almora, Uttarakhand.',
+    canonicalPath: '/blocks',
+    robots: 'index, follow',
+  },
+  '/almora-blocks': {
+    titleHi: 'जनपद अल्मोड़ा के 11 विकासखंड एवं ग्राम पंचायतें | जिला पंचायत अल्मोड़ा',
+    titleEn: '11 Development Blocks & Gram Panchayats of Almora | Zila Panchayat Almora',
+    descHi: 'जिला पंचायत अल्मोड़ा के अंतर्गत कुल 11 विकासखंड एवं 1160+ ग्राम पंचायतों का संपूर्ण विवरण।',
+    descEn: 'Comprehensive directory of 11 development blocks and 1,160+ Gram Panchayats under District Panchayat Almora, Uttarakhand.',
+    canonicalPath: '/blocks',
+    robots: 'index, follow',
+  },
+  '/development-blocks': {
+    titleHi: 'जनपद अल्मोड़ा के 11 विकासखंड एवं ग्राम पंचायतें | जिला पंचायत अल्मोड़ा',
+    titleEn: '11 Development Blocks & Gram Panchayats of Almora | Zila Panchayat Almora',
+    descHi: 'जिला पंचायत अल्मोड़ा के अंतर्गत कुल 11 विकासखंड एवं 1160+ ग्राम पंचायतों का संपूर्ण विवरण।',
     descEn: 'Comprehensive directory of 11 development blocks and 1,160+ Gram Panchayats under District Panchayat Almora, Uttarakhand.',
     canonicalPath: '/blocks',
     robots: 'index, follow',
@@ -78,12 +102,36 @@ const SEO_MAP: Record<string, SEOConfig> = {
     canonicalPath: '/media',
     robots: 'index, follow',
   },
+  '/media-gallery': {
+    titleHi: 'हमारा मीडिया एवं छायाचित्र गैलरी | जिला पंचायत अल्मोड़ा',
+    titleEn: 'Our Media & Press Photo Gallery | Zila Panchayat Almora',
+    descHi: 'जिला पंचायत अल्मोड़ा के विकास कार्यों, जन-जागरूकता अभियानों, स्वच्छता मिशन, प्राकृतिक धरोहर एवं प्रशासनिक गतिविधियों का सचित्र संग्रह।',
+    descEn: 'Official photo and media gallery of Zila Panchayat Almora documenting rural sanitation, development milestones, and community initiatives.',
+    canonicalPath: '/media',
+    robots: 'index, follow',
+  },
+  '/blogs': {
+    titleHi: 'हमारा मीडिया एवं छायाचित्र गैलरी | जिला पंचायत अल्मोड़ा',
+    titleEn: 'Our Media & Press Photo Gallery | Zila Panchayat Almora',
+    descHi: 'जिला पंचायत अल्मोड़ा के विकास कार्यों, जन-जागरूकता अभियानों एवं प्रशासनिक गतिविधियों का सचित्र संग्रह।',
+    descEn: 'Official photo and media gallery of Zila Panchayat Almora documenting rural sanitation and community initiatives.',
+    canonicalPath: '/media',
+    robots: 'index, follow',
+  },
   '#Notices': {
     titleHi: 'शासकीय सूचनाएं, आदेश एवं स्वच्छता अपडेट | जिला पंचायत अल्मोड़ा',
     titleEn: 'Official Notices, Orders & Sanitation Updates | Zila Panchayat Almora',
     descHi: 'जिला पंचायत अल्मोड़ा द्वारा जारी नवीनतम शासकीय आदेश, स्वच्छता निविदाएं, सार्वजनिक नोटिस एवं अपशिष्ट प्रबंधन नियम।',
     descEn: 'Latest official notices, sanitation tenders, government orders, and waste management circulars by Zila Panchayat Almora.',
-    canonicalPath: '/notices',
+    canonicalPath: '/notices-and-updates',
+    robots: 'index, follow',
+  },
+  '/notices': {
+    titleHi: 'शासकीय सूचनाएं, आदेश एवं स्वच्छता अपडेट | जिला पंचायत अल्मोड़ा',
+    titleEn: 'Official Notices, Orders & Sanitation Updates | Zila Panchayat Almora',
+    descHi: 'जिला पंचायत अल्मोड़ा द्वारा जारी नवीनतम शासकीय आदेश, स्वच्छता निविदाएं, सार्वजनिक नोटिस एवं अपशिष्ट प्रबंधन नियम।',
+    descEn: 'Latest official notices, sanitation tenders, government orders, and waste management circulars by Zila Panchayat Almora.',
+    canonicalPath: '/notices-and-updates',
     robots: 'index, follow',
   },
   '/notices-and-updates': {
@@ -91,7 +139,7 @@ const SEO_MAP: Record<string, SEOConfig> = {
     titleEn: 'Official Notices, Orders & Sanitation Updates | Zila Panchayat Almora',
     descHi: 'जिला पंचायत अल्मोड़ा द्वारा जारी नवीनतम शासकीय आदेश, स्वच्छता निविदाएं, सार्वजनिक नोटिस एवं अपशिष्ट प्रबंधन नियम।',
     descEn: 'Latest official notices, sanitation tenders, government orders, and waste management circulars by Zila Panchayat Almora.',
-    canonicalPath: '/notices',
+    canonicalPath: '/notices-and-updates',
     robots: 'index, follow',
   },
   '/pledge': {
@@ -327,6 +375,64 @@ const SEO_MAP: Record<string, SEOConfig> = {
     robots: 'index, follow',
   },
 
+  // ── Commercial Asset & Rental Citizen Portal Pages ──
+  '/rental': {
+    titleHi: 'वाणिज्यिक परिसंपत्ति एवं किराया प्रबंधन प्रकोष्ठ | जिला पंचायत अल्मोड़ा',
+    titleEn: 'Commercial Asset & Rental Management Portal | Zila Panchayat Almora',
+    descHi: 'जिला पंचायत अल्मोड़ा की दुकानों व वाणिज्यिक परिसंपत्तियों का आधिकारिक पोर्टल — उपलब्ध दुकानें देखें, किराया स्थिति जांचें एवं सार्वजनिक सूचनाएं पढ़ें।',
+    descEn: 'Official Commercial Asset & Shop Rental Portal of Zila Panchayat Almora. View available shops, check rent dues status, and read official notices.',
+    canonicalPath: '/rental',
+    robots: 'index, follow',
+  },
+  '/rental-portal': {
+    titleHi: 'वाणिज्यिक परिसंपत्ति एवं किराया प्रबंधन प्रकोष्ठ | जिला पंचायत अल्मोड़ा',
+    titleEn: 'Commercial Asset & Rental Management Portal | Zila Panchayat Almora',
+    descHi: 'जिला पंचायत अल्मोड़ा की दुकानों व वाणिज्यिक परिसंपत्तियों का आधिकारिक पोर्टल — उपलब्ध दुकानें देखें एवं किराया स्थिति जांचें।',
+    descEn: 'Official Commercial Asset & Shop Rental Portal of Zila Panchayat Almora.',
+    canonicalPath: '/rental',
+    robots: 'index, follow',
+  },
+  '/rental-system': {
+    titleHi: 'वाणिज्यिक परिसंपत्ति एवं किराया प्रबंधन प्रकोष्ठ | जिला पंचायत अल्मोड़ा',
+    titleEn: 'Commercial Asset & Rental Management Portal | Zila Panchayat Almora',
+    descHi: 'जिला पंचायत अल्मोड़ा की दुकानों व वाणिज्यिक परिसंपत्तियों का आधिकारिक पोर्टल — उपलब्ध दुकानें देखें एवं किराया स्थिति जांचें।',
+    descEn: 'Official Commercial Asset & Shop Rental Portal of Zila Panchayat Almora.',
+    canonicalPath: '/rental',
+    robots: 'index, follow',
+  },
+  '/rental/available-shops': {
+    titleHi: 'उपलब्ध दुकानें एवं वाणिज्यिक संपत्तियां | जिला पंचायत अल्मोड़ा',
+    titleEn: 'Available Shops & Commercial Properties | Zila Panchayat Almora',
+    descHi: 'जिला पंचायत अल्मोड़ा के अंतर्गत आवंटन हेतु उपलब्ध दुकानों, वाणिज्यिक परिसरों एवं मासिक किराए का विवरण देखें।',
+    descEn: 'Browse vacant shops and commercial properties available for allotment under Zila Panchayat Almora.',
+    canonicalPath: '/rental/available-shops',
+    robots: 'index, follow',
+  },
+  '/rental/check-status': {
+    titleHi: 'किराया बकाया एवं भुगतान स्थिति जांचें | जिला पंचायत अल्मोड़ा',
+    titleEn: 'Check Shop Rent Dues & Payment Status | Zila Panchayat Almora',
+    descHi: 'पंजीकृत मोबाइल नंबर द्वारा अपनी दुकान का मासिक किराया बिल, बकाया राशि एवं भुगतान रसीद ऑनलाइन जांचें।',
+    descEn: 'Check your monthly shop rent bills, pending dues, and official payment receipts online using your registered mobile number.',
+    canonicalPath: '/rental/check-status',
+    robots: 'index, follow',
+  },
+  '/rental/check-rent': {
+    titleHi: 'किराया बकाया एवं भुगतान स्थिति जांचें | जिला पंचायत अल्मोड़ा',
+    titleEn: 'Check Shop Rent Dues & Payment Status | Zila Panchayat Almora',
+    descHi: 'पंजीकृत मोबाइल नंबर द्वारा अपनी दुकान का मासिक किराया बिल एवं बकाया राशि ऑनलाइन जांचें।',
+    descEn: 'Check your monthly shop rent bills and pending dues online under Zila Panchayat Almora.',
+    canonicalPath: '/rental/check-status',
+    robots: 'index, follow',
+  },
+  '/rental/dues': {
+    titleHi: 'किराया बकाया एवं भुगतान स्थिति जांचें | जिला पंचायत अल्मोड़ा',
+    titleEn: 'Check Shop Rent Dues & Payment Status | Zila Panchayat Almora',
+    descHi: 'पंजीकृत मोबाइल नंबर द्वारा अपनी दुकान का मासिक किराया बिल एवं बकाया राशि ऑनलाइन जांचें।',
+    descEn: 'Check your monthly shop rent bills and pending dues online under Zila Panchayat Almora.',
+    canonicalPath: '/rental/check-status',
+    robots: 'index, follow',
+  },
+
   // ── Authentication Pages (Noindex) ──
   '/signin': {
     titleHi: 'विभागीय लॉगिन | जिला पंचायत अल्मोड़ा',
@@ -452,8 +558,15 @@ export function RouteSEO() {
   const isHi = i18n.language === 'hi';
 
   useEffect(() => {
-    // Check if the current route is recognized in our SEO map
-    if (isAdminPortalHost()) {
+    // Check if the current route is an admin workspace or running on the admin subdomain
+    if (
+      isAdminPortalHost() ||
+      pathname.startsWith('/rental/admin') ||
+      pathname.startsWith('/portal-select') ||
+      pathname === '/login' ||
+      pathname === '/rental/login' ||
+      pathname === '/rental/signin'
+    ) {
       document.title = isHi
         ? 'एकीकृत प्रशासनिक नियंत्रण कक्ष | जिला पंचायत अल्मोड़ा'
         : 'Unified Admin Control Center | Zila Panchayat Almora';

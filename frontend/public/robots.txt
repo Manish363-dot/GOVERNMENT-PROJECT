@@ -1,21 +1,35 @@
+# Official Robots Exclusion Policy — Zila Panchayat Almora
+# Public Citizen Portal: https://zilapanchayatalmora.in
+
 User-agent: *
 Allow: /
+Allow: /rental
+Allow: /rental/available-shops
+Allow: /rental/check-status
 
-# Explicitly ensure Googlebot-Image can fetch all favicons
+# Disallow private administrative portals, auth gates & internal endpoints
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /portal-select
+Disallow: /rental/admin
+Disallow: /login
+Disallow: /rental/login
+Disallow: /rental/signin
+Disallow: /signin
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /api/
+Disallow: /500
+Disallow: /error
+Disallow: /maintenance
+Disallow: /under-maintenance
+
+# Explicitly ensure Googlebot-Image can fetch all favicons & public media assets
 User-agent: Googlebot-Image
 Allow: /favicon.ico
 Allow: /favicon*.png
 Allow: /apple-touch-icon.png
 Allow: /assets/
-
-# Disallow private admin/auth areas
-User-agent: *
-Disallow: /admin
-Disallow: /rental/admin
-Disallow: /api/
-Disallow: /signin
-Disallow: /signup
-Disallow: /forgot-password
 
 # Sitemap
 Sitemap: https://zilapanchayatalmora.in/sitemap.xml

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { rentalUserController } from '../controllers/rentalUser.controller';
-import { rentalAdminAuth, rentalUserAuth } from '../middleware/rentalAuth.middleware';
+import { rentalAdminAuth, rentalUserAuth, requireRentalPermission } from '../middleware/rentalAuth.middleware';
 import { uploadRentalRegistrationDocs } from '../../../shared/middleware/upload';
 
 const router = Router();
@@ -19,6 +19,7 @@ const registrationUpload = uploadRentalRegistrationDocs.fields([
 router.post(
   '/admin/register',
   rentalAdminAuth,
+  requireRentalPermission('manage_tenants'),
   ...registrationUpload,
   (req: any, res: any) => rentalUserController.registerTenant(req, res)
 );
@@ -41,6 +42,7 @@ router.get(
 router.put(
   '/admin/:id',
   rentalAdminAuth,
+  requireRentalPermission('manage_tenants'),
   ...registrationUpload,
   (req: any, res: any) => rentalUserController.updateTenantProfile(req, res)
 );
@@ -49,6 +51,7 @@ router.put(
 router.delete(
   '/admin/:id',
   rentalAdminAuth,
+  requireRentalPermission('manage_tenants'),
   (req, res) => rentalUserController.deleteTenant(req, res)
 );
 

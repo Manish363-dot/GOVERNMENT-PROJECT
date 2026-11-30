@@ -29,10 +29,16 @@ const app = express();
 
 const isProduction = env.NODE_ENV === 'production';
 
-// Trust proxy only in production (behind a reverse proxy / load balancer)
-if (isProduction) {
-  app.set('trust proxy', 1);
-}
+// Trust reverse proxies (Cloudflare + Nginx/ALB) so req.ip & secure cookies work accurately
+app.set('trust proxy', isProduction ? 2 : 1);
+
+const getRealClientIp = (req: express.Request): string => {
+  const cfIp = req.headers['cf-connecting-ip'];
+  if (typeof cfIp === 'string' && cfIp.trim()) return cfIp.trim();
+  const xff = req.headers['x-forwarded-for'];
+  if (typeof xff === 'string' && xff.trim()) return xff.split(',')[0].trim();
+  return req.ip || req.socket.remoteAddress || 'unknown';
+};
 
 // Security Headers
 app.disable('x-powered-by'); // Explicitly remove Express technology header
@@ -102,6 +108,7 @@ app.use(cookieParser());
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 1000,
+  keyGenerator: getRealClientIp,
   message: { error: 'Too many requests, please try again later.' },
   skip: (req) => req.method === 'DELETE',
 });
@@ -110,6 +117,7 @@ const globalLimiter = rateLimit({
 const complaintLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 100,
+  keyGenerator: getRealClientIp,
   message: { error: 'Too many complaints submitted. Please try again later.' },
 });
 
@@ -117,6 +125,7 @@ const complaintLimiter = rateLimit({
 const uploadLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 200,
+  keyGenerator: getRealClientIp,
   message: { error: 'Too many files uploaded. Please try again later.' },
   skip: (req) => req.method === 'DELETE',
 });
@@ -168,7 +177,7 @@ app.use('/api/swm', swmRoutes);
 
 // 2. Commercial Asset & Rental Management
 app.use('/api/rental', rentalRoutes);
-app.use('/rental', rentalRoutes); // Direct alias
+app.use('/rental', globalLimiter, csrfProtection, rentalRoutes); // Direct alias (rate-limited + CSRF-protected)
 
 // 3. Government e-Challan & Payments Management
 app.use('/api/payments', paymentRoutes);

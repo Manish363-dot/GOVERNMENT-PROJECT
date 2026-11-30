@@ -1,14 +1,24 @@
+import { Request } from 'express';
 import rateLimit from 'express-rate-limit';
+
+const isDev = process.env.NODE_ENV === 'development';
+
+export const resolveRentalClientIp = (req: Request): string => {
+  const cfIp = req.headers['cf-connecting-ip'];
+  if (typeof cfIp === 'string' && cfIp.trim()) return cfIp.trim();
+  const xff = req.headers['x-forwarded-for'];
+  if (typeof xff === 'string' && xff.trim()) return xff.split(',')[0].trim();
+  return req.ip || req.socket.remoteAddress || 'unknown';
+};
 
 /**
  * Strict Rate Limiter for Rental Admin Login (Super Admin & Sub Admin)
- * Limits to 5 attempts per 15 minutes per IP to block brute-force attacks.
+ * Limits attempts per 15 minutes per real client IP to block brute-force attacks.
  */
-const isDev = process.env.NODE_ENV === 'development';
-
 export const rentalAdminLoginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: isDev ? 100 : 10,
+  keyGenerator: resolveRentalClientIp,
   standardHeaders: true,
   legacyHeaders: false,
   skipSuccessfulRequests: true,
@@ -26,6 +36,7 @@ export const rentalAdminLoginLimiter = rateLimit({
 export const rentalUserLoginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: isDev ? 100 : 10,
+  keyGenerator: resolveRentalClientIp,
   standardHeaders: true,
   legacyHeaders: false,
   skipSuccessfulRequests: true,
@@ -43,10 +54,27 @@ export const rentalUserLoginLimiter = rateLimit({
 export const rentalPasswordResetLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 3,
+  keyGenerator: resolveRentalClientIp,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
     success: false,
     error: 'Too many password reset requests. Please wait 15 minutes before submitting another request.',
+  },
+});
+
+/**
+ * Rate Limiter for Public Dues Lookup, Feedback & Transliteration
+ * Prevents automated scraping / enumeration of tenant mobile numbers.
+ */
+export const rentalPublicLookupLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: isDev ? 300 : 30,
+  keyGenerator: resolveRentalClientIp,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: 'बहुत अधिक अनुरोध किए गए हैं। कृपया कुछ मिनट बाद पुनः प्रयास करें। (Too many lookup requests. Please try again shortly.)',
   },
 });

@@ -56,15 +56,13 @@ export class RentalService {
    * Search tenant dues by shop number or tenant name
    */
   async searchDues(query?: string): Promise<TenantDueRecord[]> {
-    if (!query) return sampleTenantData;
+    if (!query || !query.trim()) return [];
     const q = query.trim().toLowerCase();
-    const matched = sampleTenantData.filter(
+    return sampleTenantData.filter(
       (item) =>
-        item.shopNo.toLowerCase().includes(q) ||
-        item.tenantName.toLowerCase().includes(q) ||
-        item.market.toLowerCase().includes(q)
+        item.shopNo.toLowerCase() === q ||
+        item.tenantName.toLowerCase().includes(q)
     );
-    return matched.length > 0 ? matched : sampleTenantData;
   }
 
   /**

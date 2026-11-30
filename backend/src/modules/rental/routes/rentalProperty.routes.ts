@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { rentalPropertyController } from '../controllers/rentalProperty.controller';
-import { rentalAdminAuth } from '../middleware/rentalAuth.middleware';
+import { rentalAdminAuth, requireRentalPermission } from '../middleware/rentalAuth.middleware';
 import { uploadRentalShopPhotos } from '../../../shared/middleware/upload';
 
 const router = Router();
@@ -19,6 +19,7 @@ router.get(
 router.post(
   '/',
   rentalAdminAuth,
+  requireRentalPermission('manage_tenants'),
   ...shopPhotosUpload,
   (req: any, res: any) => rentalPropertyController.createProperty(req, res)
 );
@@ -27,19 +28,22 @@ router.post(
 router.put(
   '/:id/photos',
   rentalAdminAuth,
+  requireRentalPermission('manage_tenants'),
   ...shopPhotosUpload,
   (req: any, res: any) => rentalPropertyController.updatePropertyPhotos(req, res)
 );
 
-// ── Admin/Public: List All Properties with Filters ───────────────────────────
+// ── Admin: List All Properties with Filters (Authenticated Only — protects tenant PII) ─
 router.get(
   '/',
+  rentalAdminAuth,
   (req: any, res: any) => rentalPropertyController.listProperties(req, res)
 );
 
-// ── Admin/Tenant: Single Property Details ───────────────────────────────────
+// ── Admin: Single Property Details (Authenticated Only — protects tenant PII) ─
 router.get(
   '/:id',
+  rentalAdminAuth,
   (req: any, res: any) => rentalPropertyController.getPropertyDetails(req, res)
 );
 
@@ -47,6 +51,7 @@ router.get(
 router.post(
   '/:id/assign',
   rentalAdminAuth,
+  requireRentalPermission('manage_tenants'),
   (req: any, res: any) => rentalPropertyController.assignProperty(req, res)
 );
 
@@ -54,6 +59,7 @@ router.post(
 router.post(
   '/:id/unassign',
   rentalAdminAuth,
+  requireRentalPermission('manage_tenants'),
   (req: any, res: any) => rentalPropertyController.unassignProperty(req, res)
 );
 
@@ -61,6 +67,7 @@ router.post(
 router.post(
   '/:id/rent-change',
   rentalAdminAuth,
+  requireRentalPermission('manage_tenants'),
   (req: any, res: any) => rentalPropertyController.changeRent(req, res)
 );
 
@@ -75,6 +82,7 @@ router.get(
 router.delete(
   '/:id',
   rentalAdminAuth,
+  requireRentalPermission('manage_tenants'),
   (req: any, res: any) => rentalPropertyController.deleteProperty(req, res)
 );
 

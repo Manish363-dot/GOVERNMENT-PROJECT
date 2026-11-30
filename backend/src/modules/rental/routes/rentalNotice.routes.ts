@@ -1,6 +1,10 @@
 import { Router } from 'express';
 import { rentalNoticeController } from '../controllers/rentalNotice.controller';
-import { rentalAdminAuth, rentalUserAuth } from '../middleware/rentalAuth.middleware';
+import {
+  rentalAdminAuth,
+  rentalUserAuth,
+  requireRentalPermission,
+} from '../middleware/rentalAuth.middleware';
 import { uploadRentalNoticeAttachment } from '../../../shared/middleware/upload';
 
 const router = Router();
@@ -42,6 +46,7 @@ router.get(
 router.post(
   '/',
   rentalAdminAuth,
+  requireRentalPermission('manage_tenants', 'view_bills'),
   ...uploadRentalNoticeAttachment.single('attachment'),
   (req: any, res: any) => rentalNoticeController.createNotice(req, res)
 );
@@ -50,6 +55,7 @@ router.post(
 router.post(
   '/:id/send-whatsapp',
   rentalAdminAuth,
+  requireRentalPermission('manage_tenants', 'view_bills'),
   (req: any, res: any) => rentalNoticeController.sendWhatsAppNotice(req, res)
 );
 
@@ -57,6 +63,7 @@ router.post(
 router.delete(
   '/:id',
   rentalAdminAuth,
+  requireRentalPermission('manage_tenants', 'view_bills'),
   (req: any, res: any) => rentalNoticeController.deleteNotice(req, res)
 );
 

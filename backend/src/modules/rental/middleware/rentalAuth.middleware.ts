@@ -45,17 +45,27 @@ export async function rentalAdminAuth(
 ): Promise<void> {
   try {
     const authHeader = req.headers.authorization;
-    const token = req.cookies?.rental_admin_token || (authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : null);
+    const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1]?.trim() : null;
+    const cookieToken = req.cookies?.rental_admin_token || null;
 
-    if (!token) {
+    if (!bearerToken && !cookieToken) {
       res.status(401).json({ success: false, error: 'Rental admin authentication token required.' });
       return;
     }
 
-    let decoded: any;
-    try {
-      decoded = jwt.verify(token, env.JWT_SECRET);
-    } catch (jwtErr) {
+    let decoded: any = null;
+    // Prefer Authorization Bearer token first so a stale host-only cookie never blocks a fresh session
+    const candidates = [bearerToken, cookieToken].filter(Boolean) as string[];
+    for (const candidate of candidates) {
+      try {
+        decoded = jwt.verify(candidate, env.JWT_SECRET, { algorithms: ['HS256'] });
+        if (decoded) break;
+      } catch {
+        // Try fallback candidate if available
+      }
+    }
+
+    if (!decoded) {
       res.status(401).json({ success: false, error: 'Invalid or expired administrator session.' });
       return;
     }
@@ -127,6 +137,43 @@ export function requireRentalSuperAdmin(
 }
 
 /**
+ * Middleware Factory: Enforce Granular Sub-Admin Permissions
+ * Super Admin (or wildcard '*') always passes; Sub-Admins must hold at least one required permission.
+ */
+export function requireRentalPermission(...requiredPermissions: string[]) {
+  return (req: AuthenticatedRentalRequest, res: Response, next: NextFunction): void => {
+    if (!req.rentalAdmin) {
+      res.status(401).json({
+        success: false,
+        error: 'Rental admin authentication required.',
+      });
+      return;
+    }
+
+    if (
+      req.rentalAdmin.role === 'SUPER_ADMIN' ||
+      req.rentalAdmin.permissions?.includes('*')
+    ) {
+      next();
+      return;
+    }
+
+    const granted = Array.isArray(req.rentalAdmin.permissions) ? req.rentalAdmin.permissions : [];
+    const hasAccess = requiredPermissions.some((perm) => granted.includes(perm));
+
+    if (!hasAccess) {
+      res.status(403).json({
+        success: false,
+        error: 'इस कार्य हेतु आपके उप-प्रशासक खाते को अनुमति प्रदान नहीं की गई है। (Insufficient Sub-Admin permissions for this operation.)',
+      });
+      return;
+    }
+
+    next();
+  };
+}
+
+/**
  * Middleware: Authenticate Registered Rental Tenant / User
  * Verifies JWT token and checks active account status in Database A.
  */
@@ -137,17 +184,26 @@ export async function rentalUserAuth(
 ): Promise<void> {
   try {
     const authHeader = req.headers.authorization;
-    const token = req.cookies?.rental_user_token || (authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : null);
+    const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1]?.trim() : null;
+    const cookieToken = req.cookies?.rental_user_token || null;
 
-    if (!token) {
+    if (!bearerToken && !cookieToken) {
       res.status(401).json({ success: false, error: 'Tenant authentication token required.' });
       return;
     }
 
-    let decoded: any;
-    try {
-      decoded = jwt.verify(token, env.JWT_SECRET);
-    } catch (jwtErr) {
+    let decoded: any = null;
+    const candidates = [bearerToken, cookieToken].filter(Boolean) as string[];
+    for (const candidate of candidates) {
+      try {
+        decoded = jwt.verify(candidate, env.JWT_SECRET, { algorithms: ['HS256'] });
+        if (decoded) break;
+      } catch {
+        // Try fallback candidate
+      }
+    }
+
+    if (!decoded) {
       res.status(401).json({ success: false, error: 'Invalid or expired session. Please sign in again.' });
       return;
     }
