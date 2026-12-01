@@ -27,11 +27,18 @@ jobs:
         env:
           BACKUP_TOKEN: ${{ secrets.BACKUP_GITHUB_TOKEN }}
         run: |
-          if [ -z "$BACKUP_TOKEN" ]; then
-            echo "::error::BACKUP_GITHUB_TOKEN secret is not set in repository settings."
+          CLEAN_TOKEN="$(printf '%s' "$BACKUP_TOKEN" | tr -d '[:space:]')"
+          if [ -z "$CLEAN_TOKEN" ]; then
+            echo "::error::BACKUP_GITHUB_TOKEN secret is empty or not set in repository settings."
             exit 1
           fi
+
+          # Fetch all branches and tags from Manish's origin first
           git checkout --detach
           git fetch origin "+refs/heads/*:refs/heads/*" "+refs/tags/*:refs/tags/*" --prune
-          git push --force "https://x-access-token:${BACKUP_TOKEN}@github.com/Deepakbisht010/GOVERNMENT-PROJECT-BACKUP.git" "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*" --prune
 
+          # Remove actions/checkout's default extraheader so Git uses BACKUP_GITHUB_TOKEN instead of GITHUB_TOKEN
+          git config --local --unset-all http.https://github.com/.extraheader || true
+
+          # Mirror all branches and tags to Deepakbisht010/GOVERNMENT-PROJECT-BACKUP
+          git push --force "https://Deepakbisht010:${CLEAN_TOKEN}@github.com/Deepakbisht010/GOVERNMENT-PROJECT-BACKUP.git" "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*" --prune
