@@ -26,6 +26,7 @@ import {
   RefreshCw,
   Trash2,
   AlertCircle,
+  Check,
   CheckCircle2,
   Calendar,
   MessageCircle,
@@ -240,7 +241,12 @@ export const AdminNoticesPage: React.FC = () => {
   const [translatingSearch, setTranslatingSearch] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [successMsg, setSuccessMsg] = useState('');
+  const [toastNotice, setToastNotice] = useState<{
+    id: number;
+    messageHi: string;
+    messageEn: string;
+    closing: boolean;
+  } | null>(null);
   const [waStatus, setWaStatus] = useState<WhatsAppApiStatus | null>(null);
   const [sendingWaId, setSendingWaId] = useState<string | null>(null);
   const [whatsappBanner, setWhatsappBanner] = useState<{
@@ -251,6 +257,37 @@ export const AdminNoticesPage: React.FC = () => {
     messageId?: string;
     error?: string;
   } | null>(null);
+
+  const showSuccessToast = (messageHi: string, messageEn: string) => {
+    setToastNotice({
+      id: Date.now(),
+      messageHi,
+      messageEn,
+      closing: false,
+    });
+  };
+
+  const dismissSuccessToast = () => {
+    setToastNotice((prev) => (prev ? { ...prev, closing: true } : null));
+    setTimeout(() => {
+      setToastNotice((prev) => (prev?.closing ? null : prev));
+    }, 320);
+  };
+
+  useEffect(() => {
+    if (!toastNotice?.id) return;
+    const currentId = toastNotice.id;
+    const closeAnimTimer = setTimeout(() => {
+      setToastNotice((prev) => (prev && prev.id === currentId ? { ...prev, closing: true } : prev));
+    }, 4650);
+    const removeTimer = setTimeout(() => {
+      setToastNotice((prev) => (prev && prev.id === currentId ? null : prev));
+    }, 5000);
+    return () => {
+      clearTimeout(closeAnimTimer);
+      clearTimeout(removeTimer);
+    };
+  }, [toastNotice?.id]);
 
   // Tenants list
   const [tenants, setTenants] = useState<TenantListItem[]>([]);
@@ -302,7 +339,7 @@ export const AdminNoticesPage: React.FC = () => {
       .then((res) => {
         if (res?.data) setWaStatus(res.data);
       })
-      .catch(() => {});
+      .catch(() => { });
   };
 
   const fetchNotices = async (force = false, searchOverride?: string) => {
@@ -395,17 +432,17 @@ export const AdminNoticesPage: React.FC = () => {
   const normalizedTenantQuery = toAsciiDigits(tenantSearch).trim().toLowerCase();
   const filteredTenants = normalizedTenantQuery
     ? tenants.filter((t) => {
-        const name = (t.fullName || '').toLowerCase();
-        const mobile = (t.mobile || '').toLowerCase();
-        const shop = (t.assignedProperty?.propertyNumber || '').toLowerCase();
-        const code = (t.userCode || '').toLowerCase();
-        return (
-          name.includes(normalizedTenantQuery) ||
-          mobile.includes(normalizedTenantQuery) ||
-          shop.includes(normalizedTenantQuery) ||
-          code.includes(normalizedTenantQuery)
-        );
-      })
+      const name = (t.fullName || '').toLowerCase();
+      const mobile = (t.mobile || '').toLowerCase();
+      const shop = (t.assignedProperty?.propertyNumber || '').toLowerCase();
+      const code = (t.userCode || '').toLowerCase();
+      return (
+        name.includes(normalizedTenantQuery) ||
+        mobile.includes(normalizedTenantQuery) ||
+        shop.includes(normalizedTenantQuery) ||
+        code.includes(normalizedTenantQuery)
+      );
+    })
     : tenants;
 
   const selectedTenantBasic = tenants.find((t) => t.id === indTenantId);
@@ -445,26 +482,30 @@ export const AdminNoticesPage: React.FC = () => {
       if (created?.whatsapp) {
         const wa = created.whatsapp;
         const recipientName = created.recipient?.fullName || indTenantCard?.fullName || '';
-        setWhatsappBanner({
-          url: wa.whatsappUrl,
-          mobile: wa.mobile,
-          tenantName: recipientName,
-          sentViaApi: Boolean(wa.sent),
-          messageId: wa.messageId,
-          error: wa.error,
-        });
-        setSuccessMsg(
-          wa.sent
-            ? isHi
-              ? `व्यक्तिगत मांग सूचना जारी की गई और Meta WhatsApp API से ${recipientName} (+91 ${wa.mobile}) को भेजी गई।`
-              : `Individual notice issued & sent via Meta WhatsApp API to ${recipientName} (+91 ${wa.mobile}).`
-            : isHi
-              ? `सूचना सुरक्षित हो गई है, लेकिन Meta WhatsApp API डिलीवरी नहीं हो सकी: ${wa.error || 'अज्ञात त्रुटि'}`
-              : `Notice saved, but Meta WhatsApp API delivery failed: ${wa.error || 'Unknown error'}`
-        );
+        if (wa.sent) {
+          showSuccessToast(
+            'सूचना सफलतापूर्वक भेज दी गई है।',
+            'Notice has been sent successfully.'
+          );
+        } else {
+          setWhatsappBanner({
+            url: wa.whatsappUrl,
+            mobile: wa.mobile,
+            tenantName: recipientName,
+            sentViaApi: false,
+            messageId: wa.messageId,
+            error: wa.error,
+          });
+          setError(
+            isHi
+              ? `सूचना सुरक्षित हो गई है, लेकिन WhatsApp डिलीवरी नहीं हो सकी: ${wa.error || 'अज्ञात त्रुटि'}`
+              : `Notice saved, but WhatsApp delivery failed: ${wa.error || 'Unknown error'}`
+          );
+        }
       } else {
-        setSuccessMsg(
-          isHi ? 'व्यक्तिगत सूचना सफलतापूर्वक जारी की गई।' : 'Individual notice published successfully.'
+        showSuccessToast(
+          'सूचना सफलतापूर्वक जारी कर दी गई है।',
+          'Notice has been created successfully.'
         );
       }
 
@@ -503,10 +544,9 @@ export const AdminNoticesPage: React.FC = () => {
         issueDate: pubDate,
         attachmentFile: pubAttachmentFile,
       });
-      setSuccessMsg(
-        isHi
-          ? 'सार्वजनिक सूचना पोर्टल होम पेज पर प्रकाशित कर दी गई है।'
-          : 'Public notice published and live on the Rental Portal home page.'
+      showSuccessToast(
+        'सूचना सफलतापूर्वक प्रकाशित कर दी गई है।',
+        'Notice has been published successfully.'
       );
       setPubModalOpen(false);
       setPubAttachmentFile(null);
@@ -718,7 +758,10 @@ export const AdminNoticesPage: React.FC = () => {
     setDeleteModal((prev) => ({ ...prev, loading: true }));
     try {
       await rentalNoticeApi.deleteNotice(deleteModal.noticeId);
-      setSuccessMsg(isHi ? 'सूचना हटा दी गई।' : 'Notice deleted successfully.');
+      showSuccessToast(
+        'सूचना सफलतापूर्वक हटा दी गई है।',
+        'Notice has been deleted successfully.'
+      );
       setDeleteModal({ isOpen: false, noticeId: null, title: '', loading: false });
       fetchNotices(true);
     } catch (err: any) {
@@ -730,28 +773,26 @@ export const AdminNoticesPage: React.FC = () => {
   const handleSendViaMetaApi = async (notice: NoticeItem) => {
     setSendingWaId(notice.id);
     setError('');
-    setSuccessMsg('');
     setWhatsappBanner(null);
     try {
       const res = await rentalNoticeApi.sendWhatsAppNotice(notice.id);
       const wa = res.data;
       refreshWaStatus();
       const recipientName = notice.recipient?.fullName || '';
-      setWhatsappBanner({
-        url: wa.whatsappUrl,
-        mobile: wa.mobile,
-        tenantName: recipientName,
-        sentViaApi: Boolean(wa.sent),
-        messageId: wa.messageId,
-        error: wa.error,
-      });
       if (wa.sent) {
-        setSuccessMsg(
-          isHi
-            ? `${notice.noticeNumber} को WhatsApp से ${recipientName} (+91 ${wa.mobile}) पर भेज दिया गया।`
-            : `${notice.noticeNumber} sent via WhatsApp API to ${recipientName} (+91 ${wa.mobile}).`
+        showSuccessToast(
+          'सूचना सफलतापूर्वक भेज दी गई है।',
+          'Notice has been sent successfully.'
         );
       } else {
+        setWhatsappBanner({
+          url: wa.whatsappUrl,
+          mobile: wa.mobile,
+          tenantName: recipientName,
+          sentViaApi: false,
+          messageId: wa.messageId,
+          error: wa.error,
+        });
         setError(
           isHi
             ? `WhatsApp API त्रुटि (${notice.noticeNumber}): ${wa.error || 'संदेश नहीं भेजा जा सका'}`
@@ -803,8 +844,34 @@ export const AdminNoticesPage: React.FC = () => {
       title={isHi ? 'सूचना एवं मांग पत्र प्रबंधन' : 'Notices & Demand Letters'}
       breadcrumbs={[{ label: isHi ? 'सूचना एवं मांग पत्र' : 'Notices' }]}
     >
-      {/* Print media rules for Form 20 Sheet */}
+      {/* Print media rules for Form 20 Sheet + Top-Right Toast Animations */}
       <style>{`
+        @keyframes zpaToastEnter {
+          0% {
+            opacity: 0;
+            transform: translate3d(28px, -6px, 0) scale(0.96);
+          }
+          100% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+          }
+        }
+        @keyframes zpaToastExit {
+          0% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+          }
+          100% {
+            opacity: 0;
+            transform: translate3d(32px, -4px, 0) scale(0.96);
+          }
+        }
+        .zpa-toast-enter {
+          animation: zpaToastEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .zpa-toast-exit {
+          animation: zpaToastExit 0.32s cubic-bezier(0.4, 0, 1, 1) forwards;
+        }
         @media print {
           body * {
             visibility: hidden !important;
@@ -830,6 +897,38 @@ export const AdminNoticesPage: React.FC = () => {
         }
       `}</style>
 
+      {/* Official Top-Right Success Toast Popup (Auto-closes in 5s with smooth exit animation) */}
+      {toastNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`no-print fixed top-20 right-4 sm:top-28 sm:right-6 z-[120] w-[calc(100vw-2rem)] max-w-[370px] rounded-xl bg-[#eafaf0] border border-[#9be3b5] border-l-[5px] border-l-[#12a150] shadow-[0_12px_28px_-6px_rgba(16,185,129,0.24),0_4px_12px_-2px_rgba(15,23,42,0.08)] px-4 py-3.5 flex items-center gap-3.5 ${toastNotice.closing ? 'zpa-toast-exit pointer-events-none' : 'zpa-toast-enter'
+            }`}
+        >
+          <div className="w-9 h-9 rounded-full bg-[#12a150] text-white flex items-center justify-center shrink-0 shadow-xs">
+            <Check className="w-5 h-5 stroke-[2.8]" />
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <p className="text-sm sm:text-[15px] font-extrabold text-[#0c6b34] leading-tight">
+              {isHi ? 'सफल!' : 'Success!'}
+            </p>
+            <p className="text-xs sm:text-[13px] font-medium text-[#15733f] mt-0.5 leading-snug">
+              {isHi ? toastNotice.messageHi : toastNotice.messageEn}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={dismissSuccessToast}
+            aria-label="Close notification"
+            className="text-slate-500 hover:text-slate-800 p-1 rounded-md hover:bg-emerald-200/40 transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-4 h-4 stroke-[2.2]" />
+          </button>
+        </div>
+      )}
+
       <div className="space-y-5">
         {/* ── Separated Tabs: Individual Notices vs Public Notices ── */}
         <div className="bg-white rounded-2xl border border-slate-200 p-2 shadow-xs">
@@ -840,11 +939,10 @@ export const AdminNoticesPage: React.FC = () => {
                 setActiveTab('INDIVIDUAL');
                 setSearch('');
               }}
-              className={`px-4 py-3 rounded-xl text-left transition cursor-pointer border ${
-                activeTab === 'INDIVIDUAL'
+              className={`px-4 py-3 rounded-xl text-left transition cursor-pointer border ${activeTab === 'INDIVIDUAL'
                   ? 'bg-[#0B3B60] text-white border-[#0B3B60] shadow-xs'
                   : 'bg-slate-50/60 hover:bg-slate-100 text-slate-800 border-slate-200'
-              }`}
+                }`}
             >
               <div className="text-xs sm:text-sm font-extrabold">
                 {isHi
@@ -859,11 +957,10 @@ export const AdminNoticesPage: React.FC = () => {
                 setActiveTab('PUBLIC');
                 setSearch('');
               }}
-              className={`px-4 py-3 rounded-xl text-left transition cursor-pointer border ${
-                activeTab === 'PUBLIC'
+              className={`px-4 py-3 rounded-xl text-left transition cursor-pointer border ${activeTab === 'PUBLIC'
                   ? 'bg-[#0B3B60] text-white border-[#0B3B60] shadow-xs'
                   : 'bg-slate-50/60 hover:bg-slate-100 text-slate-800 border-slate-200'
-              }`}
+                }`}
             >
               <div className="text-xs sm:text-sm font-extrabold">
                 {isHi
@@ -953,29 +1050,12 @@ export const AdminNoticesPage: React.FC = () => {
           </form>
         </div>
 
-        {/* Notifications */}
+        {/* Error Notification (with Manual WhatsApp Fallback if API dispatch fails) */}
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {successMsg && (
-          <div
-            className={`p-3.5 border rounded-xl text-xs flex flex-wrap items-center justify-between gap-3 ${
-              whatsappBanner && !whatsappBanner.sentViaApi
-                ? 'bg-amber-50 border-amber-200 text-amber-900'
-                : 'bg-emerald-50 border-emerald-200 text-emerald-900'
-            }`}
-          >
-            <div className="flex items-center gap-2 font-semibold">
-              {whatsappBanner && !whatsappBanner.sentViaApi ? (
-                <AlertCircle className="w-4 h-4 shrink-0 text-amber-700" />
-              ) : (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-700" />
-              )}
-              <span>{successMsg}</span>
+          <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{error}</span>
             </div>
             {whatsappBanner && !whatsappBanner.sentViaApi && whatsappBanner.url && (
               <a
@@ -1016,11 +1096,10 @@ export const AdminNoticesPage: React.FC = () => {
           </div>
         ) : (
           <div
-            className={`grid gap-4 ${
-              activeTab === 'INDIVIDUAL'
+            className={`grid gap-4 ${activeTab === 'INDIVIDUAL'
                 ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
                 : 'grid-cols-1 lg:grid-cols-2'
-            }`}
+              }`}
           >
             {notices.map((notice) => {
               if (notice.category === 'INDIVIDUAL') {
@@ -1040,11 +1119,10 @@ export const AdminNoticesPage: React.FC = () => {
                           </h4>
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                                isManual
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${isManual
                                   ? 'bg-amber-50 text-amber-800 border-amber-200'
                                   : 'bg-sky-50 text-sky-800 border-sky-200'
-                              }`}
+                                }`}
                             >
                               {isManual
                                 ? isHi
@@ -1294,11 +1372,10 @@ export const AdminNoticesPage: React.FC = () => {
                                   setIndTenantId(t.id);
                                   loadTenantDuesForComposer(t.id);
                                 }}
-                                className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2.5 transition cursor-pointer ${
-                                  isSelected
+                                className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2.5 transition cursor-pointer ${isSelected
                                     ? 'bg-blue-50/95 text-[#0B3B60] shadow-[inset_3px_0_0_#0B3B60]'
                                     : 'bg-white hover:bg-slate-50 text-slate-800'
-                                }`}
+                                  }`}
                               >
                                 <div className="min-w-0 flex-1">
                                   <div className={`text-xs sm:text-sm truncate ${isSelected ? 'font-bold' : 'font-semibold'}`}>
@@ -1335,11 +1412,10 @@ export const AdminNoticesPage: React.FC = () => {
                           </span>
                         ) : (
                           <span
-                            className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${
-                              indDueAmount !== '₹0'
+                            className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${indDueAmount !== '₹0'
                                 ? 'bg-amber-50 text-amber-800 border border-amber-200'
                                 : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            }`}
+                              }`}
                           >
                             {isHi ? `कुल बकाया: ${indDueAmount}` : `Total Due: ${indDueAmount}`}
                           </span>
@@ -1704,7 +1780,13 @@ export const AdminNoticesPage: React.FC = () => {
           initialData={form20Initial}
           isHi={isHi}
           saveRecordOnGenerate={form20SaveOnGenerate}
-          onSavedRecord={() => fetchNotices(true)}
+          onSavedRecord={() => {
+            fetchNotices(true);
+            showSuccessToast(
+              'सूचना सफलतापूर्वक जारी कर दी गई है।',
+              'Notice has been created successfully.'
+            );
+          }}
         />
 
         {/* Delete Confirmation Dialog */}

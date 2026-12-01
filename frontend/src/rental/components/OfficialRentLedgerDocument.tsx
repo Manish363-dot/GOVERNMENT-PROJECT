@@ -182,7 +182,7 @@ export const OfficialRentLedgerDocument: React.FC<{
       const W = 860;
       const rowH = 34;
       const tableRowsCount = Math.max(1, billsList.length) + (billsList.length > 0 ? 1 : 0);
-      const H = 560 + tableRowsCount * rowH;
+      const H = 528 + tableRowsCount * rowH;
 
       const canvas = document.createElement('canvas');
       canvas.width = W * scale;
@@ -246,7 +246,7 @@ export const OfficialRentLedgerDocument: React.FC<{
 
       curY += 10;
       const infoRowH = 32;
-      const infoH = infoRowH * 4;
+      const infoH = infoRowH * 3;
       ctx.lineWidth = 1;
       ctx.strokeRect(padX, curY, innerW, infoH);
 
@@ -254,7 +254,7 @@ export const OfficialRentLedgerDocument: React.FC<{
       const col2W = Math.round(innerW * 0.27);
       const col3W = Math.round(innerW * 0.23);
 
-      for (let r = 1; r <= 3; r++) {
+      for (let r = 1; r <= 2; r++) {
         ctx.beginPath();
         ctx.moveTo(padX, curY + r * infoRowH);
         ctx.lineTo(padX + innerW, curY + r * infoRowH);
@@ -265,9 +265,9 @@ export const OfficialRentLedgerDocument: React.FC<{
       ctx.moveTo(padX + col1W, curY);
       ctx.lineTo(padX + col1W, curY + infoH);
       ctx.moveTo(padX + col1W + col2W, curY);
-      ctx.lineTo(padX + col1W + col2W, curY + infoRowH * 3);
+      ctx.lineTo(padX + col1W + col2W, curY + infoRowH * 2);
       ctx.moveTo(padX + col1W + col2W + col3W, curY);
-      ctx.lineTo(padX + col1W + col2W + col3W, curY + infoRowH * 3);
+      ctx.lineTo(padX + col1W + col2W + col3W, curY + infoRowH * 2);
       ctx.stroke();
 
       const drawInfoCell = (x: number, y: number, text: string, bold = true) => {
@@ -287,19 +287,10 @@ export const OfficialRentLedgerDocument: React.FC<{
       drawInfoCell(padX + col1W + col2W, curY + infoRowH, 'स्थान / बाजार:');
       drawInfoCell(padX + col1W + col2W + col3W, curY + infoRowH, resolvedLocation);
 
-      drawInfoCell(padX, curY + infoRowH * 2, 'किरायेदार पहचान कोड:');
-      drawInfoCell(padX + col1W, curY + infoRowH * 2, data.tenantCode || '—');
-      drawInfoCell(padX + col1W + col2W, curY + infoRowH * 2, 'चालू माह की स्थिति:');
-      drawInfoCell(
-        padX + col1W + col2W + col3W,
-        curY + infoRowH * 2,
-        data.isCurrentMonthPaid ? 'पूर्ण चुकता' : 'लंबित / बकाया'
-      );
-
-      drawInfoCell(padX, curY + infoRowH * 3, 'कुल देय बकाया राशि:');
+      drawInfoCell(padX, curY + infoRowH * 2, 'कुल देय बकाया राशि:');
       drawInfoCell(
         padX + col1W,
-        curY + infoRowH * 3,
+        curY + infoRowH * 2,
         `₹${Number(data.totalOutstanding || 0).toLocaleString('en-IN')}/-`
       );
 
@@ -311,16 +302,15 @@ export const OfficialRentLedgerDocument: React.FC<{
 
       curY += 10;
       const colWidths = [
-        32,
+        38,
+        116,
         92,
-        130,
-        74,
-        72,
-        78,
-        72,
-        74,
-        78,
-        innerW - (32 + 92 + 130 + 74 + 72 + 78 + 72 + 74 + 78),
+        82,
+        94,
+        86,
+        92,
+        98,
+        innerW - (38 + 116 + 92 + 82 + 94 + 86 + 92 + 98),
       ];
       const colX: number[] = [];
       let accX = padX;
@@ -342,7 +332,6 @@ export const OfficialRentLedgerDocument: React.FC<{
       const headers = [
         { label: 'क्र.', align: 'center' as CanvasTextAlign },
         { label: 'बिल माह', align: 'left' as CanvasTextAlign },
-        { label: 'बिल संख्या', align: 'left' as CanvasTextAlign },
         { label: 'मासिक किराया', align: 'right' as CanvasTextAlign },
         { label: '18% GST', align: 'right' as CanvasTextAlign },
         { label: 'कुल देय राशि', align: 'right' as CanvasTextAlign },
@@ -385,7 +374,6 @@ export const OfficialRentLedgerDocument: React.FC<{
           const cells = [
             String(rIdx + 1),
             formatHindiMonth(b.billingMonth),
-            b.billNumber,
             `₹${Number(b.rentAmount || b.totalAmountDue || 0).toLocaleString('en-IN')}`,
             `₹${Number(b.gstAmount || 0).toLocaleString('en-IN')}`,
             `₹${b.totalAmountDue.toLocaleString('en-IN')}`,
@@ -410,7 +398,7 @@ export const OfficialRentLedgerDocument: React.FC<{
 
         // Total summary row
         const totY = curY + (1 + billsList.length) * rowH;
-        [3, 4, 5, 6, 7, 8].forEach((idx) => {
+        [2, 3, 4, 5, 6, 7].forEach((idx) => {
           ctx.beginPath();
           ctx.moveTo(colX[idx], totY);
           ctx.lineTo(colX[idx], totY + rowH);
@@ -419,36 +407,36 @@ export const OfficialRentLedgerDocument: React.FC<{
 
         ctx.font = `bold 12px ${fontBase}`;
         ctx.textAlign = 'right';
-        ctx.fillText('कुल योग :', colX[3] - 8, totY + 22);
+        ctx.fillText('कुल योग :', colX[2] - 8, totY + 22);
         ctx.fillText(
           `₹${totalRentSum.toLocaleString('en-IN')}`,
-          colX[3] + colWidths[3] - 6,
+          colX[2] + colWidths[2] - 6,
           totY + 22
         );
         ctx.fillText(
           `₹${totalGstSum.toLocaleString('en-IN')}`,
-          colX[4] + colWidths[4] - 6,
+          colX[3] + colWidths[3] - 6,
           totY + 22
         );
         ctx.fillText(
           `₹${totalDueSum.toLocaleString('en-IN')}`,
-          colX[5] + colWidths[5] - 6,
+          colX[4] + colWidths[4] - 6,
           totY + 22
         );
         ctx.fillText(
           `₹${totalPaidSum.toLocaleString('en-IN')}`,
-          colX[6] + colWidths[6] - 6,
+          colX[5] + colWidths[5] - 6,
           totY + 22
         );
         ctx.fillText(
           `₹${totalBalSum.toLocaleString('en-IN')}`,
-          colX[7] + colWidths[7] - 6,
+          colX[6] + colWidths[6] - 6,
           totY + 22
         );
         ctx.textAlign = 'center';
         ctx.fillText(
           totalBalSum > 0 ? 'बकाया देय' : 'पूर्ण चुकता',
-          colX[8] + (colWidths[8] + colWidths[9]) / 2,
+          colX[7] + (colWidths[7] + colWidths[8]) / 2,
           totY + 22
         );
       }
@@ -623,16 +611,6 @@ export const OfficialRentLedgerDocument: React.FC<{
                   <td className="border-r border-black px-3 py-2 font-bold">स्थान / बाजार:</td>
                   <td className="px-3 py-2 font-bold">{resolvedLocation}</td>
                 </tr>
-                <tr className="border-b border-black">
-                  <td className="border-r border-black px-3 py-2 font-bold">किरायेदार पहचान कोड:</td>
-                  <td className="border-r border-black px-3 py-2 font-bold">
-                    {data.tenantCode || '—'}
-                  </td>
-                  <td className="border-r border-black px-3 py-2 font-bold">चालू माह की स्थिति:</td>
-                  <td className="px-3 py-2 font-bold">
-                    {data.isCurrentMonthPaid ? 'पूर्ण चुकता' : 'लंबित / बकाया'}
-                  </td>
-                </tr>
                 <tr>
                   <td className="border-r border-black px-3 py-2 font-bold">कुल देय बकाया राशि:</td>
                   <td colSpan={3} className="px-3 py-2 font-bold">
@@ -650,12 +628,11 @@ export const OfficialRentLedgerDocument: React.FC<{
             2. माहवार किराया मांग एवं जमा खाता बही विवरण:
           </p>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] print:min-w-0 border border-black border-collapse text-xs">
+            <table className="w-full min-w-[660px] print:min-w-0 border border-black border-collapse text-xs">
               <thead>
                 <tr className="border-b-2 border-black">
                   <th className="border-r border-black px-2 py-2 text-center font-bold">क्र.</th>
                   <th className="border-r border-black px-2.5 py-2 text-left font-bold">बिल माह</th>
-                  <th className="border-r border-black px-2.5 py-2 text-left font-bold">बिल संख्या</th>
                   <th className="border-r border-black px-2.5 py-2 text-right font-bold">मासिक किराया</th>
                   <th className="border-r border-black px-2.5 py-2 text-right font-bold whitespace-nowrap">18% GST</th>
                   <th className="border-r border-black px-2.5 py-2 text-right font-bold">कुल देय राशि</th>
@@ -668,7 +645,7 @@ export const OfficialRentLedgerDocument: React.FC<{
               <tbody>
                 {billsList.length === 0 ? (
                   <tr>
-                    <td colSpan={10} className="px-4 py-4 text-center">
+                    <td colSpan={9} className="px-4 py-4 text-center">
                       कोई बिल अभिलेख उपलब्ध नहीं है।
                     </td>
                   </tr>
@@ -681,9 +658,6 @@ export const OfficialRentLedgerDocument: React.FC<{
                         </td>
                         <td className="border-r border-black px-2.5 py-2 font-bold whitespace-nowrap">
                           {formatHindiMonth(b.billingMonth)}
-                        </td>
-                        <td className="border-r border-black px-2.5 py-2 font-mono font-bold">
-                          {b.billNumber}
                         </td>
                         <td className="border-r border-black px-2.5 py-2 text-right font-bold">
                           ₹{Number(b.rentAmount || b.totalAmountDue || 0).toLocaleString('en-IN')}
@@ -709,7 +683,7 @@ export const OfficialRentLedgerDocument: React.FC<{
                       </tr>
                     ))}
                     <tr className="font-bold">
-                      <td colSpan={3} className="border-r border-black px-3 py-2 text-right">
+                      <td colSpan={2} className="border-r border-black px-3 py-2 text-right">
                         कुल योग :
                       </td>
                       <td className="border-r border-black px-2.5 py-2 text-right">

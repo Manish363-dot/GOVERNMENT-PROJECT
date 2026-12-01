@@ -343,7 +343,7 @@ export const RentalCheckStatusPage: React.FC = () => {
     const W = 860;
     const rowH = 34;
     const tableRowsCount = Math.max(1, billsList.length) + (billsList.length > 0 ? 1 : 0);
-    const H = 560 + tableRowsCount * rowH;
+    const H = 528 + tableRowsCount * rowH;
 
     const canvas = document.createElement('canvas');
     canvas.width = W * scale;
@@ -407,7 +407,7 @@ export const RentalCheckStatusPage: React.FC = () => {
 
     curY += 10;
     const infoRowH = 32;
-    const infoH = infoRowH * 4;
+    const infoH = infoRowH * 3;
     ctx.lineWidth = 1;
     ctx.strokeRect(padX, curY, innerW, infoH);
 
@@ -415,21 +415,21 @@ export const RentalCheckStatusPage: React.FC = () => {
     const col2W = Math.round(innerW * 0.27);
     const col3W = Math.round(innerW * 0.23);
 
-    for (let r = 1; r <= 3; r++) {
+    for (let r = 1; r <= 2; r++) {
       ctx.beginPath();
       ctx.moveTo(padX, curY + r * infoRowH);
       ctx.lineTo(padX + innerW, curY + r * infoRowH);
       ctx.stroke();
     }
 
-    // Vertical lines in info table (first 3 rows have 4 columns, 4th row has 2 columns)
+    // Vertical lines in info table (first 2 rows have 4 columns, 3rd row has 2 columns)
     ctx.beginPath();
     ctx.moveTo(padX + col1W, curY);
     ctx.lineTo(padX + col1W, curY + infoH);
     ctx.moveTo(padX + col1W + col2W, curY);
-    ctx.lineTo(padX + col1W + col2W, curY + infoRowH * 3);
+    ctx.lineTo(padX + col1W + col2W, curY + infoRowH * 2);
     ctx.moveTo(padX + col1W + col2W + col3W, curY);
-    ctx.lineTo(padX + col1W + col2W + col3W, curY + infoRowH * 3);
+    ctx.lineTo(padX + col1W + col2W + col3W, curY + infoRowH * 2);
     ctx.stroke();
 
     const drawInfoCell = (x: number, y: number, text: string, bold = true) => {
@@ -449,15 +449,10 @@ export const RentalCheckStatusPage: React.FC = () => {
     drawInfoCell(padX + col1W + col2W, curY + infoRowH, 'स्थान / बाजार:');
     drawInfoCell(padX + col1W + col2W + col3W, curY + infoRowH, resolvedLocation);
 
-    drawInfoCell(padX, curY + infoRowH * 2, 'किरायेदार पहचान कोड:');
-    drawInfoCell(padX + col1W, curY + infoRowH * 2, result?.tenant?.code || '—');
-    drawInfoCell(padX + col1W + col2W, curY + infoRowH * 2, 'चालू माह की स्थिति:');
-    drawInfoCell(padX + col1W + col2W + col3W, curY + infoRowH * 2, isComplete ? 'पूर्ण चुकता' : 'लंबित / बकाया');
-
-    drawInfoCell(padX, curY + infoRowH * 3, 'कुल देय बकाया राशि:');
+    drawInfoCell(padX, curY + infoRowH * 2, 'कुल देय बकाया राशि:');
     drawInfoCell(
       padX + col1W,
-      curY + infoRowH * 3,
+      curY + infoRowH * 2,
       `₹${Number(result?.totalOutstanding || 0).toLocaleString('en-IN')}/-`
     );
 
@@ -468,7 +463,7 @@ export const RentalCheckStatusPage: React.FC = () => {
     ctx.fillText('२. माहवार किराया मांग एवं जमा खाता बही विवरण:', padX, curY);
 
     curY += 10;
-    const colWidths = [32, 92, 130, 74, 72, 78, 72, 74, 78, innerW - (32 + 92 + 130 + 74 + 72 + 78 + 72 + 74 + 78)];
+    const colWidths = [38, 116, 92, 82, 94, 86, 92, 98, innerW - (38 + 116 + 92 + 82 + 94 + 86 + 92 + 98)];
     const colX: number[] = [];
     let accX = padX;
     for (const w of colWidths) {
@@ -490,7 +485,6 @@ export const RentalCheckStatusPage: React.FC = () => {
     const headers = [
       { label: 'क्र.', align: 'center' as CanvasTextAlign },
       { label: 'बिल माह', align: 'left' as CanvasTextAlign },
-      { label: 'बिल संख्या', align: 'left' as CanvasTextAlign },
       { label: 'मासिक किराया', align: 'right' as CanvasTextAlign },
       { label: '18% GST', align: 'right' as CanvasTextAlign },
       { label: 'कुल देय राशि', align: 'right' as CanvasTextAlign },
@@ -533,7 +527,6 @@ export const RentalCheckStatusPage: React.FC = () => {
         const cells = [
           String(rIdx + 1),
           formatHindiMonth(b.billingMonth),
-          b.billNumber,
           `₹${Number(b.rentAmount || b.totalAmountDue || 0).toLocaleString('en-IN')}`,
           `₹${Number(b.gstAmount || 0).toLocaleString('en-IN')}`,
           `₹${b.totalAmountDue.toLocaleString('en-IN')}`,
@@ -558,7 +551,7 @@ export const RentalCheckStatusPage: React.FC = () => {
       // Total summary row
       const totY = curY + (1 + billsList.length) * rowH;
       // Vertical dividers for total row
-      [3, 4, 5, 6, 7, 8].forEach((idx) => {
+      [2, 3, 4, 5, 6, 7].forEach((idx) => {
         ctx.beginPath();
         ctx.moveTo(colX[idx], totY);
         ctx.lineTo(colX[idx], totY + rowH);
@@ -567,16 +560,16 @@ export const RentalCheckStatusPage: React.FC = () => {
 
       ctx.font = `bold 12px ${fontBase}`;
       ctx.textAlign = 'right';
-      ctx.fillText('कुल योग :', colX[3] - 8, totY + 22);
-      ctx.fillText(`₹${totalRentSum.toLocaleString('en-IN')}`, colX[3] + colWidths[3] - 6, totY + 22);
-      ctx.fillText(`₹${totalGstSum.toLocaleString('en-IN')}`, colX[4] + colWidths[4] - 6, totY + 22);
-      ctx.fillText(`₹${totalDueSum.toLocaleString('en-IN')}`, colX[5] + colWidths[5] - 6, totY + 22);
-      ctx.fillText(`₹${totalPaidSum.toLocaleString('en-IN')}`, colX[6] + colWidths[6] - 6, totY + 22);
-      ctx.fillText(`₹${totalBalSum.toLocaleString('en-IN')}`, colX[7] + colWidths[7] - 6, totY + 22);
+      ctx.fillText('कुल योग :', colX[2] - 8, totY + 22);
+      ctx.fillText(`₹${totalRentSum.toLocaleString('en-IN')}`, colX[2] + colWidths[2] - 6, totY + 22);
+      ctx.fillText(`₹${totalGstSum.toLocaleString('en-IN')}`, colX[3] + colWidths[3] - 6, totY + 22);
+      ctx.fillText(`₹${totalDueSum.toLocaleString('en-IN')}`, colX[4] + colWidths[4] - 6, totY + 22);
+      ctx.fillText(`₹${totalPaidSum.toLocaleString('en-IN')}`, colX[5] + colWidths[5] - 6, totY + 22);
+      ctx.fillText(`₹${totalBalSum.toLocaleString('en-IN')}`, colX[6] + colWidths[6] - 6, totY + 22);
       ctx.textAlign = 'center';
       ctx.fillText(
         totalBalSum > 0 ? 'बकाया देय' : 'पूर्ण चुकता',
-        colX[8] + (colWidths[8] + colWidths[9]) / 2,
+        colX[7] + (colWidths[7] + colWidths[8]) / 2,
         totY + 22
       );
     }

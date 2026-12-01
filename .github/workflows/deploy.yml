@@ -11,6 +11,7 @@ on:
 
 jobs:
   deploy:
+    if: github.repository == 'Manish363-dot/GOVERNMENT-PROJECT'
     runs-on: ubuntu-latest
     name: Build & Deploy to Cloudflare Pages
     steps:

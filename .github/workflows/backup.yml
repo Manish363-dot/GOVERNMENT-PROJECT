@@ -1,0 +1,37 @@
+name: Auto Backup Mirror to Deepak GitHub
+
+on:
+  push:
+    branches:
+      - '**'
+    tags:
+      - '**'
+  delete:
+  workflow_dispatch:
+
+jobs:
+  mirror-backup:
+    if: github.repository == 'Manish363-dot/GOVERNMENT-PROJECT'
+    runs-on: ubuntu-latest
+    name: Mirror All Branches to Backup Repo
+    concurrency:
+      group: repo-backup-mirror
+      cancel-in-progress: false
+    steps:
+      - name: Checkout Full Repository History
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push All Branches & Tags to Deepakbisht010/GOVERNMENT-PROJECT-BACKUP
+        env:
+          BACKUP_TOKEN: ${{ secrets.BACKUP_GITHUB_TOKEN }}
+        run: |
+          if [ -z "$BACKUP_TOKEN" ]; then
+            echo "::error::BACKUP_GITHUB_TOKEN secret is not set in repository settings."
+            exit 1
+          fi
+          git checkout --detach
+          git fetch origin "+refs/heads/*:refs/heads/*" "+refs/tags/*:refs/tags/*" --prune
+          git push --force "https://x-access-token:${BACKUP_TOKEN}@github.com/Deepakbisht010/GOVERNMENT-PROJECT-BACKUP.git" "refs/heads/*:refs/heads/*" "refs/tags/*:refs/tags/*" --prune
+
