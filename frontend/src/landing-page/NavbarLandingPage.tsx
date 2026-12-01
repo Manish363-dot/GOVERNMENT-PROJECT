@@ -349,10 +349,7 @@ export const NavbarLandingPage = React.memo(() => {
                     onClick={() => setMobileOpen(false)}
                     className="w-full flex items-center justify-between px-3 py-2 text-xs font-bold text-slate-700 hover:text-navy-900 rounded-md text-left cursor-pointer hover:bg-slate-200"
                   >
-                    <span>{isHi ? 'दुकान व परिसंपत्ति किराया प्रणाली' : 'Rental System'}</span>
-                    <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-300">
-                      {isHi ? 'शीघ्र' : 'Soon'}
-                    </span>
+                    <span>{isHi ? 'दुकान व परिसंपत्ति किराया प्रणाली' : 'Commercial Rental System'}</span>
                   </Link>
                 </div>
               )}
