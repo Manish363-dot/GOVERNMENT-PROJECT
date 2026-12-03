@@ -1,0 +1,50 @@
+# Zila Panchayat Almora (जिला पंचायत अल्मोड़ा) — Official Citizen Portal
+
+> Official digital citizen portal of Office of Zila Panchayat Almora (कार्यालय जिला पंचायत अल्मोड़ा), Department of Panchayati Raj, Government of Uttarakhand, India. Provides rural local governance information across 11 Development Blocks and 1,160+ Gram Panchayats, Solid Waste & Sanitation Management (SWM) citizen grievance redressal, Swachhata E-Pledge certificates, and Commercial Asset & Shop Rental citizen services.
+
+Zila Panchayat Almora is the apex three-tier Panchayati Raj institution for Almora district in Uttarakhand. Citizens can use this bilingual (Hindi and English) portal to access official government notices, file and track sanitation or garbage collection complaints, view vacant commercial shops available for allotment, check monthly shop rent dues using their registered 10-digit mobile number, and browse district block and officer directories.
+
+## Main Official Portal
+
+- [Home — Zila Panchayat Almora](https://zilapanchayatalmora.in/): Official homepage featuring district overview, leadership messages, public notices, daily sanitation operations, and digital citizen portals.
+- [11 Development Blocks of Almora](https://zilapanchayatalmora.in/blocks): Directory and overview of all 11 Vikas Khands — Hawalbagh (हवालबाग), Takula (ताकुला), Tarikhet (ताड़ीखेत), Dwarahat (द्वाराहाट), Chaukhutia (चौखुटिया), Bhikiyasain (भिकियासैंण), Salt (सल्ट), Syaldey (स्यालदे), Lamgara (लमगड़ा), Dhauladevi (धौलादेवी), and Bhaisiyachhana (भैंसियाछाना).
+- [Official Notices & Orders](https://zilapanchayatalmora.in/notices-and-updates): Latest government circulars, tenders, public orders, and administrative updates issued by Zila Panchayat Almora.
+- [Daily Sanitation Operations](https://zilapanchayatalmora.in/daily-work): Field updates and daily cleanliness operations across Gram Panchayats and rural markets in Almora.
+- [Our Initiatives](https://zilapanchayatalmora.in/our-initiative): Key rural sanitation, eco-tourism cleanliness, and plastic-free Himalaya initiatives in Almora district.
+- [Vision & Mission](https://zilapanchayatalmora.in/vision-mission): Institutional goals for sustainable rural development, clean villages, and transparent digital governance.
+- [Official Staff & Officer Directory](https://zilapanchayatalmora.in/staff-directory): Designations and official contact directory of administrative officers, engineers, and sanitation staff.
+- [Media & Photo Gallery](https://zilapanchayatalmora.in/media): Official photographs of rural infrastructure projects, cleanliness drives, and public awareness campaigns.
+- [Contact Us & Citizen Helpdesk](https://zilapanchayatalmora.in/contact): Official helpline, email, head office address, and online citizen inquiry/grievance submission form.
+
+## Solid Waste & Sanitation Management (SWM / सफाई एवं स्वच्छता पोर्टल)
+
+- [Safai & SWM Portal](https://zilapanchayatalmora.in/safai-portal): Dedicated Solid Waste Management citizen portal of Zila Panchayat Almora.
+- [Register Sanitation Complaint](https://zilapanchayatalmora.in/complaints/register): File online citizen complaints regarding uncollected garbage, waste collection vehicles, or rural sanitation issues.
+- [Track Complaint Status](https://zilapanchayatalmora.in/complaints/track): Check live grievance redressal status and action history using a Complaint Tracking ID or registered mobile number.
+- [Take Swachhata Pledge](https://zilapanchayatalmora.in/pledge): Take the Clean Almora pledge online and download an instant official digital Swachhata e-certificate.
+- [Waste Source Segregation Protocol](https://zilapanchayatalmora.in/waste-protocol): Citizen guide to the 4-bin waste segregation rule (wet, dry, domestic hazardous, and sanitary waste).
+- [Cleanliness By-laws](https://zilapanchayatalmora.in/cleanliness-bylaws): Official sanitation by-laws, user charges, and regulations under the Uttarakhand Panchayati Raj Act.
+- [Solid Waste Management Rules 2026](https://zilapanchayatalmora.in/swm-rules-2026): Official SWM rules, segregation compliance guidelines, and penalty provisions for Almora district.
+
+## Commercial Asset & Shop Rental Portal (वाणिज्यिक परिसंपत्ति एवं किराया पोर्टल)
+
+- [Commercial Asset & Rental Portal](https://zilapanchayatalmora.in/rental): Official portal of the Commercial Asset & Rental Management Cell for Zila Panchayat shops and commercial properties.
+- [Available Shops for Allotment](https://zilapanchayatalmora.in/rental/available-shops): Live listing of vacant Zila Panchayat commercial shops and properties available for allotment, including location, dimensions, and base monthly rent.
+- [Check Shop Rent Dues & Ledger Status](https://zilapanchayatalmora.in/rental/check-status): Tenants can enter their 10-digit registered mobile number to check monthly rent bills (including 18% GST), pending dues, payment receipts, and official rent ledger statements.
+
+## Policies, Sitemap & Machine-Readable Index
+
+- [About Website](https://zilapanchayatalmora.in/about-website): Overview of the Zila Panchayat Almora digital portal architecture and citizen services.
+- [Website Policies & Privacy](https://zilapanchayatalmora.in/website-policy): Privacy, data protection, copyright, and hyperlinking policies.
+- [Terms of Use](https://zilapanchayatalmora.in/terms-of-use): Legal terms and conditions governing portal usage.
+- [HTML Sitemap](https://zilapanchayatalmora.in/sitemap): Hierarchical navigation directory of all public pages.
+- [XML Sitemap](https://zilapanchayatalmora.in/sitemap.xml): Machine-readable XML sitemap of public URLs.
+
+## Official Contact & Office Details
+
+- **Authority**: Office of Zila Panchayat Almora, Department of Panchayati Raj, Government of Uttarakhand
+- **Head Office Address**: Zila Panchayat Office, Dharanaula, Almora, Uttarakhand — 263601, India (जिला पंचायत कार्यालय, धारानौला, अल्मोड़ा, उत्तराखंड — 263601)
+- **Citizen Helpline**: +91 9456790163
+- **Official Email**: ama@zilapanchayatalmora.in
+- **Official Website**: https://zilapanchayatalmora.in
+

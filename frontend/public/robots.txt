@@ -3,6 +3,7 @@
 
 User-agent: *
 Allow: /
+Allow: /llms.txt
 Allow: /rental
 Allow: /rental/available-shops
 Allow: /rental/check-status
