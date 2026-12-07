@@ -656,8 +656,11 @@ export const TenantProfilePage: React.FC = () => {
                         <FileCheck2 className="w-5 h-5 text-emerald-600 shrink-0" />
                         <div className="min-w-0">
                           <div className="text-xs font-bold text-slate-800 truncate">
-                            {doc.file_name?.toLowerCase().includes('shop')
-                              ? (isHi ? 'दुकान की फोटो ' : 'Shop Photo')
+                            {doc.doc_type === 'OTHER' &&
+                            (doc.s3_key?.startsWith('rental/shops/') ||
+                              doc.file_url?.includes('/rental/shops/') ||
+                              doc.file_name?.toLowerCase().includes('shop'))
+                              ? (isHi ? 'दुकान की फोटो' : 'Shop Photo')
                               : (doc.doc_type || 'DOCUMENT')}
                           </div>
                           <div className="text-[11px] text-slate-500 truncate">{doc.file_name}</div>

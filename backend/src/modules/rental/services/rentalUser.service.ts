@@ -710,7 +710,15 @@ export class RentalUserService {
         passwordHash = await bcrypt.hash(dto.password.trim(), salt);
       }
 
-      // 4. Atomic transaction
+      // 4. Atomic transaction (collect stale S3 keys and delete ONLY after DB commit)
+      const s3KeysToDelete: string[] = [];
+      if (files?.profilePhoto) {
+        const oldProfileKey = extractS3Key(existingUser.profile_photo_key, existingUser.profile_photo_url);
+        if (oldProfileKey && oldProfileKey !== files.profilePhoto.key) {
+          s3KeysToDelete.push(oldProfileKey);
+        }
+      }
+
       const updatedUser = await rentalPrisma.$transaction(async (tx) => {
         // Update user base fields
         const user = await tx.rentalUser.update({
@@ -732,73 +740,124 @@ export class RentalUserService {
           },
         });
 
-        // Save new documents if uploaded
-        const docsToCreate = [];
+        // Update or replace existing document of the same type instead of inserting duplicate rows
+        type UploadedDocFile = {
+          location: string;
+          key: string;
+          size: number;
+          mimetype: string;
+          originalname: string;
+        };
+
+        const pendingDocUpdates: Array<{
+          docType: 'AADHAAR' | 'PAN' | 'DOMICILE' | 'GST' | 'OTHER';
+          isShopPhoto?: boolean;
+          file: UploadedDocFile;
+          fallbackName: string;
+        }> = [];
+
         if (files?.aadhaarDoc) {
-          docsToCreate.push({
-            user_id: user.id,
-            doc_type: 'AADHAAR' as const,
-            file_url: files.aadhaarDoc.location,
-            s3_key: files.aadhaarDoc.key,
-            file_name: files.aadhaarDoc.originalname || 'Aadhaar_Card.webp',
-            file_size: files.aadhaarDoc.size,
-            mime_type: files.aadhaarDoc.mimetype,
-            verification_status: 'PENDING' as const,
+          pendingDocUpdates.push({
+            docType: 'AADHAAR',
+            file: files.aadhaarDoc,
+            fallbackName: 'Aadhaar_Card.pdf',
           });
         }
         if (files?.panDoc) {
-          docsToCreate.push({
-            user_id: user.id,
-            doc_type: 'PAN' as const,
-            file_url: files.panDoc.location,
-            s3_key: files.panDoc.key,
-            file_name: files.panDoc.originalname || 'PAN_Card.webp',
-            file_size: files.panDoc.size,
-            mime_type: files.panDoc.mimetype,
-            verification_status: 'PENDING' as const,
+          pendingDocUpdates.push({
+            docType: 'PAN',
+            file: files.panDoc,
+            fallbackName: 'PAN_Card.pdf',
           });
         }
         if (files?.domicileDoc) {
-          docsToCreate.push({
-            user_id: user.id,
-            doc_type: 'DOMICILE' as const,
-            file_url: files.domicileDoc.location,
-            s3_key: files.domicileDoc.key,
-            file_name: files.domicileDoc.originalname || 'Domicile_Certificate.webp',
-            file_size: files.domicileDoc.size,
-            mime_type: files.domicileDoc.mimetype,
-            verification_status: 'PENDING' as const,
+          pendingDocUpdates.push({
+            docType: 'DOMICILE',
+            file: files.domicileDoc,
+            fallbackName: 'Domicile_Certificate.pdf',
           });
         }
         if (files?.gstDoc) {
-          docsToCreate.push({
-            user_id: user.id,
-            doc_type: 'GST' as const,
-            file_url: files.gstDoc.location,
-            s3_key: files.gstDoc.key,
-            file_name: files.gstDoc.originalname || 'GST_Certificate.webp',
-            file_size: files.gstDoc.size,
-            mime_type: files.gstDoc.mimetype,
-            verification_status: 'PENDING' as const,
+          pendingDocUpdates.push({
+            docType: 'GST',
+            file: files.gstDoc,
+            fallbackName: 'GST_Certificate.pdf',
           });
         }
         if (files?.shopPhoto) {
-          docsToCreate.push({
-            user_id: user.id,
-            doc_type: 'OTHER' as const,
-            file_url: files.shopPhoto.location,
-            s3_key: files.shopPhoto.key,
-            file_name: files.shopPhoto.originalname || 'Shop_Photo.webp',
-            file_size: files.shopPhoto.size,
-            mime_type: files.shopPhoto.mimetype,
-            verification_status: 'PENDING' as const,
+          pendingDocUpdates.push({
+            docType: 'OTHER',
+            isShopPhoto: true,
+            file: files.shopPhoto,
+            fallbackName: 'Shop_Photo.webp',
           });
         }
 
-        if (docsToCreate.length > 0) {
-          await tx.rentalUserDocument.createMany({
-            data: docsToCreate,
+        if (pendingDocUpdates.length > 0) {
+          const existingDocs = await tx.rentalUserDocument.findMany({
+            where: { user_id: user.id },
+            orderBy: { created_at: 'desc' },
           });
+
+          const isShopDocRecord = (d: (typeof existingDocs)[number]) =>
+            d.doc_type === 'OTHER' &&
+            Boolean(
+              d.s3_key?.startsWith('rental/shops/') ||
+                d.file_url?.includes('/rental/shops/') ||
+                d.file_name?.toLowerCase().includes('shop')
+            );
+
+          for (const item of pendingDocUpdates) {
+            const matched = existingDocs.filter((d) =>
+              item.isShopPhoto ? isShopDocRecord(d) : d.doc_type === item.docType
+            );
+
+            const docPayload = {
+              file_url: item.file.location,
+              s3_key: item.file.key,
+              file_name: item.file.originalname || item.fallbackName,
+              file_size: item.file.size,
+              mime_type: item.file.mimetype,
+              verification_status: 'PENDING' as const,
+              verified_by: null,
+              verification_remark: null,
+              verified_at: null,
+              created_at: new Date(),
+            };
+
+            if (matched.length > 0) {
+              const [primary, ...duplicates] = matched;
+              const oldPrimaryKey = extractS3Key(primary.s3_key, primary.file_url);
+              if (oldPrimaryKey && oldPrimaryKey !== item.file.key) {
+                s3KeysToDelete.push(oldPrimaryKey);
+              }
+
+              await tx.rentalUserDocument.update({
+                where: { id: primary.id },
+                data: docPayload,
+              });
+
+              if (duplicates.length > 0) {
+                for (const dup of duplicates) {
+                  const dupKey = extractS3Key(dup.s3_key, dup.file_url);
+                  if (dupKey && dupKey !== item.file.key) {
+                    s3KeysToDelete.push(dupKey);
+                  }
+                }
+                await tx.rentalUserDocument.deleteMany({
+                  where: { id: { in: duplicates.map((d) => d.id) } },
+                });
+              }
+            } else {
+              await tx.rentalUserDocument.create({
+                data: {
+                  user_id: user.id,
+                  doc_type: item.docType,
+                  ...docPayload,
+                },
+              });
+            }
+          }
         }
 
         // Handle Property, Allotment Dates & Rent changes
@@ -1014,6 +1073,10 @@ export class RentalUserService {
         const { passwordHash: _stripHash, ...safeUpdatedUser } = user;
         return safeUpdatedUser;
       });
+
+      if (s3KeysToDelete.length > 0) {
+        await deleteS3Objects(s3KeysToDelete);
+      }
 
       rentalCache.invalidate('tenants:', 'overview:', 'analytics:', 'properties:', 'ledger:');
       return updatedUser;
