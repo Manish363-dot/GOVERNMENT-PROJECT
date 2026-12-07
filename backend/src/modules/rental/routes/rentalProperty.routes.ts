@@ -33,6 +33,21 @@ router.put(
   (req: any, res: any) => rentalPropertyController.updatePropertyPhotos(req, res)
 );
 
+// ── Admin: Update / Edit Existing Commercial Property Details ────────────────
+router.put(
+  '/:id',
+  rentalAdminAuth,
+  requireRentalPermission('manage_tenants'),
+  (req: any, res: any) => rentalPropertyController.updateProperty(req, res)
+);
+
+router.patch(
+  '/:id',
+  rentalAdminAuth,
+  requireRentalPermission('manage_tenants'),
+  (req: any, res: any) => rentalPropertyController.updateProperty(req, res)
+);
+
 // ── Admin: List All Properties with Filters (Authenticated Only — protects tenant PII) ─
 router.get(
   '/',

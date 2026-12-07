@@ -11,7 +11,7 @@ export interface PropertyListItem {
   dimensionsSqft?: number | null;
   baseMonthlyRent: number;
   photoUrls?: string[];
-  status: 'VACANT' | 'ALLOTTED' | 'MAINTENANCE' | 'DISPUTED';
+  status: 'VACANT' | 'ALLOTTED' | 'MAINTENANCE' | 'INACTIVE' | 'DISPUTED';
   currentTenant?: {
     userId: string;
     userCode: string;
@@ -54,6 +54,17 @@ export interface CreatePropertyInput {
   dimensionsSqft?: number;
   baseMonthlyRent: number;
   photos?: File[];
+}
+
+export interface UpdatePropertyInput {
+  propertyName?: string;
+  propertyType?: 'COMMERCIAL_SHOP' | 'ROADSIDE_STALL' | 'WAREHOUSE_GODOWN' | 'LAND_PARCEL' | 'OFFICE_SPACE' | 'OTHER';
+  propertyNumber?: string;
+  location?: string;
+  address?: string;
+  dimensionsSqft?: number | null;
+  baseMonthlyRent?: number;
+  status?: 'VACANT' | 'ALLOTTED' | 'MAINTENANCE' | 'INACTIVE';
 }
 
 export interface RentHistoryEntry {
@@ -140,6 +151,9 @@ export const rentalPropertyApi = {
 
   getPropertyDetails: (id: string) =>
     api.get<{ success: boolean; data: any }>(`/rental/properties/${id}`),
+
+  updateProperty: (id: string, data: UpdatePropertyInput) =>
+    api.put<{ success: boolean; data: PropertyListItem; message: string }>(`/rental/properties/${id}`, data),
 
   assignProperty: (
     id: string,

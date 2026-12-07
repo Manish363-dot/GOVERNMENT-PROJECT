@@ -10,6 +10,7 @@ import {
   PropertyListResponse,
   RentHistoryEntry,
   CreatePropertyInput,
+  UpdatePropertyInput,
 } from '../services/rentalProperty.service';
 import { rentalUserApi, TenantListItem } from '../services/rentalUser.service';
 import {
@@ -27,6 +28,7 @@ import {
   Phone,
   ChevronRight,
   ArrowLeft,
+  Pencil,
 } from 'lucide-react';
 
 export const PropertyManagementPage: React.FC = () => {
@@ -55,6 +57,7 @@ export const PropertyManagementPage: React.FC = () => {
     if (status === 'VACANT') return 'रिक्त';
     if (status === 'ALLOTTED') return 'आवंटित';
     if (status === 'MAINTENANCE') return 'रखरखाव';
+    if (status === 'INACTIVE') return 'निष्क्रिय';
     return status;
   };
 
@@ -137,6 +140,131 @@ export const PropertyManagementPage: React.FC = () => {
   const [keptPhotoUrls, setKeptPhotoUrls] = useState<string[]>([]);
   const [newPhotoItems, setNewPhotoItems] = useState<Array<{ file: File; previewUrl: string }>>([]);
   const [savingPhotos, setSavingPhotos] = useState(false);
+
+  // Edit Shop Details Modal State
+  const [editModalProp, setEditModalProp] = useState<PropertyListItem | null>(null);
+  const [editForm, setEditForm] = useState<{
+    propertyName: string;
+    propertyType: NonNullable<UpdatePropertyInput['propertyType']>;
+    propertyNumber: string;
+    address: string;
+    dimensionsSqft: string;
+    baseMonthlyRent: string;
+    status: NonNullable<UpdatePropertyInput['status']>;
+  }>({
+    propertyName: '',
+    propertyType: 'COMMERCIAL_SHOP',
+    propertyNumber: '',
+    address: '',
+    dimensionsSqft: '',
+    baseMonthlyRent: '',
+    status: 'VACANT',
+  });
+  const [submittingEdit, setSubmittingEdit] = useState(false);
+  const [editError, setEditError] = useState('');
+  const [translatingEditField, setTranslatingEditField] = useState<'propertyName' | 'address' | null>(null);
+
+  const handleOpenEditModal = (prop: PropertyListItem) => {
+    setError('');
+    setSuccessMsg('');
+    setEditError('');
+    setEditForm({
+      propertyName: prop.propertyName || '',
+      propertyType: (prop.propertyType as NonNullable<UpdatePropertyInput['propertyType']>) || 'COMMERCIAL_SHOP',
+      propertyNumber: prop.propertyNumber || '',
+      address: prop.address || prop.location || '',
+      dimensionsSqft: prop.dimensionsSqft !== null && prop.dimensionsSqft !== undefined ? String(prop.dimensionsSqft) : '',
+      baseMonthlyRent: String(prop.baseMonthlyRent ?? ''),
+      status:
+        prop.status === 'DISPUTED'
+          ? 'INACTIVE'
+          : ((prop.status as NonNullable<UpdatePropertyInput['status']>) || 'VACANT'),
+    });
+    setEditModalProp(prop);
+  };
+
+  const handleTransliterateEditField = async (field: 'propertyName' | 'address') => {
+    const raw = editForm[field].trim();
+    if (!raw) return;
+    setTranslatingEditField(field);
+    try {
+      const res = await api.post<{ success: boolean; hindi: string }>('/rental/transliterate', {
+        text: raw,
+      });
+      if (res && res.hindi && res.hindi.trim()) {
+        setEditForm((prev) => ({ ...prev, [field]: toAsciiDigits(res.hindi.trim()) }));
+      }
+    } catch (err) {
+      console.warn('Edit field transliteration failed', err);
+    } finally {
+      setTranslatingEditField(null);
+    }
+  };
+
+  const handleUpdateProperty = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editModalProp) return;
+
+    const cleanCode = editForm.propertyNumber.trim();
+    const cleanAddress = editForm.address.trim();
+    const rentNum = Number(editForm.baseMonthlyRent);
+    const areaNum = editForm.dimensionsSqft.trim() ? Number(editForm.dimensionsSqft.trim()) : null;
+
+    if (!cleanCode) {
+      setEditError(isHi ? 'दुकान कोड आवश्यक है।' : 'Shop code is required.');
+      return;
+    }
+    if (cleanAddress.length < 3) {
+      setEditError(isHi ? 'दुकान का पता कम से कम 3 अक्षरों का होना चाहिए।' : 'Shop address must be at least 3 characters.');
+      return;
+    }
+    if (!Number.isFinite(rentNum) || rentNum <= 0) {
+      setEditError(isHi ? 'मासिक किराया 0 से अधिक होना चाहिए।' : 'Monthly rent must be greater than zero.');
+      return;
+    }
+    if (areaNum !== null && (!Number.isFinite(areaNum) || areaNum <= 0)) {
+      setEditError(isHi ? 'क्षेत्रफल 0 से अधिक होना चाहिए।' : 'Area in Sq. Ft must be greater than zero.');
+      return;
+    }
+
+    setSubmittingEdit(true);
+    setEditError('');
+    setError('');
+    try {
+      const res = await rentalPropertyApi.updateProperty(editModalProp.id, {
+        propertyName: editForm.propertyName.trim() || cleanCode,
+        propertyType: editForm.propertyType,
+        propertyNumber: cleanCode,
+        address: cleanAddress,
+        dimensionsSqft: areaNum,
+        baseMonthlyRent: rentNum,
+        status: editForm.status,
+      });
+
+      const updated = res.data;
+      setInspectorProp((prev) =>
+        prev && prev.id === editModalProp.id
+          ? {
+              ...prev,
+              ...updated,
+              currentTenant: prev.currentTenant,
+            }
+          : prev
+      );
+      setEditModalProp(null);
+      setSuccessMsg(
+        isHi ? 'दुकान का विवरण सफलतापूर्वक अपडेट किया गया।' : 'Shop details updated successfully.'
+      );
+      api.invalidateCache('/rental/properties');
+      api.invalidateCache('/rental/bills');
+      api.invalidateCache('/rental/analytics');
+      fetchProperties(true);
+    } catch (err: any) {
+      setEditError(err.message || (isHi ? 'दुकान विवरण अपडेट करने में त्रुटि हुई।' : 'Failed to update shop details.'));
+    } finally {
+      setSubmittingEdit(false);
+    }
+  };
 
   const handleOpenPhotoModal = (prop: PropertyListItem) => {
     newPhotoItems.forEach((p) => URL.revokeObjectURL(p.previewUrl));
@@ -558,6 +686,7 @@ export const PropertyManagementPage: React.FC = () => {
                 <option value="VACANT">{isHi ? 'रिक्त' : 'Vacant'}</option>
                 <option value="ALLOTTED">{isHi ? 'आवंटित' : 'Allotted'}</option>
                 <option value="MAINTENANCE">{isHi ? 'रखरखाव' : 'Maintenance'}</option>
+                <option value="INACTIVE">{isHi ? 'निष्क्रिय' : 'Inactive'}</option>
               </select>
             </div>
 
@@ -732,6 +861,15 @@ export const PropertyManagementPage: React.FC = () => {
                         <div className="hidden sm:flex items-center gap-1.5 shrink-0">
                           <button
                             type="button"
+                            onClick={() => handleOpenEditModal(inspectorProp)}
+                            className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+                            title={isHi ? 'दुकान विवरण संपादित करें' : 'Edit Shop Details'}
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                            <span>{isHi ? 'संपादित करें' : 'Edit'}</span>
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => handleOpenHistoryModal(inspectorProp)}
                             className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
                           >
@@ -875,6 +1013,14 @@ export const PropertyManagementPage: React.FC = () => {
                           </button>
                           <button
                             type="button"
+                            onClick={() => handleOpenEditModal(inspectorProp)}
+                            className="sm:hidden inline-flex items-center gap-1 px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5 text-indigo-600" />
+                            <span>{isHi ? 'संपादित करें' : 'Edit'}</span>
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => handleOpenHistoryModal(inspectorProp)}
                             className="sm:hidden inline-flex items-center gap-1 px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition cursor-pointer"
                           >
@@ -900,7 +1046,7 @@ export const PropertyManagementPage: React.FC = () => {
                             >
                               <span>{isHi ? 'किरायेदार को आवंटित करें' : 'Allot Property'}</span>
                             </button>
-                          ) : (
+                          ) : inspectorProp.currentTenant ? (
                             <>
                               <button
                                 type="button"
@@ -917,6 +1063,16 @@ export const PropertyManagementPage: React.FC = () => {
                                 <span>{isHi ? 'खाली करें' : 'Vacate'}</span>
                               </button>
                             </>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 px-3 py-2 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl text-xs font-semibold">
+                              {inspectorProp.status === 'MAINTENANCE'
+                                ? isHi
+                                  ? 'रखरखाव में (आवंटन हेतु स्थिति रिक्त करें)'
+                                  : 'Under Maintenance (set Vacant to allot)'
+                                : isHi
+                                  ? 'निष्क्रिय (आवंटन हेतु स्थिति रिक्त करें)'
+                                  : 'Inactive (set Vacant to allot)'}
+                            </span>
                           )}
                         </div>
                       </div>
@@ -1002,7 +1158,7 @@ export const PropertyManagementPage: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    {isHi ? 'दुकान का पता *' : 'Shop Address *'}
+                    {isHi ? 'दुकान का पता' : 'Shop Address'}
                   </label>
                   <input
                     type="text"
@@ -1581,6 +1737,233 @@ export const PropertyManagementPage: React.FC = () => {
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Modal: Edit Shop Details */}
+        {editModalProp && (
+          <div
+            className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-slate-950/80 p-3 sm:p-4 backdrop-blur-sm"
+            onClick={() => !submittingEdit && setEditModalProp(null)}
+          >
+            <div
+              className="bg-white rounded-2xl border border-slate-300 shadow-2xl max-w-lg w-full max-h-[calc(100dvh-1.5rem)] overflow-y-auto my-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-4 sm:px-5 py-4 bg-[#0B3B60] text-white flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <h3 className="text-sm sm:text-base font-extrabold truncate">
+                    {isHi
+                      ? `दुकान विवरण संपादित करें`
+                      : `Edit Shop Details`}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => !submittingEdit && setEditModalProp(null)}
+                  className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <form onSubmit={handleUpdateProperty} className="p-4 sm:p-6 space-y-4">
+                {editError && (
+                  <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{editError}</span>
+                  </div>
+                )}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {isHi ? 'संपत्ति का नाम' : 'Shop Name'}
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      required
+                      value={editForm.propertyName}
+                      onChange={(e) => setEditForm((prev) => ({ ...prev, propertyName: e.target.value }))}
+                      className="w-full pl-3 pr-11 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleTransliterateEditField('propertyName')}
+                      disabled={translatingEditField !== null || !editForm.propertyName.trim()}
+
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 text-xs text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 disabled:opacity-45 px-2 py-1 rounded font-semibold transition cursor-pointer"
+                    >
+                      {translatingEditField === 'propertyName' ? (
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+                      ) : (
+                        '🌐'
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      {isHi ? 'दुकान कोड' : 'Shop Code'}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editForm.propertyNumber}
+                      onChange={(e) =>
+                        setEditForm((prev) => ({ ...prev, propertyNumber: e.target.value.toUpperCase() }))
+                      }
+                      placeholder="e.g., SHOP-01"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono uppercase focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      {isHi ? 'संपत्ति का प्रकार' : 'Property Type'}
+                    </label>
+                    <select
+                      value={editForm.propertyType}
+                      onChange={(e) =>
+                        setEditForm((prev) => ({
+                          ...prev,
+                          propertyType: e.target.value as NonNullable<UpdatePropertyInput['propertyType']>,
+                        }))
+                      }
+                      className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    >
+                      <option value="COMMERCIAL_SHOP">{isHi ? 'व्यावसायिक दुकान' : 'Commercial Shop'}</option>
+                      <option value="ROADSIDE_STALL">{isHi ? 'सड़क किनारे स्टॉल' : 'Roadside Stall'}</option>
+                      <option value="WAREHOUSE_GODOWN">{isHi ? 'गोदाम / वेयरहाउस' : 'Warehouse / Godown'}</option>
+                      <option value="LAND_PARCEL">{isHi ? 'भूखंड' : 'Land Parcel'}</option>
+                      <option value="OFFICE_SPACE">{isHi ? 'कार्यालय' : 'Office Space'}</option>
+                      <option value="OTHER">{isHi ? 'अन्य' : 'Other'}</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    {isHi ? 'दुकान का पता *' : 'Shop Address *'}
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      required
+                      value={editForm.address}
+                      onChange={(e) => setEditForm((prev) => ({ ...prev, address: e.target.value }))}
+                      placeholder={isHi ? 'उदा. मॉल रोड, अल्मोड़ा' : 'e.g., Near Gandhi Chowk, Mall Road, Almora'}
+                      className="w-full pl-3 pr-11 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleTransliterateEditField('address')}
+                      disabled={translatingEditField !== null || !editForm.address.trim()}
+                      title={isHi ? 'English शब्द को हिंदी में बदलें' : 'Convert English text to Hindi'}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 text-xs text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 disabled:opacity-45 px-2 py-1 rounded font-semibold transition cursor-pointer"
+                    >
+                      {translatingEditField === 'address' ? (
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+                      ) : (
+                        '🌐'
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      {isHi ? 'क्षेत्रफल (वर्ग फुट)' : 'Area (Sq. Ft)'}
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      step="any"
+                      value={editForm.dimensionsSqft}
+                      onChange={(e) => setEditForm((prev) => ({ ...prev, dimensionsSqft: e.target.value }))}
+                      placeholder="120"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      {isHi ? 'किराया (₹/माह)' : 'Rent (₹/mo)'}
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-2 text-slate-400 font-semibold">₹</span>
+                      <input
+                        type="number"
+                        required
+                        min="1"
+                        step="any"
+                        value={editForm.baseMonthlyRent}
+                        onChange={(e) => setEditForm((prev) => ({ ...prev, baseMonthlyRent: e.target.value }))}
+                        placeholder="2500"
+                        className="w-full pl-7 pr-3 py-2 border border-slate-300 rounded-lg text-sm font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      {isHi ? 'दुकान स्थिति' : 'Status'}
+                    </label>
+                    <select
+                      value={editForm.status}
+                      onChange={(e) =>
+                        setEditForm((prev) => ({
+                          ...prev,
+                          status: e.target.value as NonNullable<UpdatePropertyInput['status']>,
+                        }))
+                      }
+                      className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    >
+                      {editModalProp.currentTenant ? (
+                        <option value="ALLOTTED">{isHi ? 'आवंटित (Allotted)' : 'ALLOTTED'}</option>
+                      ) : (
+                        <option value="VACANT">{isHi ? 'रिक्त (Vacant)' : 'VACANT'}</option>
+                      )}
+                      <option value="MAINTENANCE">{isHi ? 'रखरखाव (Maintenance)' : 'MAINTENANCE'}</option>
+                      <option value="INACTIVE">{isHi ? 'निष्क्रिय (Inactive)' : 'INACTIVE'}</option>
+                    </select>
+                  </div>
+                </div>
+
+                {editModalProp.currentTenant && (
+                  <p className="text-[11px] bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-3 py-2 leading-relaxed">
+                    {isHi
+                      ? 'नोट: आधार किराया बदलने से केवल दुकान का मानक किराया अपडेट होगा। वर्तमान आवंटित किरायेदार का मासिक किराया बदलने के लिए "किराया बदलें" बटन का उपयोग करें।'
+                      : 'Note: Editing Base Rent updates the property’s standard rate. Use "Revise Rent" to update the active tenant’s lease rent with audit history.'}
+                  </p>
+                )}
+
+                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-3 border-t border-slate-200">
+                  <button
+                    type="button"
+                    disabled={submittingEdit}
+                    onClick={() => setEditModalProp(null)}
+                    className="w-full sm:w-auto text-center px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                  >
+                    {isHi ? 'रद्द करें' : 'Cancel'}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submittingEdit}
+                    className="w-full sm:w-auto text-center px-5 py-2 text-sm font-semibold bg-[#0B3B60] hover:bg-slate-900 text-white rounded-lg transition disabled:opacity-50 cursor-pointer"
+                  >
+                    {submittingEdit
+                      ? isHi
+                        ? 'सहेज रहे हैं...'
+                        : 'Saving...'
+                      : isHi
+                        ? 'परिवर्तन सहेजें'
+                        : 'Save Changes'}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         )}

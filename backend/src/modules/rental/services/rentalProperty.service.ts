@@ -41,6 +41,17 @@ export interface CreatePropertyDTO {
   uploadedPhotos?: Array<{ url: string; key: string }>;
 }
 
+export interface UpdatePropertyDTO {
+  propertyName?: string;
+  propertyType?: 'COMMERCIAL_SHOP' | 'ROADSIDE_STALL' | 'WAREHOUSE_GODOWN' | 'LAND_PARCEL' | 'OFFICE_SPACE' | 'OTHER';
+  propertyNumber?: string;
+  location?: string;
+  address?: string;
+  dimensionsSqft?: number | null;
+  baseMonthlyRent?: number;
+  status?: 'VACANT' | 'ALLOTTED' | 'MAINTENANCE' | 'INACTIVE';
+}
+
 export class RentalPropertyService {
   /**
    * Create a new commercial property asset in Database A
@@ -635,6 +646,178 @@ export class RentalPropertyService {
       return {
         id: updated.id,
         photoUrls: updated.photo_urls,
+      };
+    });
+  }
+
+  /**
+   * Update shop / commercial property asset details in Database A
+   */
+  async updateProperty(
+    adminId: string,
+    propertyId: string,
+    dto: UpdatePropertyDTO,
+    clientIp?: string
+  ) {
+    return withRentalDbRetry(async () => {
+      const existing = await rentalPrisma.rentalProperty.findUnique({
+        where: { id: propertyId },
+        include: {
+          assignments: {
+            where: { is_active: true },
+            select: { id: true },
+          },
+        },
+      });
+
+      if (!existing) {
+        throw new Error('Property asset not found.');
+      }
+
+      const nextPropertyNumber =
+        dto.propertyNumber !== undefined
+          ? normalizeDigitsToAscii(dto.propertyNumber.trim())
+          : existing.property_number;
+
+      if (!nextPropertyNumber) {
+        throw new Error('Shop code is required.');
+      }
+
+      if (nextPropertyNumber.toLowerCase() !== existing.property_number.toLowerCase()) {
+        const duplicate = await rentalPrisma.rentalProperty.findFirst({
+          where: {
+            id: { not: propertyId },
+            property_number: { equals: nextPropertyNumber, mode: 'insensitive' },
+          },
+          select: { id: true },
+        });
+
+        if (duplicate) {
+          throw new Error(`Shop code ${nextPropertyNumber} is already registered.`);
+        }
+      }
+
+      const nextAddress =
+        dto.address !== undefined
+          ? normalizeDigitsToAscii(dto.address.trim())
+          : existing.address;
+
+      const nextLocation =
+        dto.location !== undefined
+          ? dto.location.trim()
+            ? normalizeDigitsToAscii(dto.location.trim())
+            : nextAddress
+          : dto.address !== undefined
+            ? nextAddress
+            : existing.location;
+
+      const nextName =
+        dto.propertyName !== undefined
+          ? dto.propertyName.trim()
+            ? normalizeDigitsToAscii(dto.propertyName.trim())
+            : nextPropertyNumber
+          : existing.property_name;
+
+      const nextType = dto.propertyType ?? existing.property_type;
+      const nextDimensions =
+        dto.dimensionsSqft !== undefined
+          ? dto.dimensionsSqft === null
+            ? null
+            : Number(dto.dimensionsSqft)
+          : existing.dimensions_sqft;
+      const nextBaseRent =
+        dto.baseMonthlyRent !== undefined
+          ? Number(dto.baseMonthlyRent)
+          : Number(existing.base_monthly_rent);
+
+      const hasActiveAssignment = existing.assignments.length > 0;
+      const nextStatus = dto.status ?? existing.status;
+
+      if (nextStatus !== existing.status) {
+        if (hasActiveAssignment && nextStatus === 'VACANT') {
+          throw new Error('Cannot set status to VACANT while a tenant allotment is active. Please vacate the shop first.');
+        }
+        if (!hasActiveAssignment && nextStatus === 'ALLOTTED') {
+          throw new Error('Cannot set status to ALLOTTED directly without assigning a tenant.');
+        }
+      }
+
+      const updated = await rentalPrisma.$transaction(async (tx) => {
+        const saved = await tx.rentalProperty.update({
+          where: { id: propertyId },
+          data: {
+            property_name: nextName,
+            property_type: nextType,
+            property_number: nextPropertyNumber,
+            location: nextLocation,
+            address: nextAddress,
+            dimensions_sqft: nextDimensions,
+            base_monthly_rent: nextBaseRent,
+            status: nextStatus,
+          },
+          select: {
+            id: true,
+            property_id: true,
+            property_name: true,
+            property_type: true,
+            property_number: true,
+            location: true,
+            address: true,
+            dimensions_sqft: true,
+            base_monthly_rent: true,
+            photo_urls: true,
+            status: true,
+          },
+        });
+
+        await tx.rentalAdminAuditLog.create({
+          data: {
+            admin_id: adminId,
+            action: 'PROPERTY_UPDATED',
+            target_entity: 'RentalProperty',
+            target_id: propertyId,
+            reason: `Property ${existing.property_number} details updated by admin`,
+            before_state: JSON.stringify({
+              propertyName: existing.property_name,
+              propertyType: existing.property_type,
+              propertyNumber: existing.property_number,
+              location: existing.location,
+              address: existing.address,
+              dimensionsSqft: existing.dimensions_sqft,
+              baseMonthlyRent: Number(existing.base_monthly_rent),
+              status: existing.status,
+            }),
+            after_state: JSON.stringify({
+              propertyName: saved.property_name,
+              propertyType: saved.property_type,
+              propertyNumber: saved.property_number,
+              location: saved.location,
+              address: saved.address,
+              dimensionsSqft: saved.dimensions_sqft,
+              baseMonthlyRent: Number(saved.base_monthly_rent),
+              status: saved.status,
+            }),
+            ip_address: clientIp || 'Unknown',
+          },
+        });
+
+        return saved;
+      });
+
+      rentalCache.invalidate('properties:', 'overview:', 'analytics:', 'tenants:', 'ledger:', 'bills:');
+
+      return {
+        id: updated.id,
+        propertyId: updated.property_id,
+        propertyName: updated.property_name,
+        propertyType: updated.property_type,
+        propertyNumber: updated.property_number,
+        location: updated.location,
+        address: updated.address,
+        dimensionsSqft: updated.dimensions_sqft,
+        baseMonthlyRent: Number(updated.base_monthly_rent),
+        photoUrls: updated.photo_urls || [],
+        status: updated.status,
       };
     });
   }

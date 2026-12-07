@@ -19,6 +19,22 @@ const createPropertySchema = z.object({
   baseMonthlyRent: z.coerce.number().positive('Monthly rent must be greater than zero'),
 });
 
+const updatePropertySchema = z.object({
+  propertyName: z.string().trim().min(1, 'Shop name is required').optional(),
+  propertyType: z
+    .enum(['COMMERCIAL_SHOP', 'ROADSIDE_STALL', 'WAREHOUSE_GODOWN', 'LAND_PARCEL', 'OFFICE_SPACE', 'OTHER'])
+    .optional(),
+  propertyNumber: z.string().trim().min(1, 'Shop code is required').optional(),
+  location: z.string().trim().optional().or(z.literal('')),
+  address: z.string().trim().min(3, 'Shop address must be at least 3 characters').optional(),
+  dimensionsSqft: z.preprocess(
+    (val) => (val === '' || val === null ? null : val),
+    z.union([z.null(), z.coerce.number().positive('Area in Sq. Ft must be greater than zero')]).optional()
+  ),
+  baseMonthlyRent: z.coerce.number().positive('Monthly rent must be greater than zero').optional(),
+  status: z.enum(['VACANT', 'ALLOTTED', 'MAINTENANCE', 'INACTIVE']).optional(),
+});
+
 const assignPropertySchema = z.object({
   userId: z.string().uuid('Valid tenant user ID is required'),
   monthlyRent: z.coerce.number().positive().optional(),
@@ -135,6 +151,40 @@ export class RentalPropertyController {
       return sendSuccess(res, updated, 'Shop photos updated successfully');
     } catch (err: any) {
       return sendError(res, err.message || 'Failed to update shop photos', 400);
+    }
+  }
+
+  /**
+   * PUT / PATCH /api/rental/properties/:id
+   * Edit existing shop / commercial property details
+   */
+  async updateProperty(req: AuthenticatedRentalRequest, res: Response) {
+    try {
+      if (!req.rentalAdmin) {
+        return sendError(res, 'Administrator authentication required', 401);
+      }
+
+      const { id } = req.params;
+      const parsed = updatePropertySchema.safeParse(req.body);
+      if (!parsed.success) {
+        return sendError(res, parsed.error.issues[0]?.message || 'Invalid property details payload', 400);
+      }
+
+      if (Object.keys(parsed.data).length === 0) {
+        return sendError(res, 'At least one field must be provided to update.', 400);
+      }
+
+      const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0] || req.ip || 'Unknown';
+      const updated = await rentalPropertyService.updateProperty(
+        req.rentalAdmin.adminId,
+        id,
+        parsed.data,
+        clientIp
+      );
+
+      return sendSuccess(res, updated, 'Shop details updated successfully');
+    } catch (err: any) {
+      return sendError(res, err.message || 'Failed to update shop details', 400);
     }
   }
 
