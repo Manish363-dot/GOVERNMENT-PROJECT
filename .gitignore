@@ -6,14 +6,20 @@
 *.pfx
 *.p12
 *.tar.gz
+*.sql
+*.sql.gz
+*.dump
+*.bak
+*.backup
+db-backups/
+backups/
 *.zip
 deploy.sh
 
 # ── Environment ──
 .env
-.env.local
-.env.production
-.env.development
+.env.*
+*.env
 
 # ── Dependencies ──
 node_modules/
