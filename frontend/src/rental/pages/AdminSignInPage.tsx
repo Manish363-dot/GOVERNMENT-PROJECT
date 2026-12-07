@@ -225,9 +225,6 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
                   {isHi ? 'अधिकारी लॉगिन' : 'Admin Login'}
                 </h2>
               </div>
-              <p className="lg:hidden text-xs font-semibold text-slate-500">
-                {isHi ? 'जिला पंचायत अल्मोड़ा • वाणिज्यिक परिसंपत्ति एवं किराया प्रकोष्ठ' : 'Zila Panchayat Almora • Commercial Asset & Rental Cell'}
-              </p>
             </div>
 
             {/* Alert / Error / Success Message */}
