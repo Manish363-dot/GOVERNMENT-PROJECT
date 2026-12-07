@@ -74,10 +74,7 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
       }
       const adminData = res.data?.admin;
       if (adminData) {
-        const isSuper =
-          adminData.role === 'SUPER_ADMIN' ||
-          adminData.mobile === '9412000001' ||
-          cleanMobile === '9412000001';
+        const isSuper = adminData.role === 'SUPER_ADMIN';
         const resolvedRole: 'SUPER_ADMIN' | 'SUB_ADMIN' = isSuper ? 'SUPER_ADMIN' : 'SUB_ADMIN';
         login({
           id: adminData.id,

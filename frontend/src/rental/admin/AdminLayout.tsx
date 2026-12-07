@@ -114,9 +114,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
   const isSuperAdmin =
     user?.role === 'SUPER_ADMIN' ||
-    user?.adminRole === 'SUPER_ADMIN' ||
-    user?.mobile === '9412000001' ||
-    user?.identifier === '9412000001';
+    user?.adminRole === 'SUPER_ADMIN';
 
   if (!isAdmin) {
     return (
@@ -356,14 +354,14 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                           ? 'उप-प्रशासक'
                           : 'SUB ADMIN'
                         : isHi
-                          ? 'मुख्य प्रशासक'
-                          : 'SUPER ADMIN'}
+                          ? 'प्रशासक'
+                          : 'ADMIN'}
                   </span>
                 </div>
               </div>
               <div className="text-xs font-mono text-slate-400 mt-1 flex items-center gap-1.5">
                 <Phone className="w-3.5 h-3.5 text-amber-400/80 shrink-0" />
-                <span>{user?.mobile || user?.identifier || (user?.role === 'SUB_ADMIN' ? '9874561230' : '9412000001')}</span>
+                <span>{user?.mobile || user?.identifier || '—'}</span>
               </div>
             </div>
           </div>

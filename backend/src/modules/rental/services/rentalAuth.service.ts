@@ -17,15 +17,25 @@ export class RentalAuthService {
       });
 
       if (!existingSuperAdmin) {
-        const defaultPassword = process.env.RENTAL_SUPERADMIN_INITIAL_PASSWORD || 'AlmoraZila@2026#Admin';
+        const seedMobile = process.env.RENTAL_SUPERADMIN_MOBILE?.trim();
+        const seedPassword = process.env.RENTAL_SUPERADMIN_INITIAL_PASSWORD;
+        const seedEmail = process.env.RENTAL_SUPERADMIN_EMAIL?.trim() || null;
+        const seedName = process.env.RENTAL_SUPERADMIN_NAME?.trim() || 'मुख्य प्रशासनिक अधिकारी';
+
+        if (!seedMobile || !seedPassword) {
+          throw new Error(
+            'No Super Admin account exists in database. Configure RENTAL_SUPERADMIN_MOBILE and RENTAL_SUPERADMIN_INITIAL_PASSWORD in backend/.env to initialize.'
+          );
+        }
+
         const salt = await bcrypt.genSalt(12);
-        const passwordHash = await bcrypt.hash(defaultPassword, salt);
+        const passwordHash = await bcrypt.hash(seedPassword, salt);
 
         const superAdmin = await rentalPrisma.rentalAdmin.create({
           data: {
-            full_name: 'मुख्य प्रशासनिक अधिकारी',
-            mobile: '9412000001',
-            email: 'admin.rental@almora.uk.gov.in',
+            full_name: seedName,
+            mobile: seedMobile,
+            email: seedEmail,
             passwordHash,
             role: 'SUPER_ADMIN',
             status: 'ACTIVE',
@@ -33,7 +43,6 @@ export class RentalAuthService {
           },
         });
 
-        console.log('🏛️ [Rental DB] Root Super Admin provisioned:', superAdmin.mobile);
         return superAdmin;
       }
       return existingSuperAdmin;
@@ -63,15 +72,6 @@ export class RentalAuthService {
       const isMatch = await bcrypt.compare(plainPass, admin.passwordHash);
       if (!isMatch) {
         throw new Error('Invalid administrator credentials.');
-      }
-
-      // Guarantee SUPER_ADMIN role for 9412000001
-      if (admin.mobile === '9412000001' && admin.role !== 'SUPER_ADMIN') {
-        admin.role = 'SUPER_ADMIN';
-        await rentalPrisma.rentalAdmin.update({
-          where: { id: admin.id },
-          data: { role: 'SUPER_ADMIN' },
-        });
       }
 
       await rentalPrisma.rentalAdmin.update({

@@ -119,7 +119,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         if (res && res.data && res.data.admin) {
           const adm = res.data.admin;
-          const isSuper = adm.role === 'SUPER_ADMIN' || adm.mobile === '9412000001';
+          const isSuper = adm.role === 'SUPER_ADMIN';
           const resolvedRole: 'SUPER_ADMIN' | 'SUB_ADMIN' = isSuper ? 'SUPER_ADMIN' : 'SUB_ADMIN';
 
           const backendUser: UserProfile = {

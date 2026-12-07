@@ -15,9 +15,7 @@ export const RegisterSubAdminPage: React.FC = () => {
 
   const isSuperAdmin =
     user?.role === 'SUPER_ADMIN' ||
-    user?.adminRole === 'SUPER_ADMIN' ||
-    user?.mobile === '9412000001' ||
-    user?.identifier === '9412000001';
+    user?.adminRole === 'SUPER_ADMIN';
 
   const [formData, setFormData] = useState({
     fullName: '',
