@@ -3,13 +3,21 @@ import { useAuth } from '@/rental/context/AuthContext';
 import { isAdminPortalHost } from '@/utils/domain';
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isVerifying } = useAuth();
   const location = useLocation();
+
+  if (isVerifying) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#071329]">
+        <div className="w-8 h-8 border-[3px] border-amber-400 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   const isAdmin = Boolean(
     isAuthenticated &&
       user &&
-      (user.role === 'SUPER_ADMIN' || user.role === 'SUB_ADMIN' || user.adminRole)
+      (user.role === 'SUPER_ADMIN' || user.role === 'SUB_ADMIN')
   );
 
   if (!isAdmin) {

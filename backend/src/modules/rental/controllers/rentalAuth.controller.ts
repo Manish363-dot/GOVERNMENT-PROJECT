@@ -37,12 +37,13 @@ const getAdminCookieOptions = (req: AuthenticatedRentalRequest) => {
   })();
   const host = (forwardedHost || originHost || req.hostname || req.headers.host || '').toLowerCase();
   const isProdDomain = host.endsWith('zilapanchayatalmora.in');
+  const isLocalHost = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.localhost');
   const forwardedProto = (req.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0]?.trim();
   const isHttps = req.secure || forwardedProto === 'https' || isProdDomain;
 
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production' || isHttps,
+    secure: !isLocalHost && (process.env.NODE_ENV === 'production' || isHttps),
     sameSite: 'lax' as const,
     path: '/',
     ...(isProdDomain ? { domain: '.zilapanchayatalmora.in' } : {}),
@@ -64,12 +65,16 @@ export class RentalAuthController {
       const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0] || req.ip || 'Unknown';
       const result = await rentalAuthService.adminLogin(parsed.data.identifier, parsed.data.password, clientIp);
 
+      const cookieOpts = getAdminCookieOptions(req);
+      if (cookieOpts.domain) {
+        res.clearCookie('rental_admin_token', { path: '/' });
+      }
       res.cookie('rental_admin_token', result.token, {
-        ...getAdminCookieOptions(req),
+        ...cookieOpts,
         maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
       });
 
-      return sendSuccess(res, result, 'Administrator logged in successfully');
+      return sendSuccess(res, { admin: result.admin }, 'Administrator logged in successfully');
     } catch (err: any) {
       return sendError(res, err.message || 'Authentication failed', 401);
     }

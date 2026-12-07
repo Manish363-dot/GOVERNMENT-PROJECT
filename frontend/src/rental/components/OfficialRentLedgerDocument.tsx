@@ -231,7 +231,7 @@ export const OfficialRentLedgerDocument: React.FC<{
       ctx.font = `bold 12.5px ${fontBase}`;
       ctx.textAlign = 'left';
       ctx.fillText(
-        `पत्रांक: जि०पं०अ० / किराया-लेखा / ${new Date().getFullYear()} / ${data.tenantCode || '01'}`,
+        `पत्रांक: जि०पं०अ० / किराया-लेखा / ${new Date().getFullYear()}`,
         padX + 4,
         127
       );
@@ -466,9 +466,9 @@ export const OfficialRentLedgerDocument: React.FC<{
       ctx.lineTo(W - padX, signY + 58);
       ctx.stroke();
 
-      ctx.font = `normal 11px ${fontBase}`;
+      ctx.font = `600 11.5px ${fontBase}`;
       ctx.fillText(
-        'नोट: यह प्रपत्र कार्यालय जिला पंचायत अल्मोड़ा के वाणिज्यिक परिसंपत्ति एवं किराया प्रबंधन पोर्टल द्वारा जारी शासकीय खाता बही विवरण है।',
+        'नोट: यह सिस्टम द्वारा जनरेट किया गया खाता बही विवरण है।',
         W / 2,
         signY + 76
       );
@@ -580,7 +580,7 @@ export const OfficialRentLedgerDocument: React.FC<{
         {/* Metadata Reference Strip */}
         <div className="border-y border-black py-1.5 px-1 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
           <span>
-            पत्रांक: जि०पं०अ० / किराया-लेखा / {new Date().getFullYear()} / {data.tenantCode || '01'}
+            पत्रांक: जि०पं०अ० / किराया-लेखा / {new Date().getFullYear()}
           </span>
           <span>जारी दिनांक: {formattedNow}</span>
         </div>
@@ -731,8 +731,8 @@ export const OfficialRentLedgerDocument: React.FC<{
           </div>
         </div>
 
-        <div className="mt-5 pt-2 border-t border-black text-center text-[11px]">
-          नोट: यह प्रपत्र कार्यालय जिला पंचायत अल्मोड़ा के वाणिज्यिक परिसंपत्ति एवं किराया प्रबंधन पोर्टल द्वारा जारी शासकीय खाता बही विवरण है।
+        <div className="mt-5 pt-2 border-t border-black text-center text-[11px] font-semibold">
+          नोट: यह सिस्टम द्वारा जनरेट किया गया खाता बही विवरण है।
         </div>
       </div>
     </div>

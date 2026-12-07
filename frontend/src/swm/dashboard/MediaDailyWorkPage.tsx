@@ -76,16 +76,6 @@ async function compressImageIfNeeded(file: File, maxDimension = 1920, quality = 
   });
 }
 
-function getAuthHeaders(): HeadersInit {
-  const token = localStorage.getItem('access_token');
-  const headers: Record<string, string> = {};
-  if (token && token !== 'null' && token !== 'undefined') {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-  return headers;
-}
-
-
 export const MediaDailyWorkPage = React.memo(() => {
   const { i18n } = useTranslation();
   const isHi = i18n.language === 'hi';
@@ -158,7 +148,6 @@ export const MediaDailyWorkPage = React.memo(() => {
     let successCount = 0;
     let errorCount = 0;
     let lastErrorMsg = '';
-    const headers = getAuthHeaders();
 
     try {
       const uploadPromises = blogFiles.map(async (rawFile) => {
@@ -169,7 +158,6 @@ export const MediaDailyWorkPage = React.memo(() => {
           const res = await fetch(`${API_URL}/media/blog`, {
             method: 'POST',
             credentials: 'include',
-            headers,
             body: formData,
           });
           if (res.ok) {
@@ -215,7 +203,6 @@ export const MediaDailyWorkPage = React.memo(() => {
       const res = await fetch(`${API_URL}/media/blog/${id}`, {
         method: 'DELETE',
         credentials: 'include',
-        headers: getAuthHeaders(),
       });
       if (res.ok) {
         toast.success(isHi ? 'मीडिया हटा दिया गया' : 'Media deleted');
@@ -266,7 +253,6 @@ export const MediaDailyWorkPage = React.memo(() => {
       const res = await fetch(`${API_URL}/media/daily-work`, {
         method: 'POST',
         credentials: 'include',
-        headers: getAuthHeaders(),
         body: formData,
       });
 
@@ -302,7 +288,6 @@ export const MediaDailyWorkPage = React.memo(() => {
       const res = await fetch(`${API_URL}/media/daily-work/${id}`, {
         method: 'DELETE',
         credentials: 'include',
-        headers: getAuthHeaders(),
       });
       if (res.ok) {
         toast.success(isHi ? 'कार्य प्रविष्टि हटा दी गई' : 'Work entry deleted');

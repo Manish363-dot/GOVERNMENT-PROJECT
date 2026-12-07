@@ -73,11 +73,14 @@ const PageLoader = () => (
 );
 
 const AdminEntryGate = () => {
-  const { user, isAuthenticated } = useRentalAuth();
+  const { user, isAuthenticated, isVerifying } = useRentalAuth();
+  if (isVerifying) {
+    return <PageLoader />;
+  }
   const isAdmin = Boolean(
     isAuthenticated &&
       user &&
-      (user.role === 'SUPER_ADMIN' || user.role === 'SUB_ADMIN' || user.adminRole)
+      (user.role === 'SUPER_ADMIN' || user.role === 'SUB_ADMIN')
   );
   if (isAdmin) {
     return <Navigate to="/portal-select" replace />;

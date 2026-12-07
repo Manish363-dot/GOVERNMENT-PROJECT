@@ -723,6 +723,18 @@ export const AdminNoticesPage: React.FC = () => {
       ctx.font = `600 15px ${fontBase}`;
       ctx.fillText('जिला पंचायत, अल्मोड़ा', W - padX, footerY + 26);
 
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padX, H - 78);
+      ctx.lineTo(W - padX, H - 78);
+      ctx.stroke();
+
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = 'center';
+      ctx.font = `600 14px ${fontBase}`;
+      ctx.fillText('नोट: यह सिस्टम द्वारा जनरेट किया गया नोटिस है।', W / 2, H - 54);
+
       const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
       const base64 = dataUrl.split(',')[1];
       const binary = atob(base64);
