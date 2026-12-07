@@ -452,9 +452,13 @@ NODE_ENV=development
 DATABASE_URL="postgresql://postgres:yourpassword@localhost:5432/zila_panchayat_db?schema=public"
 
 # सुरक्षा कुंजियां
-JWT_SECRET="super-strong-jwt-secret-key-minimum-32-characters"
-ADMIN_PASSKEY="SecureZilaAdminPasskey2026!"
-WEBHOOK_API_KEY="zp-gps-webhook-secret-key"
+JWT_SECRET="your-super-strong-jwt-secret-key-minimum-32-characters"
+ADMIN_PASSKEY="your-admin-passkey"
+WEBHOOK_API_KEY="your-gps-webhook-secret-key"
+
+# प्रारंभिक सुपर एडमिन (केवल पहली बार खाली डेटाबेस के लिए)
+RENTAL_SUPERADMIN_MOBILE="your-10-digit-superadmin-mobile"
+RENTAL_SUPERADMIN_INITIAL_PASSWORD="your-strong-superadmin-password"
 
 # CORS अनुमत ओरिजिन्स (अल्पविराम से अलग)
 FRONTEND_URL="http://localhost:5173,http://localhost:5175"

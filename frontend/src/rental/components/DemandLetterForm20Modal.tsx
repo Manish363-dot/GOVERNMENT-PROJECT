@@ -582,7 +582,7 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
 
       const tableRowsHeight = rowLayouts.reduce((s, item) => s + item.rowH, 0);
       const minFillerHeight = Math.max(40, 250 - tableRowsHeight);
-      const H = Math.max(1070, 575 + tableRowsHeight + minFillerHeight);
+      const H = Math.max(1110, 615 + tableRowsHeight + minFillerHeight);
 
       const canvas = document.createElement('canvas');
       canvas.width = W * scale;
@@ -775,7 +775,7 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
       }
 
       // Footer Signatures
-      const footerY = Math.max(rowY + 42, H - 96);
+      const footerY = Math.max(rowY + 42, H - 134);
       ctx.font = `bold 13.5px ${fontBase}`;
       ctx.textAlign = 'left';
       ctx.fillText(`दिनांक:  ${formatDisplayDate(issueDate)}`, padX, footerY);
@@ -785,6 +785,18 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
       ctx.fillText('हस्ताक्षर ............................................', W - padX, footerY);
       ctx.font = `600 13px ${fontBase}`;
       ctx.fillText(`पदनाम: ${designation}`, W - padX, footerY + 28);
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padX, footerY + 48);
+      ctx.lineTo(W - padX, footerY + 48);
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.textAlign = 'center';
+      ctx.font = `600 12px ${fontBase}`;
+      ctx.fillText('नोट: यह सिस्टम द्वारा जनरेट किया गया नोटिस है।', W / 2, footerY + 70);
 
       // Convert Canvas -> JPEG -> PDF
       const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
@@ -1187,6 +1199,10 @@ export const DemandLetterForm20Modal: React.FC<DemandLetterForm20ModalProps> = (
                 </div>
                 <div className="font-bold">पदनाम: {designation}</div>
               </div>
+            </div>
+
+            <div className="mt-5 pt-2.5 border-t border-slate-300 text-center text-[11px] font-semibold text-slate-700">
+              नोट: यह सिस्टम द्वारा जनरेट किया गया नोटिस है।
             </div>
           </div>
         </div>

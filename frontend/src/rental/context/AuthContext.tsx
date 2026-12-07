@@ -19,6 +19,7 @@ export interface UserProfile {
 interface AuthContextType {
   user: UserProfile | null;
   isAuthenticated: boolean;
+  isVerifying: boolean;
   login: (userData: UserProfile) => void;
   logout: () => void;
   requireAuth: (callback?: () => void, redirectTarget?: string) => boolean;
@@ -26,80 +27,75 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'zp_rental_auth_user';
+const LEGACY_STORAGE_KEYS = ['zp_rental_auth_user', 'zp_rental_admin_token', 'access_token'] as const;
+
+const clearLegacyAuthKeys = () => {
+  if (typeof window === 'undefined') return;
+  try {
+    for (const key of LEGACY_STORAGE_KEYS) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // ignore storage errors
+  }
+};
+
+const shouldVerifyAdminSession = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  const path = window.location.pathname;
+  return (
+    isAdminPortalHost() ||
+    path.startsWith('/rental/admin') ||
+    path.startsWith('/dashboard') ||
+    path.startsWith('/portal-select')
+  );
+};
 
 const normalizeUserData = (userData: UserProfile): UserProfile => {
-  const isSuper =
-    userData.role === 'SUPER_ADMIN' ||
-    userData.adminRole === 'SUPER_ADMIN';
+  const isSuper = userData.role === 'SUPER_ADMIN';
+  const resolvedRole: UserProfile['role'] = isSuper
+    ? 'SUPER_ADMIN'
+    : userData.role === 'SUB_ADMIN'
+      ? 'SUB_ADMIN'
+      : 'user';
 
   return {
     ...userData,
-    role: isSuper ? 'SUPER_ADMIN' : userData.role,
-    adminRole: isSuper ? 'SUPER_ADMIN' : userData.adminRole,
+    role: resolvedRole,
+    adminRole: resolvedRole === 'SUPER_ADMIN' || resolvedRole === 'SUB_ADMIN' ? resolvedRole : undefined,
   };
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<UserProfile | null>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed) {
-          return normalizeUserData(parsed);
-        }
-      }
-      return null;
-    } catch {
-      return null;
-    }
-  });
+  // Never hydrate admin privileges from client storage; session state lives strictly in memory after backend check.
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [isVerifying, setIsVerifying] = useState<boolean>(() => shouldVerifyAdminSession());
 
   const navigate = useNavigate();
 
-  // 1. Listen for storage changes across tabs & dispatch events
+  // 1. Clear session state if api helper emits an unauthenticated event (e.g. 401)
   useEffect(() => {
-    const syncUser = () => {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed) {
-            setUser(normalizeUserData(parsed));
-          }
-        } else {
-          setUser(null);
-        }
-      } catch {
-        setUser(null);
-      }
+    const handleAuthCleared = () => {
+      setUser(null);
+      clearLegacyAuthKeys();
     };
 
-    window.addEventListener('storage', syncUser);
-    window.addEventListener('rental-auth-change', syncUser);
+    window.addEventListener('rental-auth-change', handleAuthCleared);
     return () => {
-      window.removeEventListener('storage', syncUser);
-      window.removeEventListener('rental-auth-change', syncUser);
+      window.removeEventListener('rental-auth-change', handleAuthCleared);
     };
   }, []);
 
-  // 2. Validate current session with backend /rental/auth/admin/me (admin portal / active session / cached user)
+  // 2. Validate current HttpOnly session cookie with backend /rental/auth/admin/me
   useEffect(() => {
-    const hasLocalAuth = (() => {
-      try {
-        return Boolean(
-          localStorage.getItem('zp_rental_admin_token') ||
-            localStorage.getItem(STORAGE_KEY)
-        );
-      } catch {
-        return false;
-      }
-    })();
+    clearLegacyAuthKeys();
 
-    if (!isAdminPortalHost() && !hasLocalAuth) {
+    if (!shouldVerifyAdminSession()) {
+      setIsVerifying(false);
       return;
     }
+
+    let cancelled = false;
 
     const verifySessionWithBackend = async () => {
       try {
@@ -115,14 +111,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               permissions: string[];
             };
           };
-        }>('/rental/auth/admin/me');
+        }>('/rental/auth/admin/me', { force: true });
 
-        if (res && res.data && res.data.admin) {
+        if (cancelled) return;
+
+        if (
+          res?.data?.admin &&
+          (res.data.admin.role === 'SUPER_ADMIN' || res.data.admin.role === 'SUB_ADMIN')
+        ) {
           const adm = res.data.admin;
-          const isSuper = adm.role === 'SUPER_ADMIN' || adm.mobile === '9412000001';
-          const resolvedRole: 'SUPER_ADMIN' | 'SUB_ADMIN' = isSuper ? 'SUPER_ADMIN' : 'SUB_ADMIN';
+          const resolvedRole: 'SUPER_ADMIN' | 'SUB_ADMIN' =
+            adm.role === 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'SUB_ADMIN';
 
-          const backendUser: UserProfile = {
+          setUser({
             id: adm.id,
             name: adm.fullName || adm.mobile,
             identifier: adm.mobile || adm.id,
@@ -130,57 +131,50 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             role: resolvedRole,
             adminRole: resolvedRole,
             permissions: adm.permissions || [],
-          };
-
-          setUser(backendUser);
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(backendUser));
-          } catch {}
-        }
-      } catch (err: any) {
-        if (err?.status === 401 || err?.status === 403) {
+          });
+        } else {
           setUser(null);
-          try {
-            localStorage.removeItem(STORAGE_KEY);
-            localStorage.removeItem('zp_rental_admin_token');
-          } catch {}
+        }
+      } catch {
+        // Fail closed on any auth, 4xx/5xx, or network error
+        if (cancelled) return;
+        setUser(null);
+        clearLegacyAuthKeys();
+        if (typeof window !== 'undefined') {
+          const path = window.location.pathname;
           if (
-            typeof window !== 'undefined' &&
-            (isAdminPortalHost() ||
-              window.location.pathname.startsWith('/rental/admin') ||
-              window.location.pathname.startsWith('/dashboard') ||
-              window.location.pathname.startsWith('/portal-select'))
+            path.startsWith('/rental/admin') ||
+            path.startsWith('/dashboard') ||
+            path.startsWith('/portal-select')
           ) {
-            navigate(isAdminPortalHost() ? '/' : '/login');
+            navigate(isAdminPortalHost() ? '/' : '/login', { replace: true });
           }
+        }
+      } finally {
+        if (!cancelled) {
+          setIsVerifying(false);
         }
       }
     };
 
     verifySessionWithBackend();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const login = (userData: UserProfile) => {
+    clearLegacyAuthKeys();
     const normalized = normalizeUserData(userData);
     setUser(normalized);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-      window.dispatchEvent(new Event('rental-auth-change'));
-    } catch (e) {
-      console.error('Failed to save auth to localStorage', e);
-    }
+    setIsVerifying(false);
   };
 
   const logout = () => {
     setUser(null);
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem('zp_rental_admin_token');
-      window.dispatchEvent(new Event('rental-auth-change'));
-    } catch (e) {
-      console.error('Failed to remove auth from localStorage', e);
-    }
-    // Clean up server-side HttpOnly session cookie
+    setIsVerifying(false);
+    clearLegacyAuthKeys();
+    api.invalidateCache();
     api.post('/rental/auth/admin/logout', {}).catch(() => {});
   };
 
@@ -198,6 +192,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         user,
         isAuthenticated: !!user,
+        isVerifying,
         login,
         logout,
         requireAuth,
@@ -211,32 +206,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (!context) {
-    let localUser: UserProfile | null = null;
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        localUser = normalizeUserData(JSON.parse(saved));
-      }
-    } catch {}
-
     return {
-      user: localUser,
-      isAuthenticated: !!localUser,
-      login: (userData: UserProfile) => {
-        const normalized = normalizeUserData(userData);
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-          window.dispatchEvent(new Event('rental-auth-change'));
-        } catch {}
-      },
+      user: null,
+      isAuthenticated: false,
+      isVerifying: false,
+      login: () => {},
       logout: () => {
-        try {
-          localStorage.removeItem(STORAGE_KEY);
-          window.dispatchEvent(new Event('rental-auth-change'));
-        } catch {}
+        clearLegacyAuthKeys();
+        api.invalidateCache();
         api.post('/rental/auth/admin/logout', {}).catch(() => {});
       },
-      requireAuth: () => !!localUser,
+      requireAuth: () => false,
     };
   }
   return context;

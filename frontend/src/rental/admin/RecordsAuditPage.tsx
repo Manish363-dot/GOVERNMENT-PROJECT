@@ -311,56 +311,82 @@ export const RecordsAuditPage: React.FC = () => {
     return base;
   };
 
-  // One-click CSV Export
+  const escapeCsvCell = (value: unknown): string => {
+    const str = String(value ?? '').replace(/\r?\n/g, ' ').trim();
+    return `"${str.replace(/"/g, '""')}"`;
+  };
+
+  // One-click CSV Export (UTF-8 BOM + RFC-4180 escaping so Hindi names & locations open cleanly in Excel)
   const exportToCSV = () => {
     if (records.length === 0) {
       alert(isHi ? 'डाउनलोड करने के लिए कोई रिकॉर्ड उपलब्ध नहीं है।' : 'No records available to export.');
       return;
     }
 
-    const headers = [
-      'Date & Time',
-      'Receipt Number',
-      'Tenant Name',
-      'Tenant Mobile',
-      'Tenant Code',
-      'Shop Number',
-      'Location',
-      'Property Type',
-      'Billing Period',
-      'Bill Number',
-      'Amount (INR)',
-      'Payment Mode',
-      'Payment Reference',
-    ];
+    const headers = isHi
+      ? [
+          'दिनांक एवं समय',
+          'रसीद संख्या',
+          'किरायेदार का नाम',
+          'मोबाइल नंबर',
+          'किरायेदार कोड',
+          'दुकान संख्या',
+          'स्थान / बाजार',
+          'संपत्ति प्रकार',
+          'बिल माह',
+          'बिल संख्या',
+          'राशि (INR)',
+          'भुगतान माध्यम',
+          'भुगतान संदर्भ',
+        ]
+      : [
+          'Date & Time',
+          'Receipt Number',
+          'Tenant Name',
+          'Tenant Mobile',
+          'Tenant Code',
+          'Shop Number',
+          'Location',
+          'Property Type',
+          'Billing Period',
+          'Bill Number',
+          'Amount (INR)',
+          'Payment Mode',
+          'Payment Reference',
+        ];
 
     const rows = records.map((r) => [
-      `"${new Date(r.date).toLocaleString('en-IN')}"`,
-      r.receiptNumber,
-      `"${r.tenantName}"`,
-      r.tenantMobile,
-      r.tenantCode,
-      `"${r.shopNumber}"`,
-      `"${r.location}"`,
-      r.propertyType,
-      `"${r.billingMonth}"`,
-      r.billNumber,
-      r.amount,
-      r.paymentMethod,
-      `"${r.gatewayRef || r.paymentReference}"`,
+      new Date(r.date).toLocaleString('en-IN'),
+      r.receiptNumber || '—',
+      r.tenantName || '—',
+      r.tenantMobile || '—',
+      r.tenantCode || '—',
+      r.shopNumber || '—',
+      r.location || '—',
+      r.propertyType || '—',
+      r.billingMonth || '—',
+      r.billNumber || '—',
+      r.amount ?? 0,
+      r.paymentMethod || '—',
+      r.gatewayRef || r.paymentReference || '—',
     ]);
 
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvLines = [
+      headers.map(escapeCsvCell).join(','),
+      ...rows.map((row) => row.map(escapeCsvCell).join(',')),
+    ];
+    const csvBlob = new Blob(['\uFEFF' + csvLines.join('\r\n')], {
+      type: 'text/csv;charset=utf-8;',
+    });
+    const url = URL.createObjectURL(csvBlob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
+    link.href = url;
     const periodLabel = dateFilter || monthFilter || yearFilter || 'All';
-    link.setAttribute('download', `ZPA_Financial_Audit_Ledger_${periodLabel}.csv`);
+    link.download = `ZPA_Financial_Audit_Ledger_${periodLabel}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
   };
 
   // Group by payment method

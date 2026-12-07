@@ -298,6 +298,9 @@ export const RentalCheckStatusPage: React.FC = () => {
       padX,
       596
     );
+    ctx.textAlign = 'center';
+    ctx.font = `600 11.5px ${fontBase}`;
+    ctx.fillText('नोट: यह सिस्टम द्वारा जनरेट की गई रसीद है।', W / 2, 620);
 
     setPreviewDoc({
       title: isHi
@@ -392,7 +395,7 @@ export const RentalCheckStatusPage: React.FC = () => {
     ctx.font = `bold 12.5px ${fontBase}`;
     ctx.textAlign = 'left';
     ctx.fillText(
-      `पत्रांक: जि०पं०अ० / किराया-लेखा / ${new Date().getFullYear()} / ${result?.tenant?.code || '01'}`,
+      `पत्रांक: जि०पं०अ० / किराया-लेखा / ${new Date().getFullYear()}`,
       padX + 4,
       127
     );
@@ -600,9 +603,9 @@ export const RentalCheckStatusPage: React.FC = () => {
     ctx.lineTo(W - padX, signY + 58);
     ctx.stroke();
 
-    ctx.font = `normal 11px ${fontBase}`;
+    ctx.font = `600 11.5px ${fontBase}`;
     ctx.fillText(
-      'नोट: यह प्रपत्र कार्यालय जिला पंचायत अल्मोड़ा के वाणिज्यिक परिसंपत्ति एवं किराया प्रबंधन पोर्टल द्वारा जारी शासकीय खाता बही विवरण है।',
+      'नोट: यह सिस्टम द्वारा जनरेट किया गया खाता बही विवरण है।',
       W / 2,
       signY + 76
     );

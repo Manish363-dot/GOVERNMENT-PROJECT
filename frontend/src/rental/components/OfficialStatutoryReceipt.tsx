@@ -453,6 +453,9 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
         padX,
         596
       );
+      ctx.textAlign = 'center';
+      ctx.font = `600 11.5px ${fontBase}`;
+      ctx.fillText('नोट: यह सिस्टम द्वारा जनरेट की गई रसीद है।', W / 2, 620);
 
       const dataUrl = canvas.toDataURL('image/jpeg', 0.98);
       const base64 = dataUrl.split(',')[1];
@@ -709,8 +712,11 @@ export const OfficialStatutoryReceipt: React.FC<Props> = ({ data, onPrint, onClo
         </div>
 
         {/* 9. Statutory Printing Press / Department Footer */}
-        <div className="pt-3 border-t border-black/40 text-[10px] text-black">
-          पी०एस०यू० (आर०ई०) 02 पंचायतीराज / 124-10-12-2021-2,000 बुक्स (कम्प्यूटर/ऑफसेट)।
+        <div className="pt-3 border-t border-black/40 text-[10px] text-black space-y-1">
+          <div>पी०एस०यू० (आर०ई०) 02 पंचायतीराज / 124-10-12-2021-2,000 बुक्स (कम्प्यूटर/ऑफसेट)।</div>
+          <div className="text-center text-[11px] font-semibold">
+            नोट: यह सिस्टम द्वारा जनरेट की गई रसीद है।
+          </div>
         </div>
       </div>
     </div>

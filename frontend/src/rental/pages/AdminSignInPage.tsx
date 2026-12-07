@@ -67,17 +67,14 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
 
     try {
       const res = await rentalAuthApi.adminLogin(cleanMobile, password);
-      if (res.data?.token) {
-        try {
-          localStorage.setItem('zp_rental_admin_token', res.data.token);
-        } catch {}
-      }
+      try {
+        localStorage.removeItem('zp_rental_admin_token');
+        localStorage.removeItem('zp_rental_auth_user');
+        localStorage.removeItem('access_token');
+      } catch {}
       const adminData = res.data?.admin;
       if (adminData) {
-        const isSuper =
-          adminData.role === 'SUPER_ADMIN' ||
-          adminData.mobile === '9412000001' ||
-          cleanMobile === '9412000001';
+        const isSuper = adminData.role === 'SUPER_ADMIN';
         const resolvedRole: 'SUPER_ADMIN' | 'SUB_ADMIN' = isSuper ? 'SUPER_ADMIN' : 'SUB_ADMIN';
         login({
           id: adminData.id,
@@ -225,9 +222,6 @@ export const AdminSignInPage: React.FC<{ initialRole?: string }> = () => {
                   {isHi ? 'अधिकारी लॉगिन' : 'Admin Login'}
                 </h2>
               </div>
-              <p className="lg:hidden text-xs font-semibold text-slate-500">
-                {isHi ? 'जिला पंचायत अल्मोड़ा • वाणिज्यिक परिसंपत्ति एवं किराया प्रकोष्ठ' : 'Zila Panchayat Almora • Commercial Asset & Rental Cell'}
-              </p>
             </div>
 
             {/* Alert / Error / Success Message */}

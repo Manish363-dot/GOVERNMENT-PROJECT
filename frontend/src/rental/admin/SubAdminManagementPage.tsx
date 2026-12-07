@@ -92,9 +92,7 @@ export const SubAdminManagementPage: React.FC = () => {
 
   const isSuperAdmin =
     user?.role === 'SUPER_ADMIN' ||
-    user?.adminRole === 'SUPER_ADMIN' ||
-    user?.mobile === '9412000001' ||
-    user?.identifier === '9412000001';
+    user?.adminRole === 'SUPER_ADMIN';
 
   const fetchSubAdmins = async () => {
     if (subAdmins.length === 0) setLoading(true);

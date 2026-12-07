@@ -44,7 +44,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 }) => {
   const { language } = useLanguage();
   const isHi = language === 'hi';
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, isVerifying, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -93,32 +93,29 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   };
 
   const isAdmin = Boolean(
-    isAuthenticated &&
+    !isVerifying &&
+      isAuthenticated &&
       user &&
-      (user.role === 'SUPER_ADMIN' || user.role === 'SUB_ADMIN' || user.adminRole)
+      (user.role === 'SUPER_ADMIN' || user.role === 'SUB_ADMIN')
   );
 
   React.useEffect(() => {
-    if (!isAdmin) {
+    if (!isVerifying && !isAdmin) {
       navigate(
         `${isAdminPortalHost() ? '/' : '/login'}?redirect=${encodeURIComponent(location.pathname)}`,
         { replace: true }
       );
     }
-  }, [isAdmin, navigate, location.pathname]);
+  }, [isVerifying, isAdmin, navigate, location.pathname]);
 
   const handleLogout = () => {
     logout();
     navigate(isAdminPortalHost() ? '/' : '/login', { replace: true });
   };
 
-  const isSuperAdmin =
-    user?.role === 'SUPER_ADMIN' ||
-    user?.adminRole === 'SUPER_ADMIN' ||
-    user?.mobile === '9412000001' ||
-    user?.identifier === '9412000001';
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
 
-  if (!isAdmin) {
+  if (isVerifying || !isAdmin) {
     return (
       <div className="min-h-screen bg-[#071329] flex flex-col items-center justify-center p-4">
         <div className="bg-[#0b1c38] border border-amber-500/30 rounded-3xl p-5 sm:p-8 max-w-md w-full text-center shadow-2xl">
@@ -356,14 +353,14 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                           ? 'उप-प्रशासक'
                           : 'SUB ADMIN'
                         : isHi
-                          ? 'मुख्य प्रशासक'
-                          : 'SUPER ADMIN'}
+                          ? 'प्रशासक'
+                          : 'ADMIN'}
                   </span>
                 </div>
               </div>
               <div className="text-xs font-mono text-slate-400 mt-1 flex items-center gap-1.5">
                 <Phone className="w-3.5 h-3.5 text-amber-400/80 shrink-0" />
-                <span>{user?.mobile || user?.identifier || (user?.role === 'SUB_ADMIN' ? '9874561230' : '9412000001')}</span>
+                <span>{user?.mobile || user?.identifier || '—'}</span>
               </div>
             </div>
           </div>

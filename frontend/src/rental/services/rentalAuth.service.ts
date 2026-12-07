@@ -1,7 +1,6 @@
 import { api } from '@/services/api';
 
 export interface RentalAdminLoginResponse {
-  token: string;
   admin: {
     id: string;
     fullName: string;
