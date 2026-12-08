@@ -54,6 +54,7 @@ const RegisterTenantPage = lazy(() => import('@/rental/admin/RegisterTenantPage'
 const TenantListPage = lazy(() => import('@/rental/admin/TenantListPage').then(m => ({ default: m.TenantListPage })));
 const TenantProfilePage = lazy(() => import('@/rental/admin/TenantProfilePage').then(m => ({ default: m.TenantProfilePage })));
 const PropertyManagementPage = lazy(() => import('@/rental/admin/PropertyManagementPage').then(m => ({ default: m.PropertyManagementPage })));
+const ShopAllotmentHistoryPage = lazy(() => import('@/rental/admin/ShopAllotmentHistoryPage').then(m => ({ default: m.ShopAllotmentHistoryPage })));
 const BillingManagementPage = lazy(() => import('@/rental/admin/BillingManagementPage').then(m => ({ default: m.BillingManagementPage })));
 const CollectRentPage = lazy(() => import('@/rental/admin/CollectRentPage').then(m => ({ default: m.CollectRentPage })));
 const CollectMultiRentPage = lazy(() => import('@/rental/admin/CollectMultiRentPage').then(m => ({ default: m.CollectMultiRentPage })));
@@ -164,6 +165,7 @@ function App() {
                 <Route path="/rental/admin/tenants/:id" element={<RentalAdminGuard><TenantProfilePage /></RentalAdminGuard>} />
                 <Route path="/rental/admin/tenant/:id" element={<RentalAdminGuard><TenantProfilePage /></RentalAdminGuard>} />
                 <Route path="/rental/admin/properties" element={<RentalAdminGuard><PropertyManagementPage /></RentalAdminGuard>} />
+                <Route path="/rental/admin/properties/:id/allotment-history" element={<RentalAdminGuard><ShopAllotmentHistoryPage /></RentalAdminGuard>} />
                 <Route path="/rental/admin/billing" element={<RentalAdminGuard><BillingManagementPage /></RentalAdminGuard>} />
                 <Route path="/rental/admin/collect-multi/:tenantId" element={<RentalAdminGuard><CollectMultiRentPage /></RentalAdminGuard>} />
                 <Route path="/rental/admin/collect-rent/:billId" element={<RentalAdminGuard><CollectRentPage /></RentalAdminGuard>} />

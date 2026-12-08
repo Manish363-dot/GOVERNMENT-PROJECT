@@ -354,6 +354,27 @@ export class RentalPropertyController {
       return sendError(res, err.message || 'Failed to retrieve rent change history', 400);
     }
   }
+
+  /**
+   * GET /api/rental/properties/:id/allotment-history
+   * Get complete past & current allottees for a shop with bills, ledger & filters
+   */
+  async getAllotmentHistory(req: AuthenticatedRentalRequest, res: Response) {
+    try {
+      const { id } = req.params;
+      const { year, month, status, ledgerStatus, search } = req.query;
+      const data = await rentalPropertyService.getAllotmentHistory(id, {
+        year: year as string,
+        month: month as string,
+        status: status as string,
+        ledgerStatus: ledgerStatus as string,
+        search: search as string,
+      });
+      return sendSuccess(res, data, 'Shop allotment history retrieved successfully');
+    } catch (err: any) {
+      return sendError(res, err.message || 'Failed to retrieve shop allotment history', 400);
+    }
+  }
 }
 
 export const rentalPropertyController = new RentalPropertyController();

@@ -1,6 +1,19 @@
 import { rentalPrisma, withRentalDbRetry } from '../../../shared/config/rentalPrisma';
 import { normalizeDigitsToAscii } from '../../../shared/utils/transliterate.util';
+import { calculateRentWithGst, resolveBillAmounts, RENTAL_GST_RATE } from '../utils/gst.util';
 import { rentalCache } from '../utils/rentalCache.util';
+
+const toMonthKey = (year: number, monthNum: number) =>
+  `${year}-${String(monthNum).padStart(2, '0')}`;
+
+const computeDueDate = (year: number, monthNum: number, startDate: Date): Date => {
+  const startY = startDate.getFullYear();
+  const startM = startDate.getMonth() + 1;
+  if (year === startY && monthNum === startM && startDate.getDate() > 20) {
+    return new Date(year, monthNum, 0, 23, 59, 59);
+  }
+  return new Date(year, monthNum - 1, 20, 23, 59, 59);
+};
 import { S3Client, DeleteObjectsCommand } from '@aws-sdk/client-s3';
 
 const s3 = new S3Client({
@@ -192,30 +205,46 @@ export class RentalPropertyService {
         ]);
 
         const propIds = properties.map((p) => p.id);
-        const activeAssignments = propIds.length > 0
-          ? await rentalPrisma.propertyAssignment.findMany({
-              where: { property_id: { in: propIds }, is_active: true },
-              select: {
-                property_id: true,
-                monthly_rent: true,
-                lease_start_date: true,
-                user: {
-                  select: {
-                    id: true,
-                    user_id: true,
-                    full_name: true,
-                    mobile: true,
-                    profile_photo_url: true,
+        const [activeAssignments, assignmentCounts] = propIds.length > 0
+          ? await Promise.all([
+              rentalPrisma.propertyAssignment.findMany({
+                where: { property_id: { in: propIds }, is_active: true },
+                select: {
+                  property_id: true,
+                  monthly_rent: true,
+                  lease_start_date: true,
+                  user: {
+                    select: {
+                      id: true,
+                      user_id: true,
+                      full_name: true,
+                      mobile: true,
+                      profile_photo_url: true,
+                    },
                   },
                 },
-              },
-            })
-          : [];
+              }),
+              rentalPrisma.propertyAssignment.groupBy({
+                by: ['property_id', 'is_active'],
+                where: { property_id: { in: propIds } },
+                _count: { _all: true },
+              }),
+            ])
+          : [[], []];
 
         const assignByProp = new Map(activeAssignments.map((a) => [a.property_id, a]));
+        const countsByProp = new Map<string, { total: number; past: number }>();
+        for (const row of assignmentCounts) {
+          const entry = countsByProp.get(row.property_id) || { total: 0, past: 0 };
+          const c = Number(row._count?._all || 0);
+          entry.total += c;
+          if (!row.is_active) entry.past += c;
+          countsByProp.set(row.property_id, entry);
+        }
 
         const formatted = properties.map((p) => {
           const currentAssignment = assignByProp.get(p.id);
+          const propCounts = countsByProp.get(p.id) || { total: 0, past: 0 };
           return {
             id: p.id,
             propertyId: p.property_id,
@@ -228,6 +257,8 @@ export class RentalPropertyService {
             baseMonthlyRent: Number(p.base_monthly_rent),
             photoUrls: p.photo_urls || [],
             status: p.status,
+            totalAllotmentsCount: propCounts.total,
+            pastAllotmentsCount: propCounts.past,
             currentTenant: currentAssignment
               ? {
                   userId: currentAssignment.user.id,
@@ -347,6 +378,7 @@ export class RentalPropertyService {
             property_id: property.id,
             user_id: user.id,
             monthly_rent: agreedRent,
+            allotment_date: new Date(leaseStartDate),
             lease_start_date: new Date(leaseStartDate),
             lease_end_date: leaseEndDate ? new Date(leaseEndDate) : null,
             is_active: true,
@@ -911,6 +943,524 @@ export class RentalPropertyService {
         },
         orderBy: { effective_date: 'desc' },
       });
+    });
+  }
+
+  /**
+   * Get Complete Allotment History (Past & Current Allottees, Bills, Ledger & Rent Revisions)
+   * for a specific commercial property with optional year/month/status/ledger/search filters.
+   */
+  async getAllotmentHistory(
+    propertyId: string,
+    filters?: {
+      year?: string;
+      month?: string;
+      status?: string;
+      ledgerStatus?: string;
+      search?: string;
+    }
+  ) {
+    return withRentalDbRetry(async () => {
+      const property = await rentalPrisma.rentalProperty.findUnique({
+        where: { id: propertyId },
+        select: {
+          id: true,
+          property_id: true,
+          property_name: true,
+          property_type: true,
+          property_number: true,
+          location: true,
+          address: true,
+          dimensions_sqft: true,
+          base_monthly_rent: true,
+          status: true,
+        },
+      });
+
+      if (!property) {
+        throw new Error('Property asset not found.');
+      }
+
+      const [assignments, bills, ledgerEntries, rentRevisions] = await Promise.all([
+        rentalPrisma.propertyAssignment.findMany({
+          where: { property_id: propertyId },
+          include: {
+            user: {
+              select: {
+                id: true,
+                user_id: true,
+                full_name: true,
+                mobile: true,
+                email: true,
+                profile_photo_url: true,
+                permanent_address: true,
+                current_address: true,
+                aadhaar_masked: true,
+                pan_masked: true,
+                gst_number: true,
+                status: true,
+              },
+            },
+          },
+          orderBy: [
+            { is_active: 'desc' },
+            { lease_start_date: 'desc' },
+            { created_at: 'desc' },
+          ],
+        }),
+        rentalPrisma.rentalBill.findMany({
+          where: { property_id: propertyId },
+          include: {
+            receipts: {
+              select: { receipt_number: true, issued_at: true },
+              orderBy: { issued_at: 'desc' },
+              take: 1,
+            },
+            payments: {
+              where: { status: { in: ['SUCCESS', 'RECONCILED'] } },
+              select: { payment_method: true, verified_at: true, created_at: true },
+              orderBy: { created_at: 'desc' },
+              take: 1,
+            },
+          },
+          orderBy: [{ billing_month: 'desc' }, { created_at: 'desc' }],
+        }),
+        rentalPrisma.rentalLedgerEntry.findMany({
+          where: { property_id: propertyId },
+          orderBy: { created_at: 'desc' },
+        }),
+        rentalPrisma.rentChangeHistory.findMany({
+          where: { property_id: propertyId },
+          orderBy: { effective_date: 'desc' },
+        }),
+      ]);
+
+      const adminIds = Array.from(
+        new Set(assignments.map((a) => a.assigned_by).filter((v): v is string => Boolean(v)))
+      );
+      const admins =
+        adminIds.length > 0
+          ? await rentalPrisma.rentalAdmin.findMany({
+              where: { id: { in: adminIds } },
+              select: { id: true, full_name: true },
+            })
+          : [];
+      const adminNameMap = new Map(admins.map((a) => [a.id, a.full_name]));
+
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const curMonthNum = now.getMonth() + 1;
+      const curMonthStr = toMonthKey(curYear, curMonthNum);
+
+      // Collect all distinct years across tenures, bills, and ledger entries
+      const yearSet = new Set<number>();
+      for (const a of assignments) {
+        const startY = new Date(a.lease_start_date || a.allotment_date || a.created_at).getFullYear();
+        const endY = !a.is_active
+          ? new Date(a.deactivated_at || a.lease_end_date || now).getFullYear()
+          : curYear;
+        if (Number.isFinite(startY) && Number.isFinite(endY) && startY <= endY && endY - startY <= 50) {
+          for (let y = startY; y <= endY; y++) {
+            yearSet.add(y);
+          }
+        }
+        yearSet.add(new Date(a.lease_start_date).getFullYear());
+        if (a.deactivated_at) yearSet.add(new Date(a.deactivated_at).getFullYear());
+        if (a.lease_end_date) yearSet.add(new Date(a.lease_end_date).getFullYear());
+      }
+      for (const b of bills) {
+        if (b.billing_year) yearSet.add(Number(b.billing_year));
+      }
+      for (const l of ledgerEntries) {
+        yearSet.add(new Date(l.created_at).getFullYear());
+      }
+      const availableYears = Array.from(yearSet)
+        .filter((y) => Number.isFinite(y) && y > 1990)
+        .sort((a, b) => b - a);
+
+      // Group assignments by user_id to resolve bills/ledger entries without explicit assignment_id
+      const assignmentsByUser = new Map<string, typeof assignments>();
+      for (const a of assignments) {
+        const list = assignmentsByUser.get(a.user_id) || [];
+        list.push(a);
+        assignmentsByUser.set(a.user_id, list);
+      }
+
+      const findAssignmentForUserDate = (userId: string, targetDate: Date): string | null => {
+        const userAssigns = assignmentsByUser.get(userId);
+        if (!userAssigns || userAssigns.length === 0) return null;
+        if (userAssigns.length === 1) return userAssigns[0].id;
+
+        const targetMs = targetDate.getTime();
+        const match = userAssigns.find((a) => {
+          const startMs = new Date(a.lease_start_date).setHours(0, 0, 0, 0);
+          const endRaw = a.deactivated_at || a.lease_end_date;
+          const endMs = endRaw ? new Date(endRaw).setHours(23, 59, 59, 999) : Number.MAX_SAFE_INTEGER;
+          return targetMs >= startMs && targetMs <= endMs;
+        });
+        return (match || userAssigns[0]).id;
+      };
+
+      const billsByAssign = new Map<string, typeof bills>();
+      for (const b of bills) {
+        let targetAssignId = b.assignment_id && assignments.some((a) => a.id === b.assignment_id)
+          ? b.assignment_id
+          : null;
+        if (!targetAssignId) {
+          const [yStr, mStr] = (b.billing_month || '').split('-');
+          const refDate =
+            yStr && mStr
+              ? new Date(Number(yStr), Math.max(0, Number(mStr) - 1), 15)
+              : new Date(b.created_at);
+          targetAssignId = findAssignmentForUserDate(b.user_id, refDate);
+        }
+        if (targetAssignId) {
+          const list = billsByAssign.get(targetAssignId) || [];
+          list.push(b);
+          billsByAssign.set(targetAssignId, list);
+        }
+      }
+
+      const ledgerByAssign = new Map<string, typeof ledgerEntries>();
+      for (const l of ledgerEntries) {
+        const billMatchAssignId = l.bill_id
+          ? Array.from(billsByAssign.entries()).find(([, bList]) => bList.some((b) => b.id === l.bill_id))?.[0]
+          : null;
+        const targetAssignId = billMatchAssignId || findAssignmentForUserDate(l.user_id, new Date(l.created_at));
+        if (targetAssignId) {
+          const list = ledgerByAssign.get(targetAssignId) || [];
+          list.push(l);
+          ledgerByAssign.set(targetAssignId, list);
+        }
+      }
+
+      const revisionsByAssign = new Map<string, typeof rentRevisions>();
+      for (const r of rentRevisions) {
+        const targetAssignId = findAssignmentForUserDate(r.user_id, new Date(r.effective_date));
+        if (targetAssignId) {
+          const list = revisionsByAssign.get(targetAssignId) || [];
+          list.push(r);
+          revisionsByAssign.set(targetAssignId, list);
+        }
+      }
+
+      const statusFilter = (filters?.status || 'ALL').toUpperCase();
+      const ledgerFilter = (filters?.ledgerStatus || 'ALL').toUpperCase();
+      const yearStr = (filters?.year || 'ALL').trim();
+      const monthStr = (filters?.month || 'ALL').trim();
+      const searchQ = normalizeDigitsToAscii((filters?.search || '').trim()).toLowerCase();
+
+      const hasYearFilter = yearStr !== 'ALL' && /^\d{4}$/.test(yearStr);
+      const yearNum = hasYearFilter ? Number(yearStr) : null;
+      const hasMonthFilter = monthStr !== 'ALL' && /^\d{1,2}$/.test(monthStr) && Number(monthStr) >= 1 && Number(monthStr) <= 12;
+      const padMonth = hasMonthFilter ? monthStr.padStart(2, '0') : null;
+      const monthNum = hasMonthFilter ? Number(monthStr) : null;
+
+      let periodStart: Date | null = null;
+      let periodEnd: Date | null = null;
+      if (yearNum !== null && monthNum !== null) {
+        periodStart = new Date(yearNum, monthNum - 1, 1, 0, 0, 0, 0);
+        periodEnd = new Date(yearNum, monthNum, 0, 23, 59, 59, 999);
+      } else if (yearNum !== null) {
+        periodStart = new Date(yearNum, 0, 1, 0, 0, 0, 0);
+        periodEnd = new Date(yearNum, 11, 31, 23, 59, 59, 999);
+      }
+
+      const filteredAllotments = assignments
+        .map((a) => {
+          const rawBills = billsByAssign.get(a.id) || [];
+          const rawLedger = ledgerByAssign.get(a.id) || [];
+          const rawRevisions = revisionsByAssign.get(a.id) || [];
+
+          // Status filter check
+          if (statusFilter === 'ACTIVE' && !a.is_active) return null;
+          if (statusFilter === 'PAST' && a.is_active) return null;
+
+          // Search filter check
+          if (searchQ) {
+            const haystack = [
+              a.user.full_name,
+              a.user.mobile,
+              a.user.user_id,
+              a.deactivation_reason || '',
+            ]
+              .map((v) => normalizeDigitsToAscii(v).toLowerCase())
+              .join(' ');
+            if (!haystack.includes(searchQ)) return null;
+          }
+
+          // Build complete tenure monthly schedule (real DB bills + accrued virtual months)
+          const realMappedBills = rawBills.map((b) => {
+            const resolved = resolveBillAmounts(b);
+            const receipt = b.receipts?.[0] || null;
+            const payment = b.payments?.[0] || null;
+            let billStatus = b.status;
+            if (b.status === 'PAID' || resolved.balanceDue <= 0) {
+              billStatus = 'PAID';
+            } else if (b.status === 'PARTIALLY_PAID') {
+              billStatus = 'PARTIALLY_PAID';
+            } else if (b.status === 'OVERDUE' || b.billing_month < curMonthStr || now > new Date(b.due_date)) {
+              billStatus = 'OVERDUE';
+            } else {
+              billStatus = 'PENDING';
+            }
+
+            return {
+              id: b.id,
+              billNumber: b.bill_number,
+              billingMonth: b.billing_month,
+              billingYear: b.billing_year,
+              rentAmount: resolved.rentAmount,
+              gstRate: Number(b.gst_rate || RENTAL_GST_RATE),
+              gstAmount: resolved.gstAmount,
+              adjustmentAmount: Number(b.adjustment_amount || 0),
+              totalAmountDue: resolved.totalAmountDue,
+              amountPaid: resolved.amountPaid,
+              balanceDue: resolved.balanceDue,
+              dueDate: b.due_date,
+              status: billStatus,
+              receiptNumber: receipt?.receipt_number || null,
+              paidAt: payment?.verified_at || receipt?.issued_at || payment?.created_at || null,
+              paymentMethod: payment?.payment_method || null,
+            };
+          });
+
+          const coveredMonths = new Set<string>(realMappedBills.map((b) => b.billingMonth));
+          const allAssignmentBills: Array<{
+            id: string;
+            billNumber: string;
+            billingMonth: string;
+            billingYear: number;
+            rentAmount: number;
+            gstRate: number;
+            gstAmount: number;
+            adjustmentAmount: number;
+            totalAmountDue: number;
+            amountPaid: number;
+            balanceDue: number;
+            dueDate: Date;
+            status: string;
+            receiptNumber: string | null;
+            paidAt: Date | null;
+            paymentMethod: string | null;
+          }> = [...realMappedBills];
+
+          const startDt = new Date(a.lease_start_date || a.allotment_date || a.created_at);
+          const endDt = !a.is_active
+            ? new Date(a.deactivated_at || a.lease_end_date || now)
+            : now;
+
+          if (!isNaN(startDt.getTime()) && !isNaN(endDt.getTime())) {
+            const startMonthStr = toMonthKey(startDt.getFullYear(), startDt.getMonth() + 1);
+            const rawEndMonthStr = !a.is_active
+              ? toMonthKey(endDt.getFullYear(), endDt.getMonth() + 1)
+              : curMonthStr;
+            const endMonthStr = rawEndMonthStr;
+
+            if (startMonthStr <= endMonthStr) {
+              const baseRent = Number(a.monthly_rent || property.base_monthly_rent || 0);
+              const { gstAmount: virtGst, totalWithGst: virtTotal } = calculateRentWithGst(baseRent);
+              const [endYStr, endMStr] = endMonthStr.split('-');
+              const targetEndY = Number(endYStr);
+              const targetEndM = Number(endMStr);
+
+              let y = startDt.getFullYear();
+              let m = startDt.getMonth() + 1;
+              let iterCount = 0;
+
+              while ((y < targetEndY || (y === targetEndY && m <= targetEndM)) && iterCount < 240) {
+                const mStr = toMonthKey(y, m);
+                if (!coveredMonths.has(mStr)) {
+                  const dueDt = computeDueDate(y, m, startDt);
+                  allAssignmentBills.push({
+                    id: `virtual-${a.id}-${mStr}`,
+                    billNumber: `DUE-${property.property_number}-${mStr}`,
+                    billingMonth: mStr,
+                    billingYear: y,
+                    rentAmount: baseRent,
+                    gstRate: RENTAL_GST_RATE,
+                    gstAmount: virtGst,
+                    adjustmentAmount: 0,
+                    totalAmountDue: virtTotal,
+                    amountPaid: 0,
+                    balanceDue: virtTotal,
+                    dueDate: dueDt,
+                    status: mStr < curMonthStr || now > dueDt ? 'OVERDUE' : 'PENDING',
+                    receiptNumber: null,
+                    paidAt: null,
+                    paymentMethod: null,
+                  });
+                }
+                m += 1;
+                if (m > 12) {
+                  m = 1;
+                  y += 1;
+                }
+                iterCount += 1;
+              }
+            }
+          }
+
+          allAssignmentBills.sort((b1, b2) => b2.billingMonth.localeCompare(b1.billingMonth));
+
+          // Year / Month filter on merged bills & ledger
+          let scopedBills = allAssignmentBills.filter((b) => {
+            const [bYear, bMonth] = (b.billingMonth || '').split('-');
+            if (yearNum !== null && Number(b.billingYear || bYear) !== yearNum) return false;
+            if (padMonth !== null && bMonth !== padMonth) return false;
+            return true;
+          });
+
+          let scopedLedger = rawLedger.filter((l) => {
+            const d = new Date(l.created_at);
+            if (yearNum !== null && d.getFullYear() !== yearNum) return false;
+            if (monthNum !== null && d.getMonth() + 1 !== monthNum) return false;
+            return true;
+          });
+
+          // Tenure overlap check when Year/Month filter is set
+          if (hasYearFilter || hasMonthFilter) {
+            const leaseStart = new Date(a.lease_start_date);
+            const effectiveEnd = a.deactivated_at
+              ? new Date(a.deactivated_at)
+              : a.lease_end_date
+                ? new Date(a.lease_end_date)
+                : new Date();
+
+            let overlapsTenure = false;
+            if (periodStart && periodEnd) {
+              overlapsTenure = leaseStart <= periodEnd && effectiveEnd >= periodStart;
+            } else if (monthNum !== null) {
+              // Month-only filter without year: check if month falls in any year of tenure or matches any bill/ledger
+              const sY = leaseStart.getFullYear();
+              const eY = effectiveEnd.getFullYear();
+              for (let y = sY; y <= eY; y++) {
+                const mStart = new Date(y, monthNum - 1, 1, 0, 0, 0, 0);
+                const mEnd = new Date(y, monthNum, 0, 23, 59, 59, 999);
+                if (leaseStart <= mEnd && effectiveEnd >= mStart) {
+                  overlapsTenure = true;
+                  break;
+                }
+              }
+            }
+
+            if (!overlapsTenure && scopedBills.length === 0 && scopedLedger.length === 0) {
+              return null;
+            }
+          }
+
+          // Ledger payment status filter
+          if (ledgerFilter === 'PAID') {
+            scopedBills = scopedBills.filter(
+              (b) => b.status === 'PAID' || b.balanceDue <= 0
+            );
+            const hasPaidBills = scopedBills.length > 0;
+            if (!hasPaidBills) return null;
+          } else if (ledgerFilter === 'DUE') {
+            scopedBills = scopedBills.filter(
+              (b) => b.status !== 'PAID' && b.balanceDue > 0
+            );
+            const totalBal = scopedBills.reduce((acc, b) => acc + b.balanceDue, 0);
+            if (totalBal <= 0) return null;
+          }
+
+          const mappedBills = scopedBills;
+
+          const totalBillsCount = mappedBills.length;
+          const paidBillsCount = mappedBills.filter(
+            (b) => b.status === 'PAID' || b.balanceDue <= 0
+          ).length;
+          const pendingBillsCount = totalBillsCount - paidBillsCount;
+          const totalRentBilled = mappedBills.reduce((acc, b) => acc + b.rentAmount, 0);
+          const totalGstBilled = mappedBills.reduce((acc, b) => acc + b.gstAmount, 0);
+          const totalAmountDue = mappedBills.reduce((acc, b) => acc + b.totalAmountDue, 0);
+          const totalAmountPaid = mappedBills.reduce((acc, b) => acc + b.amountPaid, 0);
+          const totalBalanceDue = mappedBills.reduce((acc, b) => acc + b.balanceDue, 0);
+
+          return {
+            assignmentId: a.id,
+            isActive: a.is_active,
+            monthlyRent: Number(a.monthly_rent),
+            allotmentDate: a.allotment_date,
+            leaseStartDate: a.lease_start_date,
+            leaseEndDate: a.lease_end_date,
+            deactivatedAt: a.deactivated_at,
+            deactivationReason: a.deactivation_reason || null,
+            assignedByName: adminNameMap.get(a.assigned_by) || 'Admin',
+            createdAt: a.created_at,
+            tenant: {
+              id: a.user.id,
+              userCode: a.user.user_id,
+              fullName: a.user.full_name,
+              mobile: a.user.mobile,
+              email: a.user.email || null,
+              profilePhotoUrl: a.user.profile_photo_url || null,
+              permanentAddress: a.user.permanent_address,
+              currentAddress: a.user.current_address || null,
+              aadhaarMasked: a.user.aadhaar_masked || null,
+              panMasked: a.user.pan_masked || null,
+              gstNumber: a.user.gst_number || null,
+              status: a.user.status,
+            },
+            financialSummary: {
+              totalBillsCount,
+              paidBillsCount,
+              pendingBillsCount,
+              totalRentBilled,
+              totalGstBilled,
+              totalAmountDue,
+              totalAmountPaid,
+              totalBalanceDue,
+            },
+            bills: mappedBills,
+            ledgerEntries: scopedLedger.map((l) => ({
+              id: l.id,
+              entryType: l.entry_type,
+              debit: Number(l.debit),
+              credit: Number(l.credit),
+              runningBalance: Number(l.running_balance),
+              description: l.description,
+              transactionReference: l.transaction_reference || null,
+              createdAt: l.created_at,
+            })),
+            rentRevisions: rawRevisions.map((r) => ({
+              id: r.id,
+              previousRent: Number(r.previous_rent),
+              newRent: Number(r.new_rent),
+              effectiveDate: r.effective_date,
+              reason: r.reason,
+              createdAt: r.created_at,
+            })),
+          };
+        })
+        .filter((item): item is NonNullable<typeof item> => item !== null);
+
+      const summary = {
+        totalAllottees: filteredAllotments.length,
+        activeCount: filteredAllotments.filter((x) => x.isActive).length,
+        pastCount: filteredAllotments.filter((x) => !x.isActive).length,
+        totalBilled: filteredAllotments.reduce((acc, x) => acc + x.financialSummary.totalAmountDue, 0),
+        totalCollected: filteredAllotments.reduce((acc, x) => acc + x.financialSummary.totalAmountPaid, 0),
+        totalOutstanding: filteredAllotments.reduce((acc, x) => acc + x.financialSummary.totalBalanceDue, 0),
+      };
+
+      return {
+        property: {
+          id: property.id,
+          propertyId: property.property_id,
+          propertyName: property.property_name,
+          propertyType: property.property_type,
+          propertyNumber: property.property_number,
+          location: property.location,
+          address: property.address,
+          dimensionsSqft: property.dimensions_sqft,
+          baseMonthlyRent: Number(property.base_monthly_rent),
+          status: property.status,
+        },
+        availableYears,
+        summary,
+        allotments: filteredAllotments,
+      };
     });
   }
 }

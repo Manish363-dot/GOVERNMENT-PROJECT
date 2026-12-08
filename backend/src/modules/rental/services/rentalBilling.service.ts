@@ -396,6 +396,7 @@ export class RentalBillingService {
             allotment_date: true,
             lease_start_date: true,
             lease_end_date: true,
+            deactivated_at: true,
             is_active: true,
             created_at: true,
             property: {
@@ -759,6 +760,19 @@ export class RentalBillingService {
         const allotMonth = isNaN(allotDt.getTime()) ? curMonthNum : allotDt.getMonth() + 1;
         const allotMonthStr = toMonthKey(allotYear, allotMonth);
 
+        let endMonthStr: string | null = null;
+        if (!activeAssign) {
+          endMonthStr = '';
+        } else if (!activeAssign.is_active) {
+          const endRaw = activeAssign.deactivated_at || activeAssign.lease_end_date;
+          if (endRaw) {
+            const endDt = new Date(endRaw);
+            if (!isNaN(endDt.getTime())) {
+              endMonthStr = toMonthKey(endDt.getFullYear(), endDt.getMonth() + 1);
+            }
+          }
+        }
+
         const billByMonth = new Map<string, (typeof userBills)[number]>();
         for (const b of userBills) {
           if (!billByMonth.has(b.billing_month)) {
@@ -913,7 +927,11 @@ export class RentalBillingService {
                 status: monthStatus,
                 receipt: resolvedReceipt,
               });
-            } else if (mStr < allotMonthStr) {
+            } else if (
+              mStr < allotMonthStr ||
+              !activeAssign ||
+              (endMonthStr !== null && mStr > endMonthStr)
+            ) {
               monthlyRecords.push({
                 billingMonth: mStr,
                 year: y,
@@ -1489,13 +1507,10 @@ export class RentalBillingService {
         };
       }
 
-      // Fetch all bills (both pending and paid) for complete ledger & status
+      // Fetch all bills strictly belonging to this tenant (never include past allottees of the same shop)
       let allBills = await rentalPrisma.rentalBill.findMany({
         where: {
-          OR: [
-            { user_id: { in: userIds } },
-            { property_id: { in: propertyIds } },
-          ],
+          user_id: { in: userIds },
         },
         include: {
           user: {
@@ -1516,9 +1531,21 @@ export class RentalBillingService {
       const now = new Date();
       const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
-      // If newly registered tenant has an active assignment but 0 bills yet, auto-create current month PENDING bill
+      // If tenant has an active assignment whose tenure has started and 0 bills yet, auto-create current month PENDING bill
       const activeAssignment = tenants[0]?.assignments?.[0] || properties[0]?.assignments?.[0];
-      if (allBills.length === 0 && primaryTenant && primaryProperty && activeAssignment) {
+      const assignStartRaw = activeAssignment?.allotment_date || activeAssignment?.lease_start_date;
+      const assignStartDt = assignStartRaw ? new Date(assignStartRaw) : null;
+      const assignStartMonthStr =
+        assignStartDt && !isNaN(assignStartDt.getTime())
+          ? toMonthKey(assignStartDt.getFullYear(), assignStartDt.getMonth() + 1)
+          : currentMonthStr;
+      if (
+        allBills.length === 0 &&
+        primaryTenant &&
+        primaryProperty &&
+        activeAssignment &&
+        assignStartMonthStr <= currentMonthStr
+      ) {
         const existingForMonth = await rentalPrisma.rentalBill.findUnique({
           where: {
             user_id_property_id_billing_month: {

@@ -93,6 +93,13 @@ router.get(
   (req: any, res: any) => rentalPropertyController.getRentHistory(req, res)
 );
 
+// ── Admin: Complete Past & Current Shop Allotment History + Ledger ───────────
+router.get(
+  '/:id/allotment-history',
+  rentalAdminAuth,
+  (req: any, res: any) => rentalPropertyController.getAllotmentHistory(req, res)
+);
+
 // ── Admin: Delete Property Asset ────────────────────────────────────────────
 router.delete(
   '/:id',

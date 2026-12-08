@@ -12,6 +12,8 @@ export interface PropertyListItem {
   baseMonthlyRent: number;
   photoUrls?: string[];
   status: 'VACANT' | 'ALLOTTED' | 'MAINTENANCE' | 'INACTIVE' | 'DISPUTED';
+  totalAllotmentsCount?: number;
+  pastAllotmentsCount?: number;
   currentTenant?: {
     userId: string;
     userCode: string;
@@ -90,6 +92,112 @@ export interface RentHistoryEntry {
     property_number: string;
     location: string;
   };
+}
+
+export interface ShopAllotmentTenantInfo {
+  id: string;
+  userCode: string;
+  fullName: string;
+  mobile: string;
+  email?: string | null;
+  profilePhotoUrl?: string | null;
+  permanentAddress: string;
+  currentAddress?: string | null;
+  aadhaarMasked?: string | null;
+  panMasked?: string | null;
+  gstNumber?: string | null;
+  status: string;
+}
+
+export interface ShopAllotmentBillItem {
+  id: string;
+  billNumber: string;
+  billingMonth: string;
+  billingYear: number;
+  rentAmount: number;
+  gstRate: number;
+  gstAmount: number;
+  adjustmentAmount: number;
+  totalAmountDue: number;
+  amountPaid: number;
+  balanceDue: number;
+  dueDate: string;
+  status: string;
+  receiptNumber?: string | null;
+  paidAt?: string | null;
+  paymentMethod?: string | null;
+}
+
+export interface ShopAllotmentLedgerItem {
+  id: string;
+  entryType: string;
+  debit: number;
+  credit: number;
+  runningBalance: number;
+  description: string;
+  transactionReference?: string | null;
+  createdAt: string;
+}
+
+export interface ShopAllotmentRentRevision {
+  id: string;
+  previousRent: number;
+  newRent: number;
+  effectiveDate: string;
+  reason: string;
+  createdAt: string;
+}
+
+export interface ShopAllotmentRecord {
+  assignmentId: string;
+  isActive: boolean;
+  monthlyRent: number;
+  allotmentDate: string;
+  leaseStartDate: string;
+  leaseEndDate?: string | null;
+  deactivatedAt?: string | null;
+  deactivationReason?: string | null;
+  assignedByName: string;
+  createdAt: string;
+  tenant: ShopAllotmentTenantInfo;
+  financialSummary: {
+    totalBillsCount: number;
+    paidBillsCount: number;
+    pendingBillsCount: number;
+    totalRentBilled: number;
+    totalGstBilled: number;
+    totalAmountDue: number;
+    totalAmountPaid: number;
+    totalBalanceDue: number;
+  };
+  bills: ShopAllotmentBillItem[];
+  ledgerEntries: ShopAllotmentLedgerItem[];
+  rentRevisions: ShopAllotmentRentRevision[];
+}
+
+export interface ShopAllotmentHistoryResponse {
+  property: {
+    id: string;
+    propertyId: string;
+    propertyName: string;
+    propertyType: string;
+    propertyNumber: string;
+    location: string;
+    address: string;
+    dimensionsSqft?: number | null;
+    baseMonthlyRent: number;
+    status: string;
+  };
+  availableYears: number[];
+  summary: {
+    totalAllottees: number;
+    activeCount: number;
+    pastCount: number;
+    totalBilled: number;
+    totalCollected: number;
+    totalOutstanding: number;
+  };
+  allotments: ShopAllotmentRecord[];
 }
 
 export const rentalPropertyApi = {
@@ -181,6 +289,29 @@ export const rentalPropertyApi = {
 
   getRentHistory: (id: string) =>
     api.get<{ success: boolean; data: RentHistoryEntry[] }>(`/rental/properties/${id}/rent-history`),
+
+  getAllotmentHistory: (
+    id: string,
+    params?: {
+      year?: string;
+      month?: string;
+      status?: string;
+      ledgerStatus?: string;
+      search?: string;
+    }
+  ) => {
+    const query = new URLSearchParams();
+    if (params?.year && params.year !== 'ALL') query.set('year', params.year);
+    if (params?.month && params.month !== 'ALL') query.set('month', params.month);
+    if (params?.status && params.status !== 'ALL') query.set('status', params.status);
+    if (params?.ledgerStatus && params.ledgerStatus !== 'ALL') query.set('ledgerStatus', params.ledgerStatus);
+    if (params?.search && params.search.trim()) query.set('search', params.search.trim());
+    const qs = query.toString();
+    return api.get<{ success: boolean; data: ShopAllotmentHistoryResponse }>(
+      `/rental/properties/${id}/allotment-history${qs ? `?${qs}` : ''}`,
+      { force: true }
+    );
+  },
 
   deleteProperty: (id: string) =>
     api.delete<{ success: boolean; data: any; message: string }>(`/rental/properties/${id}`),

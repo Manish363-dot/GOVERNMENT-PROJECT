@@ -22,6 +22,7 @@ import {
   AlertCircle,
   History,
   UserCheck,
+  Users,
   Trash2,
   X,
   Store,
@@ -245,10 +246,10 @@ export const PropertyManagementPage: React.FC = () => {
       setInspectorProp((prev) =>
         prev && prev.id === editModalProp.id
           ? {
-              ...prev,
-              ...updated,
-              currentTenant: prev.currentTenant,
-            }
+            ...prev,
+            ...updated,
+            currentTenant: prev.currentTenant,
+          }
           : prev
       );
       setEditModalProp(null);
@@ -732,14 +733,13 @@ export const PropertyManagementPage: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[580px] bg-white">
                 {/* Left Master List Pane */}
                 <div
-                  className={`lg:col-span-5 xl:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col bg-slate-50/40 ${
-                    mobileShowDetail ? 'hidden lg:flex' : 'flex'
-                  }`}
+                  className={`lg:col-span-5 xl:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col bg-slate-50/40 ${mobileShowDetail ? 'hidden lg:flex' : 'flex'
+                    }`}
                 >
                   <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="text-xs font-extrabold uppercase tracking-wide text-slate-700 truncate">
-                        {isHi ? 'संपत्ति सूची ' :'Properties'}
+                        {isHi ? 'संपत्ति सूची ' : 'Properties'}
                       </span>
                     </div>
                   </div>
@@ -764,11 +764,10 @@ export const PropertyManagementPage: React.FC = () => {
                             setInspectorProp(prop);
                             setMobileShowDetail(true);
                           }}
-                          className={`w-full text-left px-3.5 py-3 border-l-4 transition-colors cursor-pointer flex items-center gap-3 ${
-                            isActive
-                              ? 'border-l-[#0B3B60] bg-indigo-50/70'
-                              : 'border-l-transparent hover:bg-slate-50'
-                          }`}
+                          className={`w-full text-left px-3.5 py-3 border-l-4 transition-colors cursor-pointer flex items-center gap-3 ${isActive
+                            ? 'border-l-[#0B3B60] bg-indigo-50/70'
+                            : 'border-l-transparent hover:bg-slate-50'
+                            }`}
                         >
                           {/* Compact Thumbnail */}
                           <div className="w-10 h-10 rounded-lg border border-slate-200 bg-slate-100 flex items-center justify-center shrink-0 overflow-hidden">
@@ -815,9 +814,8 @@ export const PropertyManagementPage: React.FC = () => {
 
                 {/* Right Detail Inspector Pane */}
                 <div
-                  className={`lg:col-span-7 xl:col-span-8 flex flex-col justify-between bg-white ${
-                    mobileShowDetail ? 'flex' : 'hidden lg:flex'
-                  }`}
+                  className={`lg:col-span-7 xl:col-span-8 flex flex-col justify-between bg-white ${mobileShowDetail ? 'flex' : 'hidden lg:flex'
+                    }`}
                 >
                   {inspectorProp ? (
                     <>
@@ -838,13 +836,12 @@ export const PropertyManagementPage: React.FC = () => {
                               {toAsciiDigits(inspectorProp.propertyNumber)}
                             </span>
                             <span
-                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${
-                                inspectorProp.status === 'VACANT'
-                                  ? 'bg-emerald-500 text-white'
-                                  : inspectorProp.status === 'ALLOTTED'
-                                    ? 'bg-blue-500 text-white'
-                                    : 'bg-amber-500 text-slate-950'
-                              }`}
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase ${inspectorProp.status === 'VACANT'
+                                ? 'bg-emerald-500 text-white'
+                                : inspectorProp.status === 'ALLOTTED'
+                                  ? 'bg-blue-500 text-white'
+                                  : 'bg-amber-500 text-slate-950'
+                                }`}
                             >
                               {getStatusLabel(inspectorProp.status)}
                             </span>
@@ -867,6 +864,16 @@ export const PropertyManagementPage: React.FC = () => {
                           >
                             <Pencil className="w-3.5 h-3.5" />
                             <span>{isHi ? 'संपादित करें' : 'Edit'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/rental/admin/properties/${inspectorProp.id}/allotment-history`)}
+                            className="px-3 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+                            title={isHi ? 'पूर्व एवं वर्तमान आवंटन इतिहास व खाता बही देखें' : 'View Past & Current Allottees + Ledger'}
+                          >
+                            <Users className="w-3.5 h-3.5 text-amber-300" />
+                            <span>{isHi ? 'आवंटन इतिहास' : 'Allotment History'}</span>
+
                           </button>
                           <button
                             type="button"
@@ -936,33 +943,36 @@ export const PropertyManagementPage: React.FC = () => {
                             </p>
                           </div>
 
-                          <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
-                            <span className="text-[11px] font-bold uppercase text-slate-500 block">
-                              {isHi ? 'वर्तमान आवंटन / किरायेदार' : 'Current Tenant / Allotment'}
-                            </span>
-                            {inspectorProp.currentTenant ? (
-                              <div className="space-y-1.5">
-                                <div className="text-base font-bold text-slate-900">
-                                  {toAsciiDigits(inspectorProp.currentTenant.fullName)}
+                          <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2 flex flex-col justify-between">
+                            <div className="space-y-2">
+                              <span className="text-[11px] font-bold uppercase text-slate-500 block">
+                                {isHi ? 'वर्तमान आवंटन / किरायेदार' : 'Current Tenant / Allotment'}
+                              </span>
+                              {inspectorProp.currentTenant ? (
+                                <div className="space-y-1.5">
+                                  <div className="text-base font-bold text-slate-900">
+                                    {toAsciiDigits(inspectorProp.currentTenant.fullName)}
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                                    <span className="inline-flex items-center gap-1 font-mono font-semibold text-blue-700">
+                                      {inspectorProp.currentTenant.mobile}
+                                    </span>
+                                  </div>
+                                  {inspectorProp.currentTenant.leaseStartDate && (
+                                    <p className="text-xs text-slate-500">
+                                      {isHi ? 'आवंटन तिथि:' : 'Lease Start:'}{' '}
+                                      {new Date(inspectorProp.currentTenant.leaseStartDate).toLocaleDateString('en-IN')}
+                                    </p>
+                                  )}
                                 </div>
-                                <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                                  <span className="inline-flex items-center gap-1 font-mono font-semibold text-blue-700">
-                                    {inspectorProp.currentTenant.mobile}
-                                  </span>
+                              ) : (
+                                <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs font-semibold text-emerald-800">
+                                  {isHi ? 'यह दुकान अभी रिक्त है और आवंटन हेतु उपलब्ध है।' : 'Vacant unit ready for immediate allotment.'}
+                                </div>
+                              )}
+                            </div>
 
-                                </div>
-                                {inspectorProp.currentTenant.leaseStartDate && (
-                                  <p className="text-xs text-slate-500">
-                                    {isHi ? 'आवंटन तिथि:' : 'Lease Start:'}{' '}
-                                    {new Date(inspectorProp.currentTenant.leaseStartDate).toLocaleDateString('en-IN')}
-                                  </p>
-                                )}
-                              </div>
-                            ) : (
-                              <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs font-semibold text-emerald-800">
-                                {isHi ? 'यह दुकान अभी रिक्त है और आवंटन हेतु उपलब्ध है।' : 'Vacant unit ready for immediate allotment.'}
-                              </div>
-                            )}
+
                           </div>
                         </div>
 
@@ -1018,6 +1028,19 @@ export const PropertyManagementPage: React.FC = () => {
                           >
                             <Pencil className="w-3.5 h-3.5 text-indigo-600" />
                             <span>{isHi ? 'संपादित करें' : 'Edit'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/rental/admin/properties/${inspectorProp.id}/allotment-history`)}
+                            className="sm:hidden inline-flex items-center gap-1 px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-xs font-bold transition cursor-pointer"
+                          >
+                            <Users className="w-3.5 h-3.5 text-amber-700" />
+                            <span>{isHi ? 'आवंटन इतिहास' : 'Allottees'}</span>
+                            {(inspectorProp.totalAllotmentsCount ?? 0) > 0 && (
+                              <span className="px-1.5 rounded-full bg-amber-200 text-amber-950 font-extrabold text-[10px]">
+                                {inspectorProp.totalAllotmentsCount}
+                              </span>
+                            )}
                           </button>
                           <button
                             type="button"
@@ -1087,8 +1110,8 @@ export const PropertyManagementPage: React.FC = () => {
                   )}
                 </div>
               </div>
-          </>
-        )}
+            </>
+          )}
         </div>
 
         {/* Modal 1: Add Commercial Asset */}
