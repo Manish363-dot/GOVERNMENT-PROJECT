@@ -114,57 +114,16 @@ const site_2 = `${S3_BUCKET}/Staff-Photo/site2.webp`;
 
   // Site Workers (Heading 2)
   const siteWorkers: StaffMember[] = useMemo(() => [
-    {
-      id: 'site-1',
-      name: 'Shri Virendra Singh Karki',
-      nameHi: 'श्री वीरेंद्र सिंह कार्की',
-      designation: 'Senior Sanitation Inspector - Hawalbagh Sector',
-      designationHi: 'वरिष्ठ स्वच्छता निरीक्षक - हवालबाग सेक्टर',
-      category: 'site',
-      email: 'field.hawalbagh@uk.gov.in',
-      phone: '+91 98370-11204',
-    },
-    {
-      id: 'site-2',
-      name: 'Puran Chandra Paliwal',
-      nameHi: 'पूरन चंद्र पालीवाल',
-      designation: 'Tax Collector',
-      designationHi: 'कर संग्राहक',
-      category: 'site',
-      email: 'puranchandra9419@gmail.com',
-      phone: '+91 9410304755',
-      photo:site_2
-    },
-    {
-      id: 'site-3',
-      name: 'Shri Mohan Lal Tamta',
-      nameHi: 'श्री मोहन लाल टम्टा',
-      designation: 'Fleet Route & Collection Lead - Dwarahat',
-      designationHi: 'वाहन रूट व संग्रहण प्रभारी - द्वाराहाट',
-      category: 'site',
-      email: 'fleet.dwarahat@uk.gov.in',
-      phone: '+91 98372-33626'
-    },
-    {
-      id: 'site-4',
-      name: 'Shri Kailash Chandra Joshi',
-      nameHi: 'श्री कैलाश चंद्र जोशी',
-      designation: 'Dry & Wet Waste Sorting Lead - Pandeykhola',
-      designationHi: 'गीला-सूखा कचरा पृथक्करण प्रभारी - पांडेखोला',
-      category: 'site',
-      email: 'segregation.almora@uk.gov.in',
-      phone: '+91 98373-44837'
-    },
-    {
-      id: 'site-5',
-      name: 'Shri Gopal Singh Negi',
-      nameHi: 'श्री गोपाल सिंह नेगी',
-      designation: 'Field Sanitation Supervisor - Tarikhet Block',
-      designationHi: 'क्षेत्रीय स्वच्छता सुपरवाइजर - ताड़ीखेत ब्लॉक',
-      category: 'site',
-      email: 'field.tarikhet@uk.gov.in',
-      phone: '+91 98374-55948'
-    }
+    // {
+    //   id: 'site-5',
+    //   name: 'Shri Gopal Singh Negi',
+    //   nameHi: 'श्री गोपाल सिंह नेगी',
+    //   designation: 'Field Sanitation Supervisor - Tarikhet Block',
+    //   designationHi: 'क्षेत्रीय स्वच्छता सुपरवाइजर - ताड़ीखेत ब्लॉक',
+    //   category: 'site',
+    //   email: 'field.tarikhet@uk.gov.in',
+    //   phone: '+91 98374-55948'
+    // }
   ], []);
 
   // Filter staff based on search query
